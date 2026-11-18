@@ -86,8 +86,15 @@ Toy check: verify 5.38 tok/step at 113 err/1k (LM 105), ceiling 6.26 -> 86% of t
 Metric (set before running on TinyStories):
            if verify captures >= 50% of the gain (tok/step >= 1 + 0.5 x (oracle - 1)) at LM error rate,
            the knowledge is there -> invest in a better head. If < 25%, the 5M LM doesn't know enough.
-Result:
-Verdict:
+Result:    train loss small ~0.43, large ~0.42 (near identical). 30 clues, 1000 puzzles:
+           small: iterative 56.1%, repair 82.0% (13 passes), check 1/16/64 = 21.9/86.8/99.0%, vote 64 = 47.4%
+           large: iterative 58.5%, repair 85.9% (66 passes), check 64 = 98.4% (3061 passes), vote 64 = 44.3%
+Verdict:   split (after DeepSeek's review, C4 is two claims):
+           C4a selection (sample + rule check): PASS (small 86.8% at 144 passes >= large's best 85.9%;
+           99.0% at 576, still climbing). This is best-of-N with an exact verifier; GPU-friendly, not FPGA-specific.
+           C4b refinement (repair): NOT YET (small 82.0% < large 85.9%). Vote fails (47%).
+           Caveats: large barely beats small per solve (+2-4 points), so the size comparison is weak;
+           temp 1.0 sampling is noisy (22% per sample).
 
 ## (pre-registered)  01_unified_menu  code run
 Question:  Same pipeline on code, the domain C1 favoured. A small model writing YOUR code with your repo
@@ -161,5 +168,20 @@ Metric:    C4 passes on Sudoku if, at some equal-compute level <= 640 small pass
            accuracy >= the large model's best. Reported separately without a checker (vote, repair) and
            with (check). Fails if the small model is below the large at every equal-compute level.
            Also report: does small-model accuracy still climb between N=16 and N=64 (slope), or flatten?
+Result:
+Verdict:
+
+## (pre-registered)  02_search  Sudoku diagnostics + C4b refinement sweep
+Change:    repair-depth sweep (5/10/20/50/100 rounds), plus randomized repair (refills sampled at temp 0.7).
+           Comparison split into three method families: no rule knowledge / + refinement / + selection.
+Toy check: 0.1M model, 45 clues: deterministic repair stuck at 75.5% at every depth (it loops);
+           randomized repair 99.5% at ~11 passes; 8 checked samples 92% at 72 passes.
+Metrics, set before running:
+  Testbed validity (--clues 25): size comparisons on this task are meaningful only if the large model's
+           iterative solve beats the small model's by >= 10 points. Otherwise Sudoku is too easy for C4's
+           size question and the size claim needs a harder testbed (the C4a/C4b mechanisms still stand).
+  C4b (30 clues): PASS if the small model's best refinement (any repair arm, depth <= 100) >= the large
+           model's best refinement at equal or lower compute. Report whether accuracy still climbs 20 -> 100.
+  Temp 0.5: diagnostic only (sampling efficiency for C4a), no pass/fail.
 Result:
 Verdict:

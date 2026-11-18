@@ -235,8 +235,9 @@ def solve(model, puz, device, per_pass, temp, rng):
     return g, conf, passes
 
 
-def repair(model, puz, grid, conf, device, rounds, frac, rng):
-    """Refinement: blank rule-breaking cells + the least confident non-clue cells, refill in one pass."""
+def repair(model, puz, grid, conf, device, rounds, frac, rng, temp=0.0):
+    """Refinement: blank rule-breaking cells + the least confident non-clue cells, refill in one pass.
+    temp > 0 samples the refill (can escape loops that greedy refills fall into)."""
     g, cf = grid.copy(), conf.copy()
     used = np.zeros(len(g), dtype=np.int64)
     done = valid(g, puz)
@@ -253,7 +254,13 @@ def repair(model, puz, grid, conf, device, rounds, frac, rng):
             bad[j, order[:n_low[j]]] = True
         sub[bad] = 0
         p = probs(model, sub, device)
-        fill = p.argmax(-1) + 1
+        if temp > 0:
+            q = p ** (1 / temp)
+            q /= q.sum(-1, keepdims=True)
+            u = rng.random(q.shape[:2])[..., None]
+            fill = np.minimum((q.cumsum(-1) < u).sum(-1), 8) + 1
+        else:
+            fill = p.argmax(-1) + 1
         sub = np.where(sub == 0, fill, sub)
         scf = np.where(bad, p.max(-1), scf)
         g[todo], cf[todo] = sub, scf
@@ -289,7 +296,8 @@ def evaluate(args):
         t0 = time.time()
 
         def row(method, N, cost, acc):
-            res["rows"].append({"model": name, "params": n, "method": method, "N": N,
+            kind = "select" if "check" in method else "refine" if "repair" in method else "none"
+            res["rows"].append({"model": name, "params": n, "method": method, "kind": kind, "N": N,
                                 "compute_small_passes": cost * ratio, "accuracy": float(acc)})
             log(f"{name:>6} {method:>14} {N:>4} {cost * ratio:>9.1f} {acc:>9.3f}")
 
@@ -297,8 +305,12 @@ def evaluate(args):
         row("one-shot", 1, p0, valid(g, puz).mean())
         g, cf, p1 = solve(m, puz, device, per_pass, 0, rng)            # iterative greedy
         row("iterative", 1, p1, valid(g, puz).mean())
-        gr, used = repair(m, puz, g, cf, device, args.repair_rounds, args.repair_frac, rng)
-        row(f"repair<= {args.repair_rounds}", 1, p1 + used.mean(), valid(gr, puz).mean())
+        for depth in [int(x) for x in args.repair_depths.split(",")]:
+            gr, used = repair(m, puz, g, cf, device, depth, args.repair_frac, rng)
+            row(f"repair<={depth}", 1, p1 + used.mean(), valid(gr, puz).mean())
+            if args.repair_temp > 0:
+                gr, used = repair(m, puz, g, cf, device, depth, args.repair_frac, rng, args.repair_temp)
+                row(f"rand-repair<={depth}", 1, p1 + used.mean(), valid(gr, puz).mean())
         samples, ok = [], []
         for i in range(max(Ns)):
             gs, _, ps = solve(m, puz, device, per_pass, args.temp, rng)
@@ -316,15 +328,19 @@ def evaluate(args):
     out = Path(args.runs[0]).parent / f"sudoku_eval_c{args.clues}.json"
     out.write_text(json.dumps(res, indent=2))
 
-    # equal-compute comparison: best accuracy reachable at <= each compute level
-    log("\nbest accuracy at <= compute (small-model passes), any method")
-    levels = sorted({r["compute_small_passes"] for r in res["rows"]})
+    # equal-compute comparison: best accuracy reachable at <= each compute level, per family of methods
     names = list(models)
-    log(f"{'compute':>9} " + " ".join(f"{n:>8}" for n in names))
-    for c in levels:
-        best = [max([r["accuracy"] for r in res["rows"] if r["model"] == n and r["compute_small_passes"] <= c + 1e-9],
-                    default=float("nan")) for n in names]
-        log(f"{c:>9.1f} " + " ".join(f"{b:>8.3f}" for b in best))
+    families = (("no rule knowledge (one-shot, iterative, vote)", {"none"}),
+                ("+ rule-guided refinement (C4b: repair)", {"none", "refine"}),
+                ("+ rule-based selection (C4a: check)", {"none", "refine", "select"}))
+    levels = sorted({r["compute_small_passes"] for r in res["rows"]})
+    for title, kinds in families:
+        log(f"\nbest accuracy at <= compute (small-model passes): {title}")
+        log(f"{'compute':>9} " + " ".join(f"{n:>8}" for n in names))
+        for c in levels:
+            best = [max([r["accuracy"] for r in res["rows"] if r["model"] == n and r["kind"] in kinds
+                         and r["compute_small_passes"] <= c + 1e-9], default=float("nan")) for n in names]
+            log(f"{c:>9.1f} " + " ".join(f"{b:>8.3f}" for b in best))
     log(f"\nsaved {out}")
 
 
@@ -346,7 +362,8 @@ def main():
     e.add_argument("--passes", type=int, default=10, help="target passes per iterative solve")
     e.add_argument("--samples", default="1,2,4,8,16,32,64")
     e.add_argument("--temp", type=float, default=1.0)
-    e.add_argument("--repair-rounds", type=int, default=20)
+    e.add_argument("--repair-depths", default="5,10,20,50,100", help="repair round caps to sweep")
+    e.add_argument("--repair-temp", type=float, default=0.7, help="also run randomized repair (0 = off)")
     e.add_argument("--repair-frac", type=float, default=0.1)
     for p in (t, e):
         p.add_argument("--seed", type=int, default=0)
