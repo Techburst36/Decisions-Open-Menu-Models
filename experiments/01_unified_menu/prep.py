@@ -79,6 +79,18 @@ def read_file(p):
         return None
 
 
+def split_own(own, args):
+    """own: shuffled list of your files -> (held-out, store). Folds partition the same shuffled order."""
+    get = (lambda k, d=None: args.get(k, d)) if isinstance(args, dict) else (lambda k, d=None: getattr(args, k, d))
+    folds = get("own_folds", 0)
+    if folds:
+        parts = np.array_split(np.arange(len(own)), folds)
+        val_idx = set(parts[get("own_fold")].tolist())
+        return [f for i, f in enumerate(own) if i in val_idx], [f for i, f in enumerate(own) if i not in val_idx]
+    n_val = max(1, round(len(own) * get("own_val_frac")))
+    return own[:n_val], own[n_val:]
+
+
 def load_code(args):
     rng = random.Random(args.seed)
     lib = list_files(args.lib, args.ext, args.lib_exclude)
@@ -87,9 +99,9 @@ def load_code(args):
         raise SystemExit(f"found {len(lib)} library files and {len(own)} own files; need both")
     rng.shuffle(lib)
     rng.shuffle(own)
-    n_val = max(1, round(len(own) * args.own_val_frac))
-    own_val = [t for t in map(read_file, own[:n_val]) if t]
-    own_store = [t for t in map(read_file, own[n_val:]) if t]
+    val_paths, store_paths = split_own(own, args)
+    own_val = [t for t in map(read_file, val_paths) if t]
+    own_store = [t for t in map(read_file, store_paths) if t]
     budget = (args.store_tokens + args.train_tokens) * args.chars_per_token
     lib_texts, chars = [], 0
     for p in lib:
@@ -101,7 +113,10 @@ def load_code(args):
                 break
     print(f"library: {len(lib):,} files found, {len(lib_texts):,} read ({chars / 1e6:.0f} MB)"
           f"   own: {len(own):,} files -> {len(own_store)} to store, {len(own_val)} held out")
-    vocab = Vocab.build(lib_texts + own_store, args.vocab, kind="code")
+    if args.vocab_from:
+        vocab = Vocab.load(args.vocab_from)  # reuse an existing vocabulary so a trained LM can be reused
+    else:
+        vocab = Vocab.build(lib_texts + own_store, args.vocab, kind="code")
     store, train = [], []
     n_store = n_train = 0
     for t in lib_texts:
@@ -149,6 +164,10 @@ def main():
     ap.add_argument("--lib-exclude", nargs="*", default=["__pycache__"])
     ap.add_argument("--own-exclude", nargs="*", default=["__pycache__"])
     ap.add_argument("--own-val-frac", type=float, default=0.1)
+    ap.add_argument("--own-folds", type=int, default=0, help="code mode: split your files into N folds ...")
+    ap.add_argument("--own-fold", type=int, default=0, help="... and hold out this one")
+    ap.add_argument("--vocab-from", default="", help="reuse this vocab.json instead of building one")
+    ap.add_argument("--no-menus", action="store_true", help="skip menu precompute (only train.py --mode menu needs it)")
     ap.add_argument("--chars-per-token", type=float, default=5.0, help="code mode: how much library text to read")
     args = ap.parse_args()
 
@@ -219,6 +238,9 @@ def finish(args, out, vocab, store, train, val, t0):
         for j, q in enumerate(qs):
             prev = eos_at[eos_at < q]
             start = prev[-1] + 1 if len(prev) else 0
+            if args.no_menus:
+                mpos[c, j] = q
+                continue
             menu = build_menu(S, ch[start:q], K, L, args.context)
             arr, lens = menu_array(menu, K, L)
             mpos[c, j] = q
@@ -226,11 +248,12 @@ def finish(args, out, vocab, store, train, val, t0):
             mlen[c, j] = lens
             truth = ch[q:q + L]
             hit += any(len(m) >= 2 and len(truth) >= 2 and m[:2] == tuple(truth[:2]) for m in menu)
-        if (c + 1) % 2000 == 0 or c + 1 == n_chunks:
+        if not args.no_menus and ((c + 1) % 2000 == 0 or c + 1 == n_chunks):
             done = (c + 1) / n_chunks
             el = time.time() - t0
             print(f"  menus {c + 1:,}/{n_chunks:,}  ({el:.0f}s elapsed, ~{el / done - el:.0f}s left)", flush=True)
-    print(f"menu positions where a candidate matches >= 2 tokens: {hit / (n_chunks * P):.1%}")
+    if not args.no_menus:
+        print(f"menu positions where a candidate matches >= 2 tokens: {hit / (n_chunks * P):.1%}")
 
     vstream = np.fromiter((t for d in val for t in (*d, EOS)), dtype=np.int64)
     nv = (len(vstream) - 1) // T

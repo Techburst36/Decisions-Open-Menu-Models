@@ -127,3 +127,20 @@ Metric:    head at tau 0.7: tok/step >= 1.25 with err/1k <= 539 (1.1x LM's 490).
            Baseline is diagnostic only: if it beats the head, the head is still missing something.
 Result:
 Verdict:
+
+## 2026-11-18  01_unified_menu  code robustness: prep --seed 1
+Result:    LM 507 err/1k. head tau 0.7: 1.260 tok/step at 452 (pass, barely). baseline m4 all 1.557 at 474,
+           own+self 1.489 at 452.
+Verdict:   replicates in direction (fewer errors than the LM on both splits: -22% and -11%; >1 tok/step),
+           not in size (split 0 was favourable). With 10 held-out files, the split dominates the result.
+
+## (pre-registered)  01_unified_menu  code: 5-fold cross-validation (run_cv.sh)
+Setup:     one LM (runs/code_lm, library code only) shared by all folds; each fold holds out a fifth of
+           your files, the rest is the store; every held-out file walked (first 1500 tokens each).
+Metric:    mean over folds, head at tau 0.7: tok/step >= 1.25 with err/1k <= 1.1x LM (same line as before).
+           C3 (store makes the model more accurate on your code): head AND baseline errors below the LM's
+           in at least 4 of 5 folds.
+           Near-copy test: if the least-covered third of files shows no error reduction vs the LM, the
+           gain comes mostly from near-copies; report the coverage correlation either way.
+Result:
+Verdict:

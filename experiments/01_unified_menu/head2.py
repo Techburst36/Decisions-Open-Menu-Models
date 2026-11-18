@@ -42,7 +42,7 @@ import torch.nn.functional as F
 
 from menus import BOUNDARY, EOS, Vocab, build_store, self_candidates
 from menu_oracle import cut_at_boundary
-from prep import list_files, read_file
+from prep import list_files, read_file, split_own
 from train import Decider, autocast, split_docs
 
 
@@ -158,9 +158,10 @@ def reconstruct(meta, vocab, z):
     own_files = list_files(meta["own"], meta["ext"], meta["own_exclude"])
     rng.shuffle(lib_files)
     rng.shuffle(own_files)
-    n_val = max(1, round(len(own_files) * meta["own_val_frac"]))
-    own_val = [vocab.encode(t) for t in map(read_file, own_files[:n_val]) if t]
-    own_store = [vocab.encode(t) for t in map(read_file, own_files[n_val:]) if t]
+    val_paths, store_paths = split_own(own_files, meta)
+    val_named = [(p, vocab.encode(t)) for p, t in zip(val_paths, map(read_file, val_paths)) if t]
+    own_val = [d for _, d in val_named]
+    own_store = [vocab.encode(t) for t in map(read_file, store_paths) if t]
     vs = np.fromiter((t for d in own_val for t in (*d, EOS)), dtype=np.int64)
     if not np.array_equal(vs, z["val_stream"].astype(np.int64)):
         raise SystemExit("could not reproduce prep.py's held-out split (files changed since prep?)")
@@ -172,7 +173,7 @@ def reconstruct(meta, vocab, z):
     for d in own_store:
         spans.append((p, p + len(d)))
         p += len(d) + 1
-    return sid[:len(sid) - len(own_ids)], own_ids, own_store, spans
+    return sid[:len(sid) - len(own_ids)], own_ids, own_store, spans, [p for p, _ in val_named]
 
 
 # ----------------------------------------------------------------- training positions
@@ -220,13 +221,16 @@ def collect(model, positions, lib, own, K, L, C, T, device):
 # ----------------------------------------------------------------- walk
 
 @torch.no_grad()
-def walk(model, head, docs, lib, own, K, L, C, T, device, walk_tokens, rule, check_fidelity=True):
+def walk(model, head, docs, lib, own, K, L, C, T, device, walk_tokens, rule, check_fidelity=True, file_cap=0):
     """rule(menu, probs or None) -> tokens to emit (len >= 2) or None to emit the LM's token."""
     steps = tokens = errors = emitted = faithful = 0
     emb_w = model.emb.weight
-    for doc in docs:
+    per_file = []
+    for i, doc in enumerate(docs):
+        f0 = (steps, tokens, errors)
+        end = len(doc) if not file_cap else min(len(doc), file_cap + 1)
         pos = 1
-        while pos < len(doc) and tokens < walk_tokens:
+        while pos < end and (not walk_tokens or tokens < walk_tokens):
             ctx = doc[max(0, pos - T):pos]
             with autocast(device):
                 hh = model.hidden(torch.tensor(ctx, device=device)[None])[0, -1].float()
@@ -263,10 +267,27 @@ def walk(model, head, docs, lib, own, K, L, C, T, device, walk_tokens, rule, che
                 errors += 1
                 tokens += ok + 1
                 pos += ok + 1
-        if tokens >= walk_tokens:
+        st, tk, er = steps - f0[0], tokens - f0[1], errors - f0[2]
+        if st:
+            per_file.append({"i": i, "tokens": tk, "steps": st, "errors": er})
+        if walk_tokens and tokens >= walk_tokens:
             break
     return {"tokens_per_step": tokens / steps, "errors_per_1k_tokens": 1000 * errors / tokens,
-            "fidelity_to_lm_greedy": faithful / emitted, "steps": steps}
+            "fidelity_to_lm_greedy": faithful / emitted, "steps": steps, "per_file": per_file}
+
+
+def coverage(doc, own, n=8, stride=4):
+    """Share of the file's n-grams that occur somewhere in your repo's store (near-copy indicator)."""
+    hits = tot = 0
+    for p in range(0, max(0, len(doc) - n), stride):
+        a, b = own.find_range(np.asarray(doc[p:p + n], dtype=">u4").tobytes())
+        hits += b > a
+        tot += 1
+    return hits / tot if tot else 0.0
+
+
+def lm_rule(menu, probs):
+    return None
 
 
 def baseline_rule(m0, own_only):
@@ -294,7 +315,9 @@ def head_rule(tau):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--run", required=True)
+    ap.add_argument("--run", required=True, help="trained LM run (model.pt)")
+    ap.add_argument("--data", default="", help="data dir to evaluate on (default: the one the LM trained with)")
+    ap.add_argument("--tag", default="", help="suffix for output files, e.g. cv0")
     ap.add_argument("--train-on", choices=["own", "lib", "both"], default="both")
     ap.add_argument("--no-features", action="store_true")
     ap.add_argument("--baseline-only", action="store_true")
@@ -304,8 +327,9 @@ def main():
     ap.add_argument("--batch", type=int, default=512)
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--accept", default="0.5,0.7,0.9")
-    ap.add_argument("--m0", default="4,8,12,16")
-    ap.add_argument("--walk-tokens", type=int, default=20000)
+    ap.add_argument("--m0", default="4,8")
+    ap.add_argument("--walk-tokens", type=int, default=20000, help="0 = no overall limit")
+    ap.add_argument("--file-cap", type=int, default=0, help="walk at most this many tokens per held-out file (0 = all)")
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     args = ap.parse_args()
     device = torch.device(args.device)
@@ -314,11 +338,13 @@ def main():
 
     ck = torch.load(run / "model.pt", map_location=device)
     a = ck["args"]
-    data = Path(a["data"])
+    data = Path(args.data or a["data"])
     meta = json.loads((data / "meta.json").read_text())
     if not meta.get("lib"):
         raise SystemExit("head2.py needs a code-mode prep (prep.py --lib ... --own ...)")
     vocab = Vocab.load(data / "vocab.json")
+    if len(vocab) != ck["model"]["emb.weight"].shape[0]:
+        raise SystemExit("vocab size differs from the LM's: prep this data with --vocab-from <LM data>/vocab.json")
     model = Decider(len(vocab), a["d"], a["layers"], a["heads"], a["seq"], a["span"]).to(device)
     model.load_state_dict(ck["model"])
     model.eval()
@@ -327,21 +353,29 @@ def main():
     T, K, L, C = a["seq"], a["k"], a["span"], a["context"]
 
     z = np.load(data / "data.npz")
-    lib_ids, own_ids, own_docs, spans = reconstruct(meta, vocab, z)
+    lib_ids, own_ids, own_docs, spans, val_paths = reconstruct(meta, vocab, z)
     lib = build_store(lib_ids, C, L)
     own = build_store(own_ids, C, L)
     val_docs = split_docs(z["val_stream"])
     log(f"stores: library {len(lib_ids):,} tokens, your repo {len(own_ids):,} tokens ({len(own_docs)} files)"
         f"   held out: {len(val_docs)} files   ({time.time() - t0:.0f}s)")
 
-    res = {"run": str(run), "baseline": {}, "head": {}}
+    res = {"run": str(run), "data": str(data), "baseline": {}, "head": {}}
     tag = "baseline" if args.baseline_only else f"{args.train_on}{'_nofeat' if args.no_features else ''}"
+    if args.tag:
+        tag = f"{tag}_{args.tag}"
+    res["files"] = [{"path": p, "tokens": len(d), "own_coverage": coverage(d, own)}
+                    for p, d in zip(val_paths, val_docs)]
+    w = walk(model, None, val_docs, lib, own, K, L, C, T, device, args.walk_tokens, lm_rule, check_fidelity=False,
+             file_cap=args.file_cap)
+    res["lm"] = w
+    log(f"LM alone: {w['errors_per_1k_tokens']:.1f} err/1k")
     log("\nbaseline (no learning): emit the top candidate whole if its context match m >= m0")
     log(f"{'m0':>4} {'sources':>8} {'tok/step':>9} {'err/1k':>8} {'fidelity':>9}")
     for m0 in [int(x) for x in args.m0.split(",")]:
         for own_only in (False, True):
             w = walk(model, None, val_docs, lib, own, K, L, C, T, device, args.walk_tokens,
-                     baseline_rule(m0, own_only))
+                     baseline_rule(m0, own_only), file_cap=args.file_cap)
             name = f"m{m0}_{'own' if own_only else 'all'}"
             res["baseline"][name] = w
             log(f"{m0:>4} {('own+self' if own_only else 'all'):>8} {w['tokens_per_step']:>9.3f}"
@@ -360,11 +394,12 @@ def main():
             pos = []
             for c, ch in enumerate(chunks):
                 ch = ch.tolist()
-                for q in mpos[c]:
-                    q = int(q)
+                docs_by_start = {}
+                for q in sorted(int(x) for x in mpos[c]):
                     start = max((i + 1 for i in range(q) if ch[i] == EOS), default=0)
                     if q - start >= 1:
-                        pos.append((ch[start:], q - start, None))
+                        d = docs_by_start.setdefault(start, ch[start:])  # same object -> hidden cached
+                        pos.append((d, q - start, None))
             parts.append(collect(model, pos, lib, own, K, L, C, T, device))
             log(f"  library: {len(parts[-1][0]):,} positions")
         H, CA, LN, FE, Y = (np.concatenate([p[i] for p in parts]) for i in range(5))
@@ -392,7 +427,8 @@ def main():
         log(f"\nhead (train-on {args.train_on}, signals {'off' if args.no_features else 'on'})")
         log(f"{'tau':>4} {'tok/step':>9} {'err/1k':>8} {'fidelity':>9}")
         for tau in [float(x) for x in args.accept.split(",")]:
-            w = walk(model, head, val_docs, lib, own, K, L, C, T, device, args.walk_tokens, head_rule(tau))
+            w = walk(model, head, val_docs, lib, own, K, L, C, T, device, args.walk_tokens, head_rule(tau),
+                     file_cap=args.file_cap)
             res["head"][str(tau)] = w
             log(f"{tau:>4} {w['tokens_per_step']:>9.3f} {w['errors_per_1k_tokens']:>8.1f}"
                 f" {w['fidelity_to_lm_greedy']:>9.3f}")
