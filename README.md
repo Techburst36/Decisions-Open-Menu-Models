@@ -71,3 +71,16 @@ Hardware is bought only after C1–C3 hold and `03_rtl` shows the design fits.
 - kNN-LM, infini-gram, RETRO: retrieval-augmented language modelling.
 - TRM, *Less is More: Recursive Reasoning with Tiny Networks* (2025): 5–7M models refining answers.
 - TerEffic (2025): ternary LLM inference fully on-chip on FPGA.
+
+## Parked ideas (not now; kept so they don't get lost or creep into current runs)
+
+- **Math.** Compare with code and prose. Prediction: low copy ceiling for problem solving, but math
+  has exact answers, so it suits the search/refine side (C4) far more than the menu side.
+- **Trading.** At FPGA decision rates, wall-clock time almost stops: hundreds of revisions before one
+  order. Caveat: more deliberation over the same noisy information doesn't create an edge, and
+  exchange latency, not compute, is usually the binding constraint. Paper trading only.
+- **More Agents Is All You Need** (2024): sampling-and-voting, accuracy scaling with the number of
+  agents. Directly relevant to C4: it's the majority-vote baseline any search must beat (rule 4).
+- **Holed frames / skip-grams.** Room measured (gap_oracle: 0.54 anchors/position on CORE, 0.13 on
+  TinyStories). Next would be a frame-walk counting decisions saved vs verbatim, or multi-token
+  prediction heads on the LM side.
