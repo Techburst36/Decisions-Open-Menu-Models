@@ -206,5 +206,24 @@ Testbed:   digits tried in order 5, 4, 3; the first where the large model's iter
 Metric:    C4-size PASS (per family) if at some equal-compute level the small model's best >= the large
            model's best; FAIL if the small model is below at every level. No-checker family is the headline.
 Smoke:     tiny model, 2 digits: iterative 32%; vote16 32%; self-repair 32%; modcheck16 70%; rand-repair+mod 72%.
+Result:    5 digits: train loss small ~0.92, large ~1.13. iterative small 0.0%, large 0.1%; best anything 0.7%.
+           4 digits: train loss small ~0.32, large ~0.85 (still dropping). iterative small 8.6%, large 0.3%.
+             small, no checker: vote64 8.9%, self-repair 9.6% (flat).
+             small, weak checks: rand-repair+mod<=100 91.9% at 28 passes; sample+modcheck64 89.7% at 512.
+Verdict:   testbed FAIL at 5 digits (small < 5%) and at 4 digits (large < small: recipe inversion; the large
+           model is undertrained at lr 5e-4). Size comparison invalid -> tuned recipe is a new entry.
+           Consistent with Sudoku: no checker, extra decisions buy nothing; with a cheap checker, ~10x accuracy,
+           refinement the most efficient arm. Caveat: remainder checks catch near-miss errors almost always,
+           so against this model they act nearly as an exact checker.
+
+## (pre-registered)  02_search  arithmetic, 4 digits, recipe fixed for size
+Change:    both models 40k steps (was 20k); small keeps lr 5e-4, large uses lr 2e-4 (standard lower rate for a
+           larger transformer; chosen before any result, not tuned on test).
+Config:    arith.py train --size small --digits 4 --steps 40000 --tag _40k
+           arith.py train --size large --digits 4 --steps 40000 --lr 2e-4 --tag _lr2e4_40k
+Testbed:   valid only if the large model's final training loss is below the small one's AND its iterative
+           accuracy beats the small one's by >= 10 points. If not, arithmetic can't answer the size question
+           under this budget, and C4's size half is reported as untested.
+Metric:    if valid, the same C4-size lines as before (per family; no-checker is the headline).
 Result:
 Verdict:
