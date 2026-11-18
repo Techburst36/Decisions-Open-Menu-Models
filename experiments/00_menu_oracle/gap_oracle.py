@@ -94,7 +94,12 @@ def main():
             positions += 1
             ctx = eb[4 * max(0, pos - args.context):4 * pos]
             m, a, b = store.longest_match(ctx)
-            if m == 0 or b - a < args.min_occ:
+            # back off to the longest context that still has enough occurrences to vote
+            while m > 0 and b - a < args.min_occ:
+                m -= 1
+                if m:
+                    a, b = store.find_range(ctx[len(ctx) - 4 * m:])
+            if m == 0:
                 continue
             step = max(1, (b - a) // args.samples)
             cols = [Counter() for _ in range(G + 1)]
