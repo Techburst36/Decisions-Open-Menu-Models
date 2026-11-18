@@ -117,3 +117,13 @@ Metric:    at tau 0.7: tok/step >= 1.25 with err/1k <= 539 (1.1x LM's 490).
            Quality signal: err/1k BELOW 490 means the store made the 5M model more accurate (C3-type win).
 Result:
 Verdict:
+
+## (pre-registered)  01_unified_menu  code: head2 (iteration 1 of the 2-iteration budget)
+Change:    candidates carry provenance signals (context match length, source: same file / own repo /
+           library, share, count); head trained on own-repo positions (leave-one-file-out) + library chunks.
+           Plus a no-learning baseline: emit the top candidate whole if its match length >= m0.
+Config:    python head2.py --run runs/code_lm      (train-on both, signals on)
+Metric:    head at tau 0.7: tok/step >= 1.25 with err/1k <= 539 (1.1x LM's 490). Same line as before.
+           Baseline is diagnostic only: if it beats the head, the head is still missing something.
+Result:
+Verdict:
