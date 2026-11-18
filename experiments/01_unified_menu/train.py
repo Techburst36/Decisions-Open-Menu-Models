@@ -64,6 +64,12 @@ class Decider(nn.Module):
         self.cpos = nn.Parameter(torch.zeros(span, d))
         self.clen = nn.Embedding(span + 1, d)
         self.cproj = nn.Linear(d, d)
+        # extra capacity for the option head (residual MLPs, zero-initialised so they start as identity)
+        self.copt = nn.Sequential(nn.Linear(d, 2 * d), nn.GELU(), nn.Linear(2 * d, d))
+        self.cq = nn.Sequential(nn.Linear(d, 2 * d), nn.GELU(), nn.Linear(2 * d, d))
+        nn.init.zeros_(self.copt[2].weight); nn.init.zeros_(self.copt[2].bias)
+        nn.init.zeros_(self.cq[2].weight); nn.init.zeros_(self.cq[2].bias)
+        self.isolate = False
         self.span = span
         nn.init.normal_(self.emb.weight, std=0.02)
         nn.init.normal_(self.pos.weight, std=0.01)
@@ -85,17 +91,26 @@ class Decider(nn.Module):
     def option_logits(self, h, cands, lens):
         """h (..., d); cands (..., K, L); lens (..., K) -> (..., K*(L-1)) for prefixes of length 2..L."""
         L = cands.shape[-1]
-        e = self.emb(cands) + self.cpos[:L]
+        if self.isolate:  # option head reads LM features but cannot change them
+            h = h.detach()
+            e = F.embedding(cands, self.emb.weight.detach()) + self.cpos[:L]
+        else:
+            e = self.emb(cands) + self.cpos[:L]
         n = torch.arange(1, L + 1, device=h.device, dtype=e.dtype)
         pref = (e.cumsum(-2) / n[:, None])[..., 1:, :]                     # (..., K, L-1, d)
         lengths = torch.arange(2, L + 1, device=h.device)
         opt = self.cproj(pref + self.clen(lengths))
-        s = (opt * h[..., None, None, :]).sum(-1)                           # (..., K, L-1)
+        opt = opt + self.copt(opt)
+        q = h + self.cq(h)
+        s = (opt * q[..., None, None, :]).sum(-1)                           # (..., K, L-1)
         valid = lengths <= lens[..., None]
         return s.masked_fill(~valid, float("-inf")).flatten(-2)
 
-    def unified_logits(self, h, cands, lens):
-        return torch.cat([self.vocab_logits(h), self.option_logits(h, cands, lens)], dim=-1)
+    def unified_logits(self, h, cands, lens, detach_vocab=False):
+        v = self.vocab_logits(h)
+        if detach_vocab:
+            v = v.detach()
+        return torch.cat([v, self.option_logits(h, cands, lens)], dim=-1)
 
 
 # ----------------------------------------------------------------- losses
@@ -199,7 +214,7 @@ def option_tokens(choice, V, arr, L):
 
 
 @torch.no_grad()
-def walk(model, store, docs, args, device, V):
+def walk(model, store, docs, args, device, V, tau):
     """Teacher-forced: the model picks; correct picks advance by their length, wrong ones by 1."""
     model.eval()
     steps = correct = tokens = oracle_tokens = 0
@@ -209,7 +224,7 @@ def walk(model, store, docs, args, device, V):
         while pos < len(doc) and tokens < tok_limit:
             menu = build_menu(store, doc[:pos], args.k, args.span, args.context) if args.mode == "menu" else []
             logits, arr = step_scores(model, doc[:pos], menu, args, device)
-            pick = decide(logits, arr, V, args.span, args.accept)
+            pick = decide(logits, arr, V, args.span, tau)
             truth = doc[pos:pos + args.span]
             ok = pick == truth[:len(pick)]
             best = max([1] + [len(_lcp(m, truth)) for m in menu])
@@ -314,10 +329,17 @@ def main():
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--warmup", type=int, default=500)
     ap.add_argument("--lam", type=float, default=1.0, help="weight of the unified-menu loss")
+    ap.add_argument("--isolate", action="store_true",
+                    help="option head can't change any LM weight (implies --detach-vocab): the LM trains"
+                         " exactly as in lm mode and the head learns on top of its features")
+    ap.add_argument("--detach-vocab", action="store_true",
+                    help="menu loss can't push vocabulary logits around (no conflict with the LM loss);"
+                         " options learn to compete against the LM's own distribution")
     ap.add_argument("--eval-every", type=int, default=1000)
     ap.add_argument("--walk-tokens", type=int, default=20000)
-    ap.add_argument("--accept", type=float, default=0.5,
-                    help="walk: accept the longest prefix with at least this total probability")
+    ap.add_argument("--accept", default="0.5",
+                    help="walk: accept the longest prefix with at least this total probability;"
+                         " comma list runs one walk per value, e.g. 0.3,0.5,0.7")
     ap.add_argument("--gen", type=int, default=50, help="number of generated samples")
     ap.add_argument("--gen-len", type=int, default=200)
     ap.add_argument("--prompt-len", type=int, default=8)
@@ -343,7 +365,10 @@ def main():
     mlen = torch.from_numpy(z["mlen"].astype(np.int64))
     vchunks = torch.from_numpy(z["val_chunks"].astype(np.int64))
 
+    if args.isolate:
+        args.detach_vocab = True
     model = Decider(V, args.d, args.layers, args.heads, args.seq, args.span).to(device)
+    model.isolate = args.isolate
     n_params = sum(p.numel() for p in model.parameters())
     n_cand = sum(p.numel() for n, p in model.named_parameters() if n.startswith("c"))
     print(f"params {n_params / 1e6:.2f}M (candidate encoder {n_cand / 1e3:.0f}k, unused in lm mode)"
@@ -366,7 +391,7 @@ def main():
                 q, cd, ln = mpos[i].to(device), mcand[i].to(device), mlen[i].to(device)
                 hs = h.gather(1, (q - 1)[..., None].expand(-1, -1, h.shape[-1])).float()
                 pos, best = targets(c, q, cd, V)
-                um = unified_loss(model.unified_logits(hs, cd, ln), pos)
+                um = unified_loss(model.unified_logits(hs, cd, ln, args.detach_vocab), pos)
                 loss = lm + args.lam * um
                 share = (best >= 2).float().mean().item()
         opt.zero_grad(set_to_none=True)
@@ -389,7 +414,12 @@ def main():
     res = {"mode": args.mode, "params": n_params, "train_seconds": time.time() - t0,
            "val_lm_loss": history[-1]["val_lm_loss"], "val_ppl": math.exp(history[-1]["val_lm_loss"]),
            "history": history}
-    res.update(walk(model, S, docs, args, device, V))
+    taus = [float(t) for t in args.accept.split(",")]
+    for tau in taus:
+        w = walk(model, S, docs, args, device, V, tau)
+        if tau == taus[0]:
+            res.update(w)
+        res.setdefault("walk_by_accept", {})[str(tau)] = w
     prompts = [d[:args.prompt_len] for d in docs[-args.gen:] if len(d) > args.prompt_len]
     texts, gstats = generate(model, S, prompts, vocab, args, device)
     res.update(gstats)
@@ -398,8 +428,12 @@ def main():
         res["judge_ppl"] = judge_ppl(texts, args.judge, device)
     (run / "samples.txt").write_text("\n\n---\n\n".join(texts))
     (run / "results.json").write_text(json.dumps(res, indent=2))
+    if len(taus) > 1:
+        print(f"{'accept':>8} {'tok/step':>9} {'err/1k':>8} {'step acc':>9}")
+        for t, w in res["walk_by_accept"].items():
+            print(f"{t:>8} {w['tokens_per_step']:>9.3f} {w['errors_per_1k_tokens']:>8.1f} {w['step_accuracy']:>9.3f}")
     for k, v in res.items():
-        if k != "history":
+        if k not in ("history", "walk_by_accept"):
             print(f"{k:>34}: {v:.4f}" if isinstance(v, float) else f"{k:>34}: {v}")
 
 

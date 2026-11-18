@@ -18,7 +18,7 @@ the training document's future.
 pip install -r ../../requirements.txt
 python prep.py --download                     # ~300 MB of TinyStories V2, a few minutes on CPU
 python train.py --mode lm   --name lm5m       # ~5.4M params, 20k steps
-python train.py --mode menu --name menu5m
+python train.py --mode menu --name menu5m --isolate --accept 0.5,0.7,0.9
 # optional: judge perplexity of generated stories under a bigger reference model
 python train.py --mode menu --name menu5m --judge roneneldan/TinyStories-33M
 ```
@@ -49,6 +49,14 @@ probability ≥ 0.5 is accepted. Lower = more tokens per step, more errors.
 | menu | 0.385 | 2.71 | 150 | 5.86 |
 
 Pipeline works end to end. Numbers are not evidence of anything at this size.
+
+## Run 1 lesson: isolate the option head
+
+Without `--isolate`, the menu loss fights the LM loss on shared weights (it treats
+the correct next token as a negative wherever a longer option matches, and its
+gradients reach the tied embeddings and the trunk). On TinyStories that cost +31%
+val loss. `--isolate` lets the option head read the LM's features without changing
+them, so the LM trains exactly as in lm mode.
 
 ## Known limitations
 
