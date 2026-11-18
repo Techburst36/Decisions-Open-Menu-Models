@@ -225,5 +225,11 @@ Testbed:   valid only if the large model's final training loss is below the smal
            accuracy beats the small one's by >= 10 points. If not, arithmetic can't answer the size question
            under this budget, and C4's size half is reported as untested.
 Metric:    if valid, the same C4-size lines as before (per family; no-checker is the headline).
-Result:
-Verdict:
+Result:    final train loss small ~0.30, large ~0.17. iterative small 9.0%, large 40.6% (+31.6).
+           no checker: small best 9.1% (one-shot) at any compute; large 39.4-40.6% (vote64 40.3%, self-repair 39.8%).
+           weak checks: small rand-repair+mod<=100 97.7% at 21 passes, modcheck64 96.7% at 512;
+                        large rand-repair+mod<=100 98.0% at 78, modcheck64 95.5% at 2721.
+Verdict:   testbed VALID. C4-size, no checker: FAIL (small 9% at every level vs large 39-41%: extra decisions
+           can't replace parameters without a checker). With remainder checks: PASS (small 97.7% at 21 passes vs
+           large 39.4% at <= 21; large needs ~4x compute to match). Refinement again the efficient arm.
+           Overall C4: decisions substitute for parameters when, and only when, a cheap checker exists.
