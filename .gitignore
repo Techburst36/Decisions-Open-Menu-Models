@@ -1,0 +1,6 @@
+data/
+runs/
+*.npz
+*.pt
+__pycache__/
+*.txt.gz

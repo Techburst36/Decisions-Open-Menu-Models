@@ -1,0 +1,73 @@
+# Decisions
+
+Can a tiny decision model, picking from runtime menus instead of a fixed
+vocabulary, produce LLM-like output — and does running it on an FPGA turn
+decisions per second into capability?
+
+## Thesis
+
+An LLM step is a decision over a fixed menu: the vocabulary, one token per
+option. A decision model's menu arrives at runtime and its options can be any
+length (a token, a phrase, a sentence, a function). The LLM is the special case.
+
+The system here is:
+
+- **Store**: a corpus plus an index. Language and facts live here, not in the weights.
+- **Proposer**: cheap, non-neural. Returns candidate continuations from the store
+  and from earlier in the current document.
+- **Decider**: a small model (target ~5M parameters, ternary) that scores one
+  **unified menu** — the full token vocabulary plus every candidate and its
+  prefixes — in a single pass. Picking a token is the built-in fallback, so a
+  miss costs nothing extra.
+- **Hardware (later)**: the decider on an FPGA with weights in on-chip RAM.
+  On-chip, reading a token costs about the same as generating one, so the store
+  mainly buys *quality*; the FPGA's decisions per second buy *search and refinement*.
+
+## Claims that must hold for any configuration
+
+Every knob (model, training, harness, FPGA) is adjustable, so the project could
+iterate forever. These three claims sit upstream of every knob; if one fails,
+no tuning rescues it.
+
+| # | Claim | Measured by | Fails if |
+|---|---|---|---|
+| C1 | The store contains good candidates | `00_menu_oracle` | realistic tok/dec < 1 on the target domain |
+| C2 | A small model can recognize them | `01_unified_menu`, teacher-forced decider eval | decider tok/step barely beats 1, or its error rate is high |
+| C3 | Store-backed beats plain at equal size | `01_unified_menu`, plain vs menu | menu model's text is worse than the plain LM's |
+
+A fourth, for the FPGA line:
+
+| C4 | Extra test-time decisions buy capability | `02_refine` (planned) | accuracy vs refinement steps flattens early |
+
+## Rules
+
+1. **Fix the metric before running.** Write it in `LOG.md` first.
+2. **Ceilings are labelled as ceilings.** Oracle numbers and pass@k never get
+   compared to real results as if they were real results.
+3. **Equal-compute comparisons.** A model that searches gets compared to a
+   bigger model searching under the same budget and selection rule.
+4. **Nothing sees the answer at selection time.** Majority vote, a verifier
+   that doesn't know the answer, or a learned judge.
+5. **Budget before reassessing.** Iterate freely inside an experiment, but stop
+   and review after the planned number of iterations.
+6. **Public benchmarks only.** Kept separate from the reasoning-core / zoo project.
+
+## Experiments
+
+| Dir | Question | Hardware | Status |
+|---|---|---|---|
+| `00_menu_oracle` | C1: how much could a perfect decider get from a retrieval menu? | CPU, minutes | ready |
+| `01_unified_menu` | C2 + C3: plain 5M LM vs 5M unified-menu model on TinyStories | GPU, hours | ready |
+| `02_refine` | C4: TRM-style refine loop, accuracy vs test-time steps | GPU | planned |
+| `03_rtl` | Fit + clock + cycle count in free Vivado / Verilator | CPU | planned |
+
+Hardware is bought only after C1–C3 hold and `03_rtl` shows the design fits.
+
+## Prior work to know
+
+- Pointer-generator networks (See et al., 2017): generate from vocab or copy from input.
+- CoG, *Copy is All You Need* (Lan et al., 2023): one softmax over tokens and retrieved phrases.
+- REST (He et al., 2023): retrieval-based speculative decoding from a suffix-array datastore.
+- kNN-LM, infini-gram, RETRO: retrieval-augmented language modelling.
+- TRM, *Less is More: Recursive Reasoning with Tiny Networks* (2025): 5–7M models refining answers.
+- TerEffic (2025): ternary LLM inference fully on-chip on FPGA.
