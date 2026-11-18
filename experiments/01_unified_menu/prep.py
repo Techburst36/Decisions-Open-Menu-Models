@@ -11,9 +11,18 @@ Then precomputes menus at sampled positions of every training chunk.
 
   python prep.py --download                      # TinyStories V2 (first ~300 MB)
   python prep.py --input my_stories.txt          # any text; docs split on <|endoftext|> or lines
+
+Code mode (one file = one document):
+  python prep.py --out data/code --ext .py \
+      --lib ~/CORE/venv/lib/python3.10/site-packages \
+      --own ~/CORE --own-exclude /venv/ /runs/ /discarded/ /from_clone/ __pycache__
+  library files fill the store (--store-tokens) and then the training set (--train-tokens);
+  your own files are split: --own-val-frac held out for evaluation, the rest added to the store.
+  The model never trains on your code; it can only reach it through the store.
 """
 import argparse
 import json
+import os
 import random
 import time
 import urllib.request
@@ -47,6 +56,76 @@ def read_docs(path, max_bytes, sep):
     return [d.strip() for d in docs if d.strip()]
 
 
+def list_files(dirs, exts, exclude):
+    out = []
+    for d in dirs:
+        for root, _, files in os.walk(os.path.expanduser(d)):
+            for f in files:
+                p = os.path.join(root, f)
+                if exts and not f.endswith(tuple(exts)):
+                    continue
+                if any(x in p for x in exclude):
+                    continue
+                out.append(p)
+    return sorted(out)
+
+
+def read_file(p):
+    try:
+        with open(p, encoding="utf-8") as f:
+            t = f.read()
+        return t if t.strip() else None
+    except (UnicodeDecodeError, OSError):
+        return None
+
+
+def load_code(args):
+    rng = random.Random(args.seed)
+    lib = list_files(args.lib, args.ext, args.lib_exclude)
+    own = list_files(args.own, args.ext, args.own_exclude)
+    if not lib or not own:
+        raise SystemExit(f"found {len(lib)} library files and {len(own)} own files; need both")
+    rng.shuffle(lib)
+    rng.shuffle(own)
+    n_val = max(1, round(len(own) * args.own_val_frac))
+    own_val = [t for t in map(read_file, own[:n_val]) if t]
+    own_store = [t for t in map(read_file, own[n_val:]) if t]
+    budget = (args.store_tokens + args.train_tokens) * args.chars_per_token
+    lib_texts, chars = [], 0
+    for p in lib:
+        t = read_file(p)
+        if t:
+            lib_texts.append(t)
+            chars += len(t)
+            if chars >= budget:
+                break
+    print(f"library: {len(lib):,} files found, {len(lib_texts):,} read ({chars / 1e6:.0f} MB)"
+          f"   own: {len(own):,} files -> {len(own_store)} to store, {len(own_val)} held out")
+    vocab = Vocab.build(lib_texts + own_store, args.vocab, kind="code")
+    store, train = [], []
+    n_store = n_train = 0
+    for t in lib_texts:
+        ids = vocab.encode(t)
+        if n_store < args.store_tokens:
+            store.append(ids)
+            n_store += len(ids)
+        elif n_train < args.train_tokens:
+            train.append(ids)
+            n_train += len(ids) + 1
+        else:
+            break
+    own_ids = [vocab.encode(t) for t in own_store]
+    store += own_ids
+    n_own = sum(len(d) for d in own_ids)
+    val = [vocab.encode(t) for t in own_val]
+    unk_tr = sum(i == 1 for d in train for i in d) / max(1, n_train)
+    unk_v = sum(i == 1 for d in val for i in d) / max(1, sum(len(d) for d in val))
+    print(f"store {n_store + n_own:,} tokens ({n_own:,} of them your own code)   train {n_train:,} tokens"
+          f"   val {sum(len(d) for d in val):,} tokens / {len(val)} files   vocab {len(vocab)}"
+          f"   unk rate train {unk_tr:.2%} val {unk_v:.2%}")
+    return vocab, store, train, val
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--input", help="text file (default: data/raw.txt, downloaded with --download)")
@@ -64,14 +143,31 @@ def main():
     ap.add_argument("--span", type=int, default=8, help="max tokens per candidate")
     ap.add_argument("--context", type=int, default=16, help="context tokens used for store matching")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--lib", nargs="*", help="code mode: library folders (store + training data)")
+    ap.add_argument("--own", nargs="*", help="code mode: your own code (store + held-out eval)")
+    ap.add_argument("--ext", nargs="*", default=[".py"])
+    ap.add_argument("--lib-exclude", nargs="*", default=["__pycache__"])
+    ap.add_argument("--own-exclude", nargs="*", default=["__pycache__"])
+    ap.add_argument("--own-val-frac", type=float, default=0.1)
+    ap.add_argument("--chars-per-token", type=float, default=5.0, help="code mode: how much library text to read")
     args = ap.parse_args()
 
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
+    t0 = time.time()
+    if args.lib:
+        vocab, store, train, val = load_code(args)
+        vocab.save(out / "vocab.json")
+        n_store = sum(len(d) for d in store)
+    else:
+        vocab, store, train, val, n_store = load_text(args, out)
+    finish(args, out, vocab, store, train, val, t0)
+
+
+def load_text(args, out):
     src = Path(args.input) if args.input else out / "raw.txt"
     if args.download and not src.exists():
         download(src, args.max_bytes)
-    t0 = time.time()
     docs = read_docs(src, args.max_bytes, args.doc_sep)
     random.Random(args.seed).shuffle(docs)
     print(f"{len(docs):,} documents")
@@ -98,7 +194,10 @@ def main():
     unk = sum(i == 1 for d in train for i in d) / max(1, n_train)
     print(f"store {n_store:,} tokens / {len(store):,} docs   train {n_train:,} tokens / {len(train):,} docs"
           f"   val {len(val):,} docs   vocab {len(vocab)}   unk rate {unk:.2%}")
+    return vocab, store, train, val, n_store
 
+
+def finish(args, out, vocab, store, train, val, t0):
     store_ids = np.fromiter((t for d in store for t in (*d, BOUNDARY)), dtype=np.int64)
     S = build_store(store_ids, args.context, args.span)
     print(f"store indexed ({time.time() - t0:.0f}s)")

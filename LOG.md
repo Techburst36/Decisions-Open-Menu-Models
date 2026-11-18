@@ -88,3 +88,15 @@ Metric (set before running on TinyStories):
            the knowledge is there -> invest in a better head. If < 25%, the 5M LM doesn't know enough.
 Result:
 Verdict:
+
+## (pre-registered)  01_unified_menu  code run
+Question:  Same pipeline on code, the domain C1 favoured. A small model writing YOUR code with your repo
+           as its store: it trains on library code only and reaches CORE only through the store.
+Config:    prep.py --out data/code --lib ~/CORE/venv/lib/python3.10/site-packages
+           --own ~/CORE --own-exclude /venv/ /runs/ /discarded/ /from_clone/ __pycache__
+           (code tokenizer: identifiers split into parts); train.py --mode lm; verify.py; distill.py
+Metric:    verify passes if tok/step >= 1 + 0.5 x (oracle - 1) at LM error rate (same as prose)
+           distill passes if, at tau 0.7, tok/step >= 1.25 with err/1k <= 1.1x LM's (same as prose)
+           Also record: oracle on the same menus, and compare every number with the TinyStories run.
+Result:
+Verdict:
