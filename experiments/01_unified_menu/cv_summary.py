@@ -28,8 +28,9 @@ def main():
     ap.add_argument("--run", required=True)
     ap.add_argument("--baseline", default="m4_own")
     ap.add_argument("--tau", default="0.7")
+    ap.add_argument("--pattern", default="head2_*_cv*.json", help="which fold files to summarise")
     args = ap.parse_args()
-    paths = sorted(glob.glob(os.path.join(args.run, "head2_*_cv*.json")))
+    paths = sorted(glob.glob(os.path.join(args.run, args.pattern)))
     if not paths:
         raise SystemExit("no head2_*_cv*.json files found")
     rows, files = [], []

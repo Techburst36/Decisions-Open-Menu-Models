@@ -233,3 +233,24 @@ Verdict:   testbed VALID. C4-size, no checker: FAIL (small 9% at every level vs 
            can't replace parameters without a checker). With remainder checks: PASS (small 97.7% at 21 passes vs
            large 39.4% at <= 21; large needs ~4x compute to match). Refinement again the efficient arm.
            Overall C4: decisions substitute for parameters when, and only when, a cheap checker exists.
+
+## (pre-registered)  01_unified_menu  replication on a second repo
+Question:  Does the code result (rule: fewer errors than the LM, >1 tok/step, gains tracking overlap) hold on
+           a repo that isn't the author's own?
+Config:    NAME=<repo> OWN=<path> bash run_cv.sh   (same shared LM runs/code_lm, same vocab; 5 folds)
+           The repo must not be one of the libraries in CORE's venv (the LM trained on those).
+Metric:    replicates if the rule (match >= 4, repo + same file) makes fewer errors than the LM in >= 4/5 folds
+           AND its mean tok/step >= 1.25. Report the coverage correlation and the low-overlap third either way.
+Prediction: smaller gains than CORE if the repo repeats itself less; coverage correlation strongly positive again.
+Result:
+Verdict:
+
+## Note  2026-11-18  async checkers (discussion with DeepSeek, not yet tested)
+- Refinement only needs a cheap comparator in the loop; a slow certifier (type checker, tests, Lean) can run
+  asynchronously off-chip while the FPGA works on other candidates or other problems (latency hiding).
+- Caveat from our own results: in arithmetic the checker decided when to stop; refills were random. A slow
+  checker on that path makes the sequential loop checker-bound, and hiding the latency with many parallel
+  candidates moves refinement back toward parallel sampling. Measurable in simulation: add a verdict lag of
+  L rounds and compare accuracy and wasted passes at fixed compute.
+- For Lean-scale checkers the system is bounded by checker throughput, so a fast on-chip filter (proxy check)
+  in front of the slow certifier is what makes the speed useful.
