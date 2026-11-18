@@ -144,3 +144,22 @@ Metric:    mean over folds, head at tau 0.7: tok/step >= 1.25 with err/1k <= 1.1
            gain comes mostly from near-copies; report the coverage correlation either way.
 Result:
 Verdict:
+
+## 2026-11-18  01_unified_menu  code: 5-fold cross-validation
+Result:    LM 515+-10 err/1k. rule (match >= 4, repo + same file) 1.640+-0.080 tok/step at 411+-23 (-20.2%).
+           head tau 0.7 1.438+-0.051 at 412+-20 (-20.1%). Errors below LM in 5/5 folds (both).
+           most covered third: rule 2.36 tok/step, 277 err (LM 509) | least covered: 1.34, 504 (LM 530).
+           corr(coverage, rule error reduction) = +0.92
+Verdict:   C2 PASS, C3 PASS. Gains mostly near-copies; on low-overlap files small but present (-5%).
+           The no-learning rule beats the head: the decider can be a rule. Written up in the results doc.
+
+## (pre-registered)  02_search  Sudoku, small (4.8M) vs large (25M)
+Question:  C4: do extra test-time decisions let the small model match the large one at equal compute?
+Config:    sudoku.py train --size small / large (20k steps, batch 256); eval at 30 clues, 1000 puzzles,
+           N = 1..64 samples, repair up to 20 rounds. Compute in small-model passes (large pass = 5).
+Metric:    C4 passes on Sudoku if, at some equal-compute level <= 640 small passes, the small model's best
+           accuracy >= the large model's best. Reported separately without a checker (vote, repair) and
+           with (check). Fails if the small model is below the large at every equal-compute level.
+           Also report: does small-model accuracy still climb between N=16 and N=64 (slope), or flatten?
+Result:
+Verdict:

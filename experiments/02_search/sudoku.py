@@ -1,0 +1,359 @@
+#!/usr/bin/env python3
+"""Experiment 02 (claim C4): do many cheap decisions substitute for parameters?  Sudoku.
+
+One "decision" = one forward pass of the model over the 81 cells. A small model (~5M) and a
+larger one (~25M, 5x) are trained identically on locally generated puzzles. At test time each
+spends extra decisions in three ways:
+
+  sample + vote   solve N times with sampling; answer = the most common full grid (no checker)
+  sample + check  solve N times; answer = any grid that passes the Sudoku rules and keeps the
+                  clues. The checker never sees the solution (checking is easier than solving).
+  repair          solve once, then repeatedly blank the cells that break a rule plus the least
+                  confident cells and refill them (refinement with the same model)
+
+Compute is counted in small-model passes: a large-model pass costs (large params / small params).
+Accuracy = the answer is a valid completion of the puzzle (rows, columns, boxes, clues).
+
+  python sudoku.py train --size small
+  python sudoku.py train --size large
+  python sudoku.py eval --runs runs/sudoku_small runs/sudoku_large
+"""
+import argparse
+import json
+import math
+import random
+import sys
+import time
+from collections import Counter
+from pathlib import Path
+
+import numpy as np
+import torch
+import torch.nn as nn
+import torch.nn.functional as F
+
+SIZES = {"small": dict(d=256, layers=6, heads=8), "large": dict(d=512, layers=8, heads=8),
+         "tiny": dict(d=64, layers=2, heads=4)}
+ROW = np.repeat(np.arange(9), 9)
+COL = np.tile(np.arange(9), 9)
+BOX = (ROW // 3) * 3 + COL // 3
+
+
+def log(*a):
+    print(*a, flush=True)
+
+
+# ----------------------------------------------------------------- puzzles
+
+def random_grid(r):
+    """A random full Sudoku grid by randomized backtracking (r: random.Random)."""
+    g = [0] * 81
+    rows, cols, boxes = [0] * 9, [0] * 9, [0] * 9
+    sys.setrecursionlimit(10000)
+
+    def bt(c):
+        if c == 81:
+            return True
+        ro, co = divmod(c, 9)
+        b = (ro // 3) * 3 + co // 3
+        used = rows[ro] | cols[co] | boxes[b]
+        cand = [d for d in range(1, 10) if not (used >> d) & 1]
+        r.shuffle(cand)
+        for d in cand:
+            m = 1 << d
+            g[c] = d
+            rows[ro] |= m; cols[co] |= m; boxes[b] |= m
+            if bt(c + 1):
+                return True
+            rows[ro] ^= m; cols[co] ^= m; boxes[b] ^= m
+        g[c] = 0
+        return False
+
+    bt(0)
+    return g
+
+
+def pool(path, n, seed):
+    """Base grids from backtracking, cached. Train and eval use different seeds (different grids)."""
+    path = Path(path)
+    if path.exists():
+        return np.load(path)
+    r = random.Random(seed)
+    t0 = time.time()
+    out = np.array([random_grid(r) for _ in range(n)], dtype=np.int64)
+    np.save(path, out)
+    log(f"generated {n:,} base grids in {time.time() - t0:.0f}s -> {path}")
+    return out
+
+
+def solutions(n, rng, base):
+    """n grids: random base grid + random symmetry (digit relabel, row/col shuffles within bands, transpose)."""
+    g = base[rng.integers(0, len(base), size=n)].reshape(n, 9, 9) - 1
+    out = np.empty((n, 81), dtype=np.int64)
+    for i in range(n):
+        x = rng.permutation(9)[g[i]]
+        rows = np.concatenate([rng.permutation(3) + 3 * b for b in rng.permutation(3)])
+        cols = np.concatenate([rng.permutation(3) + 3 * b for b in rng.permutation(3)])
+        x = x[rows][:, cols]
+        if rng.random() < 0.5:
+            x = x.T
+        out[i] = x.reshape(-1) + 1
+    return out
+
+
+def puzzles(sol, clues, rng):
+    p = sol.copy()
+    for i in range(len(p)):
+        p[i, rng.permutation(81)[clues:]] = 0
+    return p
+
+
+def valid(grid, puzzle):
+    """grid, puzzle: (N, 81). True where grid is a full valid Sudoku that keeps the clues."""
+    g = grid.reshape(-1, 9, 9)
+    ok = (grid > 0).all(1) & ((puzzle == 0) | (grid == puzzle)).all(1)
+    target = np.arange(1, 10)
+    rows = (np.sort(g, 2) == target).all((1, 2))
+    cols = (np.sort(g.transpose(0, 2, 1), 2) == target).all((1, 2))
+    boxes = g.reshape(-1, 3, 3, 3, 3).transpose(0, 1, 3, 2, 4).reshape(-1, 9, 9)
+    bx = (np.sort(boxes, 2) == target).all((1, 2))
+    return ok & rows & cols & bx
+
+
+def conflicts(grid):
+    """(N, 81) bool: cells whose digit repeats in their row, column or box."""
+    out = np.zeros(grid.shape, dtype=bool)
+    for group in (ROW, COL, BOX):
+        for k in range(9):
+            idx = np.nonzero(group == k)[0]
+            sub = grid[:, idx]
+            for a in range(9):
+                dup = (sub == sub[:, a:a + 1]).sum(1) > 1
+                out[:, idx[a]] |= dup & (sub[:, a] > 0)
+    return out
+
+
+# ----------------------------------------------------------------- model
+
+class Solver(nn.Module):
+    def __init__(self, d, layers, heads):
+        super().__init__()
+        self.tok = nn.Embedding(10, d)
+        self.row, self.col, self.box = nn.Embedding(9, d), nn.Embedding(9, d), nn.Embedding(9, d)
+        layer = nn.TransformerEncoderLayer(d, heads, 4 * d, dropout=0.0, batch_first=True, norm_first=True)
+        self.enc = nn.TransformerEncoder(layer, layers)
+        self.ln = nn.LayerNorm(d)
+        self.out = nn.Linear(d, 9)
+        for buf, arr in (("r", ROW), ("c", COL), ("b", BOX)):
+            self.register_buffer(buf, torch.tensor(arr))
+
+    def forward(self, x):
+        h = self.tok(x) + self.row(self.r) + self.col(self.c) + self.box(self.b)
+        return self.out(self.ln(self.enc(h)))        # (B, 81, 9): logits for digits 1..9
+
+
+def params(m):
+    return sum(p.numel() for p in m.parameters())
+
+
+def amp(device):
+    return torch.autocast("cuda", dtype=torch.bfloat16) if device.type == "cuda" else torch.autocast("cpu", enabled=False)
+
+
+# ----------------------------------------------------------------- train
+
+def train(args):
+    device = torch.device(args.device)
+    torch.manual_seed(args.seed)
+    rng = np.random.default_rng(args.seed)
+    model = Solver(**SIZES[args.size]).to(device)
+    n = params(model)
+    log(f"{args.size}: {n / 1e6:.2f}M params   device {device}")
+    opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.01)
+    sched = torch.optim.lr_scheduler.LambdaLR(
+        opt, lambda s: min(1, (s + 1) / 500) * 0.5 * (1 + math.cos(math.pi * min(1, s / args.steps))))
+    run = Path("runs") / f"sudoku_{args.size}{args.tag}"
+    run.mkdir(parents=True, exist_ok=True)
+    base = pool("runs/sudoku_pool_train.npy", args.pool, seed=1)
+    t0 = time.time()
+    for step in range(args.steps):
+        sol = solutions(args.batch, rng, base)
+        visible = rng.integers(args.min_visible, 81, size=args.batch)
+        x = sol.copy()
+        for i in range(args.batch):
+            x[i, rng.permutation(81)[visible[i]:]] = 0
+        x, y = torch.tensor(x, device=device), torch.tensor(sol - 1, device=device)
+        with amp(device):
+            lg = model(x)
+        mask = x == 0
+        loss = F.cross_entropy(lg.float()[mask], y[mask])
+        opt.zero_grad(set_to_none=True)
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        opt.step()
+        sched.step()
+        if step % 500 == 0:
+            log(f"step {step:>6}  loss {loss.item():.4f}  ({time.time() - t0:.0f}s)")
+    torch.save({"model": model.state_dict(), "size": args.size, "params": n}, run / "model.pt")
+    log(f"saved {run / 'model.pt'}")
+
+
+# ----------------------------------------------------------------- decoding
+
+@torch.no_grad()
+def probs(model, x, device, bs=2048):
+    out = []
+    for i in range(0, len(x), bs):
+        with amp(device):
+            out.append(F.softmax(model(torch.tensor(x[i:i + bs], device=device)).float(), -1).cpu().numpy())
+    return np.concatenate(out)
+
+
+def solve(model, puz, device, per_pass, temp, rng):
+    """Fill blanks, per_pass most confident cells per pass. Returns grids, confidence, passes used."""
+    g = puz.copy()
+    conf = np.where(puz > 0, 1.0, 0.0)
+    passes = 0
+    while (g == 0).any():
+        p = probs(model, g, device)
+        passes += 1
+        top = p.max(-1)
+        top[g > 0] = -1
+        k = min(per_pass, 81)
+        cells = np.argsort(-top, 1)[:, :k]
+        for i in range(len(g)):
+            for c in cells[i]:
+                if g[i, c] != 0:
+                    continue
+                if temp > 0:
+                    q = p[i, c] ** (1 / temp)
+                    d = rng.choice(9, p=q / q.sum())
+                else:
+                    d = p[i, c].argmax()
+                g[i, c] = d + 1
+                conf[i, c] = p[i, c, d]
+    return g, conf, passes
+
+
+def repair(model, puz, grid, conf, device, rounds, frac, rng):
+    """Refinement: blank rule-breaking cells + the least confident non-clue cells, refill in one pass."""
+    g, cf = grid.copy(), conf.copy()
+    used = np.zeros(len(g), dtype=np.int64)
+    done = valid(g, puz)
+    for _ in range(rounds):
+        todo = np.nonzero(~done)[0]
+        if len(todo) == 0:
+            break
+        sub, sp, scf = g[todo].copy(), puz[todo], cf[todo]
+        bad = conflicts(sub) & (sp == 0)
+        free = sp == 0
+        n_low = (free.sum(1) * frac).astype(int)
+        for j in range(len(todo)):
+            order = np.argsort(np.where(free[j], scf[j], 2.0))
+            bad[j, order[:n_low[j]]] = True
+        sub[bad] = 0
+        p = probs(model, sub, device)
+        fill = p.argmax(-1) + 1
+        sub = np.where(sub == 0, fill, sub)
+        scf = np.where(bad, p.max(-1), scf)
+        g[todo], cf[todo] = sub, scf
+        used[todo] += 1
+        done = valid(g, puz)
+    return g, used
+
+
+# ----------------------------------------------------------------- eval
+
+def evaluate(args):
+    device = torch.device(args.device)
+    rng = np.random.default_rng(args.seed + 1000)
+    base = pool("runs/sudoku_pool_eval.npy", max(args.puzzles, 1000), seed=2)
+    sol = solutions(args.puzzles, rng, base)
+    puz = puzzles(sol, args.clues, rng)
+    blanks = 81 - args.clues
+    per_pass = max(1, math.ceil(blanks / args.passes))
+    models = {}
+    for r in args.runs:
+        ck = torch.load(Path(r) / "model.pt", map_location=device)
+        m = Solver(**SIZES[ck["size"]]).to(device)
+        m.load_state_dict(ck["model"])
+        m.eval()
+        models[ck["size"]] = (m, ck["params"])
+    unit = min(p for _, p in models.values())
+    Ns = [int(x) for x in args.samples.split(",")]
+    res = {"clues": args.clues, "puzzles": args.puzzles, "passes_per_solve": args.passes, "rows": []}
+    log(f"{args.puzzles} puzzles, {args.clues} clues, {per_pass} cells per pass (~{args.passes} passes per solve)\n")
+    log(f"{'model':>6} {'method':>14} {'N':>4} {'compute':>9} {'accuracy':>9}")
+    for name, (m, n) in models.items():
+        ratio = n / unit
+        t0 = time.time()
+
+        def row(method, N, cost, acc):
+            res["rows"].append({"model": name, "params": n, "method": method, "N": N,
+                                "compute_small_passes": cost * ratio, "accuracy": float(acc)})
+            log(f"{name:>6} {method:>14} {N:>4} {cost * ratio:>9.1f} {acc:>9.3f}")
+
+        g, cf, p0 = solve(m, puz, device, 81, 0, rng)                 # one pass, all cells
+        row("one-shot", 1, p0, valid(g, puz).mean())
+        g, cf, p1 = solve(m, puz, device, per_pass, 0, rng)            # iterative greedy
+        row("iterative", 1, p1, valid(g, puz).mean())
+        gr, used = repair(m, puz, g, cf, device, args.repair_rounds, args.repair_frac, rng)
+        row(f"repair<= {args.repair_rounds}", 1, p1 + used.mean(), valid(gr, puz).mean())
+        samples, ok = [], []
+        for i in range(max(Ns)):
+            gs, _, ps = solve(m, puz, device, per_pass, args.temp, rng)
+            samples.append(gs)
+            ok.append(valid(gs, puz))
+            if i + 1 in Ns:
+                N = i + 1
+                vote = np.zeros(len(puz), dtype=bool)
+                for j in range(len(puz)):
+                    grid, _ = Counter(tuple(s[j]) for s in samples).most_common(1)[0]
+                    vote[j] = valid(np.array([grid]), puz[j:j + 1])[0]
+                row("sample+vote", N, N * ps, vote.mean())
+                row("sample+check", N, N * ps, np.any(ok, 0).mean())
+        log(f"       ({time.time() - t0:.0f}s)")
+    out = Path(args.runs[0]).parent / f"sudoku_eval_c{args.clues}.json"
+    out.write_text(json.dumps(res, indent=2))
+
+    # equal-compute comparison: best accuracy reachable at <= each compute level
+    log("\nbest accuracy at <= compute (small-model passes), any method")
+    levels = sorted({r["compute_small_passes"] for r in res["rows"]})
+    names = list(models)
+    log(f"{'compute':>9} " + " ".join(f"{n:>8}" for n in names))
+    for c in levels:
+        best = [max([r["accuracy"] for r in res["rows"] if r["model"] == n and r["compute_small_passes"] <= c + 1e-9],
+                    default=float("nan")) for n in names]
+        log(f"{c:>9.1f} " + " ".join(f"{b:>8.3f}" for b in best))
+    log(f"\nsaved {out}")
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    t = sub.add_parser("train")
+    t.add_argument("--size", choices=list(SIZES), required=True)
+    t.add_argument("--steps", type=int, default=20000)
+    t.add_argument("--batch", type=int, default=256)
+    t.add_argument("--lr", type=float, default=5e-4)
+    t.add_argument("--min-visible", type=int, default=20)
+    t.add_argument("--tag", default="")
+    t.add_argument("--pool", type=int, default=20000, help="base grids generated once and cached")
+    e = sub.add_parser("eval")
+    e.add_argument("--runs", nargs="+", required=True)
+    e.add_argument("--puzzles", type=int, default=1000)
+    e.add_argument("--clues", type=int, default=30)
+    e.add_argument("--passes", type=int, default=10, help="target passes per iterative solve")
+    e.add_argument("--samples", default="1,2,4,8,16,32,64")
+    e.add_argument("--temp", type=float, default=1.0)
+    e.add_argument("--repair-rounds", type=int, default=20)
+    e.add_argument("--repair-frac", type=float, default=0.1)
+    for p in (t, e):
+        p.add_argument("--seed", type=int, default=0)
+        p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+    args = ap.parse_args()
+    train(args) if args.cmd == "train" else evaluate(args)
+
+
+if __name__ == "__main__":
+    main()
