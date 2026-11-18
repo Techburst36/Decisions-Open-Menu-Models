@@ -306,6 +306,7 @@ def main():
     ap.add_argument("--train", nargs="+", required=True, help="files or folders for the store")
     ap.add_argument("--eval", nargs="+", help="held-out files/folders (default: split off the end of train)")
     ap.add_argument("--ext", nargs="*", default=[], help="only read files with these extensions, e.g. .py .txt")
+    ap.add_argument("--doc-sep", default="", help="split files into documents on this string, e.g. '<|endoftext|>'")
     ap.add_argument("--exclude", nargs="*", default=[], help="skip files whose path contains any of these strings")
     ap.add_argument("--holdout-frac", type=float, default=0.02, help="share of documents held out when --eval is absent")
     ap.add_argument("--k", default="1,4,8,16", help="menu sizes to test")
@@ -325,6 +326,8 @@ def main():
 
     t0 = time.time()
     train_texts = read_paths(args.train, args.ext, args.exclude)
+    if args.doc_sep:
+        train_texts = [d for t in train_texts for d in t.split(args.doc_sep) if d.strip()]
     if not train_texts:
         sys.exit("no training text found")
     if args.eval:
@@ -404,11 +407,11 @@ def main():
     for r in results:
         print(f"{r['k']:>3} " + "".join(f"{v:>8.2f}" for v in r["miss_sweep"].values()))
 
-    best = max(results, key=lambda r: r["tokens_per_decision_with_miss_cost"])
-    v = best["tokens_per_decision_with_miss_cost"]
-    verdict = ("no gain over one model call per token" if v < 1 else "marginal" if v < 2
+    best = max(results, key=lambda r: r["tokens_per_decision"])
+    v = best["tokens_per_decision"]
+    verdict = ("no gain over one token per decision" if v < 1.2 else "marginal" if v < 2
                else "worth training a decider")
-    print(f"\nbest: K={best['k']} at {v:.2f} tokens/decision (miss cost {args.miss_cost:g}) -> {verdict}")
+    print(f"\nbest (unified menu, miss cost 0): K={best['k']} at {v:.2f} tokens/decision -> {verdict}")
     print("reference: an LLM is 1.00 token/decision at ~%.1f bits/decision" % math.log2(max(vsize, 2)))
     print("pad% = hits that came from the global frequent-token filler, not a context match")
     print("self% = hits that came from earlier in the same document")
