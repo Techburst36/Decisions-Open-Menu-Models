@@ -254,3 +254,13 @@ Verdict:
   L rounds and compare accuracy and wasted passes at fixed compute.
 - For Lean-scale checkers the system is bounded by checker throughput, so a fast on-chip filter (proxy check)
   in front of the slow certifier is what makes the speed useful.
+
+## Note  2026-11-18  checkers built "inside the box" (discussion, not yet tested)
+- The FPGA has far more time than space, so small checkers can be programs on a tiny on-chip processor
+  (soft RISC-V core) rather than wired logic. Worth it only for small checks where the trip to the host
+  costs more than the check (parsing, bracket balance, rule checks, tiny unit tests); heavy checkers stay off-chip.
+- On Zynq-type boards the ARM cores on the same die are the "room next door" for medium checkers.
+- Learned checker: every slow verdict is a labelled example; train a small fast proxy that predicts it,
+  so more candidates are filtered on-chip and fewer go out. Testable on code: predict "tests pass".
+Plan when back: (1) second-repo replication (run_cv.sh), (2) join the halves on code: small code model +
+repo store + refinement against cheap checks, with simulated verdict lag and a learned test-pass proxy.
