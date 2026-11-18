@@ -98,5 +98,22 @@ Config:    prep.py --out data/code --lib ~/CORE/venv/lib/python3.10/site-package
 Metric:    verify passes if tok/step >= 1 + 0.5 x (oracle - 1) at LM error rate (same as prose)
            distill passes if, at tau 0.7, tok/step >= 1.25 with err/1k <= 1.1x LM's (same as prose)
            Also record: oracle on the same menus, and compare every number with the TinyStories run.
+Result:    prep: 8,522 library files (125 MB); CORE 101 files -> 91 store / 10 held out; store 5.27M
+           tokens (264k own); unk train 3.9%, val 7.2% (above the 5% flag: CORE names unseen in libraries)
+           lm: val 2.904 (train ~1.2; val bottomed 2.871 near step 11k = library->CORE domain gap), 490 err/1k
+           oracle on the same menus: 2.834 tok/step (TinyStories 1.52)
+           verify: 1.705 tok/step at 490.6 err/1k, mean emission 2.30; pass line 1 + 0.5 x 1.834 = 1.917
+           distill (lm target), tau 0.5/0.7/0.9: 1.300/1.225/1.134 at 488/489/490 err/1k, fidelity .79/.86/.93
+Verdict:   verify FAIL (1.705 < 1.917), distill FAIL (1.225 < 1.25; errors pass). C1 strong for own code.
+Diagnosis: the store knows more than the LM here: the menus contain the true continuation often
+           (oracle 2.83), but the LM, trained on libraries, disagrees with it, so every LM-anchored method
+           (verify, lm-distill) throws correct store text away. Evidence: at tau 0.5 the head overrides the
+           LM on 21% of emitted tokens with no loss in accuracy vs the real text.
+
+## (pre-registered)  01_unified_menu  code: distill --target truth
+Change:    head trained on whether candidates match the REAL text (labels free from the data), and may
+           override the LM's own next token. Toy check: 2.82 tok/step at 102 err/1k (LM 105) at tau 0.7.
+Metric:    at tau 0.7: tok/step >= 1.25 with err/1k <= 539 (1.1x LM's 490).
+           Quality signal: err/1k BELOW 490 means the store made the 5M model more accurate (C3-type win).
 Result:
 Verdict:

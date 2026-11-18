@@ -18,6 +18,13 @@ with verify.py), and fidelity = share of emitted tokens that equal the LM's gree
 (how often the head over-trusts).
 
   python distill.py --run runs/lm5m_v2
+  python distill.py --run runs/code_lm --target truth   # learn when the STORE is right, even against the LM
+
+--target lm    (default) labels = how many candidate tokens the LM itself agrees with; only candidates
+               starting with the LM's own next token are considered. Output stays close to the LM.
+--target truth labels = how many candidate tokens match the real continuation (free, no LM labelling).
+               Any candidate can be emitted, even one that overrides the LM's own next token.
+               This is the right target when the store knows more than the model (e.g. your own code).
 """
 import argparse
 import json
@@ -91,6 +98,7 @@ def main():
     ap.add_argument("--batch", type=int, default=64)
     ap.add_argument("--lr", type=float, default=1e-3)
     ap.add_argument("--accept", default="0.5,0.7,0.9")
+    ap.add_argument("--target", choices=["lm", "truth"], default="lm")
     ap.add_argument("--walk-tokens", type=int, default=20000)
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     args = ap.parse_args()
@@ -121,7 +129,15 @@ def main():
     mpos, mcand, mlen = z["mpos"][:n_lab].astype(np.int64), z["mcand"][:n_lab].astype(np.int64), z["mlen"][:n_lab].astype(np.int64)
 
     lab_path = run / f"distill_labels_{n_lab}.npy"
-    if lab_path.exists():
+    if args.target == "truth":
+        idx = mpos[..., None] + np.arange(L)                                   # (N, P, L)
+        inside = idx < chunks.shape[1]
+        truth = np.take_along_axis(chunks, np.minimum(idx, chunks.shape[1] - 1).reshape(n_lab, -1), 1)
+        truth = np.where(inside.reshape(n_lab, -1), truth, -1).reshape(n_lab, -1, 1, L)
+        match = (mcand == truth) & (mcand != 0)
+        labels = np.cumprod(match, axis=-1).sum(-1).astype(np.int8)            # (N, P, K)
+        log("labels from the real text (no LM pass needed)")
+    elif lab_path.exists():
         labels = np.load(lab_path)
         log(f"loaded labels {lab_path}")
     else:
@@ -130,8 +146,9 @@ def main():
         labels = label(model, chunks, mpos, mcand, mlen, T, L, device)
         np.save(lab_path, labels)
     first_ok = labels >= 1
-    log(f"candidates whose first token = LM's own: {first_ok[mlen > 0].mean():.1%};"
-        f" mean accepted when it is: {labels[first_ok].mean():.2f} tokens")
+    what = "LM's own" if args.target == "lm" else "the real text"
+    log(f"candidates whose first token = {what}: {first_ok[mlen > 0].mean():.1%};"
+        f" mean matched when it is: {labels[first_ok].mean():.2f} tokens")
 
     # ---- train the head
     tc = torch.from_numpy(chunks)
@@ -149,7 +166,9 @@ def main():
         hs = h.gather(1, (q - 1)[..., None].expand(-1, -1, h.shape[-1])).float()
         logit = model.option_logits(hs, cd, ln).view(*cd.shape[:3], L - 1)   # (B,P,K,L-1)
         target = (lb[..., None] >= lens).float()
-        mask = (lens <= ln[..., None]) & (lb[..., None] >= 1)
+        mask = lens <= ln[..., None]
+        if args.target == "lm":
+            mask = mask & (lb[..., None] >= 1)
         logit = torch.where(mask, logit, torch.zeros_like(logit))
         loss = (F.binary_cross_entropy_with_logits(logit, target, reduction="none") * mask).sum() / mask.sum().clamp(min=1)
         opt.zero_grad(set_to_none=True)
@@ -159,14 +178,15 @@ def main():
             with torch.no_grad():
                 acc = (((logit > 0).float() == target).float() * mask).sum() / mask.sum().clamp(min=1)
             log(f"step {step:>5}  bce {loss.item():.4f}  acc {acc.item():.3f}  ({time.time() - t0:.0f}s)")
-    torch.save({k: v for k, v in model.state_dict().items() if k.startswith("c")}, run / "distill_head.pt")
+    torch.save({k: v for k, v in model.state_dict().items() if k.startswith("c")},
+               run / f"distill_head_{args.target}.pt")
 
     # ---- walk
     model.eval()
     store = build_store(z["store_ids"].astype(np.int64), C, L)
     docs = split_docs(z["val_stream"])
     taus = [float(t) for t in args.accept.split(",")]
-    res = {"run": str(run), "label_chunks": n_lab, "walk": {}}
+    res = {"run": str(run), "label_chunks": n_lab, "target": args.target, "walk": {}}
     for tau in taus:
         steps = tokens = errors = emitted = faithful = 0
         with torch.no_grad():
@@ -178,7 +198,9 @@ def main():
                     with autocast(device):
                         hh = model.hidden(x)[0, -1]
                     a0 = int(model.vocab_logits(hh).argmax())
-                    menu = [m for m in build_menu(store, doc[:pos], K, L, C) if m[0] == a0]
+                    menu = build_menu(store, doc[:pos], K, L, C)
+                    if args.target == "lm":
+                        menu = [m for m in menu if m[0] == a0]
                     emit = [a0]
                     if menu:
                         arr, ln = menu_array(menu, K, L)
@@ -221,8 +243,8 @@ def main():
         res["walk"][str(tau)] = w
         log(f"tau {tau}: {w['tokens_per_step']:.3f} tok/step  {w['errors_per_1k_tokens']:.1f} err/1k"
             f"  fidelity {w['fidelity_to_lm_greedy']:.3f}")
-    (run / "distill.json").write_text(json.dumps(res, indent=2))
-    log(f"saved {run / 'distill.json'}")
+    (run / f"distill_{args.target}.json").write_text(json.dumps(res, indent=2))
+    log(f"saved {run / f'distill_{args.target}.json'}")
 
 
 if __name__ == "__main__":
