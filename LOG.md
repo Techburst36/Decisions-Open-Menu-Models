@@ -183,5 +183,28 @@ Metrics, set before running:
   C4b (30 clues): PASS if the small model's best refinement (any repair arm, depth <= 100) >= the large
            model's best refinement at equal or lower compute. Report whether accuracy still climbs 20 -> 100.
   Temp 0.5: diagnostic only (sampling efficiency for C4a), no pass/fail.
+Result:    testbed (25 clues): iterative small 32.7% / large 34.6% (+1.9).
+           C4b (30 clues), small: det repair 80.7/81.3/82.0/82.3/82.3% at depth 5/10/20/50/100 (stuck);
+             rand-repair 86.7/89.6/91.9/93.3/93.5% at 10.1-17.0 passes. Large: rand-repair best 95.5% at 67 passes.
+           25 clues: small rand-repair 89.7% at 23 passes (det 66.7%); large 92.2% at 112.
+           temp 0.5 (30 clues): small per-sample 34.3% (vs 20.5%); check16 90.7%; check32 97.0%; vote64 58.2%.
+Verdict:   testbed validity FAIL (+1.9 < 10): Sudoku is search-bound; it can't test the size half of C4.
+           C4b PASS at equal compute (small 93.5% at 17 passes; large can't finish one solve at that budget),
+           but saturating: +1.6 points from 20 to 100 rounds, and the large model reaches 95.5% at ~4x compute.
+           Randomness is what makes refinement work (deterministic repair loops at 82%).
+           Refinement is the most compute-efficient arm; selection reaches the top (98.5% at 576 passes).
+
+## (pre-registered)  02_search  arithmetic: multi-digit multiplication (arith.py)
+Question:  The size half of C4, on a task where parameters should matter.
+Design:    masked digit prediction of a*b (least significant digit first); small 4.8M vs large 25M, 20k steps.
+           An exact checker would recompute the product, so: "no checker" family (one-shot, iterative, vote,
+           self-repair) and "weak checker" family (remainder checks mod 9/11/7 that never reveal the answer).
+           Note: for small products remainder checks are nearly exact; at 5 digits (products < 1e10) they are weak.
+Testbed:   digits tried in order 5, 4, 3; the first where the large model's iterative attempt beats the small
+           one's by >= 10 points (and the small one gets >= 5%) is the testbed. If none, arithmetic can't
+           answer the size question either.
+Metric:    C4-size PASS (per family) if at some equal-compute level the small model's best >= the large
+           model's best; FAIL if the small model is below at every level. No-checker family is the headline.
+Smoke:     tiny model, 2 digits: iterative 32%; vote16 32%; self-repair 32%; modcheck16 70%; rand-repair+mod 72%.
 Result:
 Verdict:
