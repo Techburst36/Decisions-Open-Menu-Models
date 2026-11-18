@@ -67,5 +67,24 @@ Verdict:   LM preserved; at accept 0.7 same error rate as lm with 2.6x fewer dec
 Config:    lm5m_v2 (lm, rerun with the same code for matched init) vs menu5m_iso (--isolate), --accept 0.5,0.7,0.9
 Metric:    same as run 1. Primary threshold accept = 0.7; other values reported, not used for pass/fail.
            C3 here = generation quality (judge ppl, rep4), since the LM is untouched by construction.
+Result:    lm5m_v2: val 1.5980, 387 err/1k, judge 5.03, rep4 0.020
+           menu5m_iso: val 1.6003 (+0.1%); accept 0.5/0.7/0.9 -> 1.103/1.075/1.039 tok/step at
+           421/404/397 err/1k; oracle 1.518; judge 5.14 (+2%); rep4 0.022
+Verdict:   at 0.7: C2 FAIL on speed (0.71x ceiling, captures 14% of the available gain), pass on
+           errors (1.04x). C3: LM preserved (pass); judge +2% fails "no worse" strictly, likely noise.
+           Isolated head is safe but timid: its menu loss plateaued ~2.0 (vs ~1.0 when it could shape
+           features in run 1). Next: is the gap the cheap head or the 5M model's knowledge?
+
+## 2026-11-17  01_unified_menu  verify.py (LM verifies candidates, speculative-decoding style)
+Question:  How much of the menu gain does the trained LM itself agree with? Upper bound for any head
+           built on this LM. Output is exactly greedy LM text, so quality is fixed.
+Scoring:   correct prefix of a wrong emission is credited (as in speculative decoding). The same
+           "credit" metrics were added to train.py's walk (credit_tokens_per_pick) for comparison;
+           the pre-registered tokens_per_step is unchanged.
+Toy check: verify 5.38 tok/step at 113 err/1k (LM 105), ceiling 6.26 -> 86% of the gain;
+           cheap head 2.6-2.8 on the same data. On toy, the head is the bottleneck.
+Metric (set before running on TinyStories):
+           if verify captures >= 50% of the gain (tok/step >= 1 + 0.5 x (oracle - 1)) at LM error rate,
+           the knowledge is there -> invest in a better head. If < 25%, the 5M LM doesn't know enough.
 Result:
 Verdict:

@@ -22,6 +22,7 @@ After training, both modes are evaluated the same way:
 Results go to runs/<name>/results.json.
 """
 import argparse
+import functools
 import json
 import math
 import time
@@ -33,6 +34,8 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 from menus import EOS, Vocab, build_menu, build_store, menu_array
+
+print = functools.partial(print, flush=True)  # show progress immediately even when piped to tee
 
 
 # ----------------------------------------------------------------- model
@@ -218,6 +221,7 @@ def walk(model, store, docs, args, device, V, tau):
     """Teacher-forced: the model picks; correct picks advance by their length, wrong ones by 1."""
     model.eval()
     steps = correct = tokens = oracle_tokens = 0
+    c_tokens = c_errors = 0  # prefix-credit accounting, run alongside on the same picks
     tok_limit = args.walk_tokens
     for doc in docs:
         pos = 1
@@ -230,6 +234,9 @@ def walk(model, store, docs, args, device, V, tau):
             best = max([1] + [len(_lcp(m, truth)) for m in menu])
             oracle_tokens += best
             steps += 1
+            good = len(_lcp(pick, truth))
+            c_tokens += good if good == len(pick) else good + 1
+            c_errors += good != len(pick)
             if ok:
                 correct += 1
                 tokens += len(pick)
@@ -247,6 +254,8 @@ def walk(model, store, docs, args, device, V, tau):
         "tokens_per_step": tokens / steps,
         "errors_per_1k_tokens": 1000 * (steps - correct) / tokens,
         "oracle_tokens_per_step_same_menus": oracle_tokens / steps,
+        "credit_tokens_per_pick": c_tokens / steps,
+        "credit_errors_per_1k_tokens": 1000 * c_errors / c_tokens,
     }
 
 
@@ -347,6 +356,7 @@ def main():
     ap.add_argument("--topk", type=int, default=40)
     ap.add_argument("--judge", default="", help="HF model for judge perplexity, e.g. roneneldan/TinyStories-33M")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--eval-only", action="store_true", help="load runs/<name>/model.pt and only evaluate")
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     args = ap.parse_args()
 
@@ -380,7 +390,10 @@ def main():
     run.mkdir(parents=True, exist_ok=True)
     history = []
     t0 = time.time()
-    for step in range(args.steps):
+    if args.eval_only:
+        model.load_state_dict(torch.load(run / "model.pt", map_location=device)["model"])
+        history.append({"step": 0, "val_lm_loss": val_loss(model, vchunks, device)})
+    for step in range(0 if args.eval_only else args.steps):
         i = torch.randint(0, len(chunks), (args.batch,))
         c = chunks[i].to(device)
         with autocast(device):
@@ -406,7 +419,8 @@ def main():
             vl = val_loss(model, vchunks, device)
             history.append({"step": step + 1, "val_lm_loss": vl})
             print(f"  val lm loss {vl:.4f}  ppl {math.exp(vl):.2f}", flush=True)
-    torch.save({"model": model.state_dict(), "args": vars(args)}, run / "model.pt")
+    if not args.eval_only:
+        torch.save({"model": model.state_dict(), "args": vars(args)}, run / "model.pt")
 
     print("evaluating ...")
     S = build_store(z["store_ids"].astype(np.int64), args.context, args.span)
@@ -427,11 +441,12 @@ def main():
         res["judge"] = args.judge
         res["judge_ppl"] = judge_ppl(texts, args.judge, device)
     (run / "samples.txt").write_text("\n\n---\n\n".join(texts))
-    (run / "results.json").write_text(json.dumps(res, indent=2))
+    (run / ("results_eval.json" if args.eval_only else "results.json")).write_text(json.dumps(res, indent=2))
     if len(taus) > 1:
-        print(f"{'accept':>8} {'tok/step':>9} {'err/1k':>8} {'step acc':>9}")
+        print(f"{'accept':>8} {'tok/step':>9} {'err/1k':>8} {'step acc':>9}   {'credit tok/pick':>15} {'credit err/1k':>13}")
         for t, w in res["walk_by_accept"].items():
-            print(f"{t:>8} {w['tokens_per_step']:>9.3f} {w['errors_per_1k_tokens']:>8.1f} {w['step_accuracy']:>9.3f}")
+            print(f"{t:>8} {w['tokens_per_step']:>9.3f} {w['errors_per_1k_tokens']:>8.1f} {w['step_accuracy']:>9.3f}"
+                  f"   {w['credit_tokens_per_pick']:>15.3f} {w['credit_errors_per_1k_tokens']:>13.1f}")
     for k, v in res.items():
         if k not in ("history", "walk_by_accept"):
             print(f"{k:>34}: {v:.4f}" if isinstance(v, float) else f"{k:>34}: {v}")
