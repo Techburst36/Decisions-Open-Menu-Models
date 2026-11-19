@@ -677,3 +677,37 @@ Prediction: FAIL or a narrow pass: the rule already uses the strongest signal (m
            head only beat it by ~4% on CORE. A 25k ranker without the LM's view of the code should find it hard.
 Result:
 Verdict:
+
+## Note  2026-11-19  external review (Gemini, of the research brief): what we accept, what we reject, what changes
+Accepted (they are right):
+- C2 is overstated. The menu gains on code come from the ZERO-parameter rule; the learned 5M head matched its errors
+  at fewer tok/step (CORE). Rewording: "menus help code; learning has not yet beaten the free rule". The running
+  tiny-ranker test is exactly this question.
+- Near-copy leakage: file-level CV lets copy-pasted files land on both sides. Needed: a split by near-duplicate
+  cluster (MinHash or directory) before claiming generality. The least-covered third (-7%) is the honest floor so far.
+- Teacher forcing: walks reset to the true text after each error, so "errors per 1k tokens" is not functional
+  correctness. Needed: free rollout scored by execution (tests), not token match.
+- Exp 04 has real design bugs, fixed BEFORE building (it has not run, so this is design, not a moved line):
+  (a) one flat softmax over a token and a chunk that starts with it, with the chunk as target, pushes the true next
+      token DOWN: the "tax" would be manufactured by the labels. Also a likely explanation of 01 run 1's -31% LM.
+      Fix: dense next-token loss at every position always on, chunk acceptance as a separate objective (or a
+      copy-vs-generate mixture gate, as in pointer-generator networks).
+  (b) cross-encoding 32 candidates is ~30x the compute per emitted token: score chunks with a bi-encoder (prefix
+      vector . chunk vector), as in CoG ("Copy Is All You Need", ICLR 2023, the direct precedent for C5).
+  (c) equal FLOPs gave arm A ~63 labels per window vs ~1 for B/C: label every cut point of a window in one pass.
+  (d) add a PREFIX-BLIND control (candidates scored with the prefix masked), so B can't pass as a fluency filter.
+- The architecture board marked unbuilt on-chip parts green ("measured"): fixed (they work in software only).
+- Grammar/scope masking BEFORE scoring beats post-hoc repair of syntax: queue item 6 changes to "mask invalid menu
+  options, repair against tests".
+- Missing control: a bigger model given the SAME checker at equal compute. Multiplication had it (25M with the
+  remainder checks at <= 21 small-model passes: 39.4%); PBE and code did not.
+- Sudoku at 30 clues is mostly local propagation; a classical propagation unit would beat the cascade's tiny model.
+Rejected or corrected:
+- "25M needed 67 passes vs 17": 67 is in SMALL-model units (25M passes cost 5.3x), i.e. ~13 real passes.
+- "multiplication's 25M lacked the checker": it had the same checker at equal compute; their real point stands: the
+  remainder checks inject exact arithmetic (mod 693), so the claim is "cheap symbolic checks fix neural slips", not
+  "decisions replace parameters in general".
+Their proposed next experiment (4 arms on deduplicated executable tasks, free rollout, equal compute including the
+checker, vs zero-param rule, vs bigger model + same checker, vs REST-style training-free drafting) is adopted in
+spirit. Caveat: from-scratch 5M/25M models cannot write Python (MBPP-style pass@1 ~ 0), so the task must be an
+expanded DSL with a real >= 10-point size gap. To be designed and pre-registered after the ranker result.
