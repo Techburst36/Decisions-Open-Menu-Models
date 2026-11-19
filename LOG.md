@@ -367,6 +367,28 @@ Verdict:   provisional FAIL by a wide margin for THIS model size (4.75M params, 
                move onto the GPU before any comparison of whole rounds is fair.
 
 
+## (pre-registered)  02_search  GPU latency floor vs model size (where could an FPGA win?)
+Config:    python size_sweep.py   (untrained Sudoku-shaped models, d 32-384, layers 1-6; CUDA-graph batch-1 pass;
+           GPU otherwise idle). FPGA side: analytic, 2048 and 8192 add/sub lanes @ 200 MHz (assumptions).
+Metric:    descriptive: GPU floor, and the largest model with GPU/FPGA >= 10x per lane assumption.
+           Follow-up line (fixed now): the FPGA niche "exists" only if a model at or below that size, trained the
+           same way, reaches >= 90% on 30-clue Sudoku with randomized repair <= 100 rounds (C4: decisions replacing
+           parameters). If the crossover model can't do the task, the niche is empty for this task.
+Prediction: GPU floor ~0.3-0.5 ms nearly flat below ~1M params; crossover around 0.1-0.5M params at 2048 lanes.
+Result:
+Verdict:
+
+## (pre-registered)  02_search  incremental evaluation during repair
+Config:    python incremental.py --run runs/sudoku_small   (200 puzzles greedy fails, randomized repair <= 100)
+Metric:    (a) exact change between rounds: per layer, share of positions whose input moved by > 0.01/0.03/0.1/0.3
+           (relative L2). Descriptive: tells whether exact incremental updates could save compute.
+           (b) stale policy (recompute changed cells only, reuse every other cached output): worth pursuing if
+           solved is within 2 points of full recompute while compute share <= 0.5.
+Prediction: (a) layer 0 moves ~10-15% of positions; by the last layers most positions move > 0.03 (attention spreads
+           the change), so exact incremental saves little. (b) the stale policy loses well over 2 points.
+Result:
+Verdict:
+
 ## (pre-registered)  03_pbe  stage A: programming by example, size vs decisions with test tiers
 Task:      typed list DSL (16 list->list ops, 7 reducers, values saturate to [-64, 64]). Hidden program of 1-5 ops
            (+ optional reducer); 5 visible input/output examples shown, 10 hidden tests. Eval: 1000 tasks of
