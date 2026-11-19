@@ -2,12 +2,13 @@
 
   python incremental.py --run runs/sudoku_small
 
-Between repair rounds only ~10% of cells change. Per layer, we compare each position's layer input with the
-cached one from the previous round. A position whose input moved by less than tau (relative L2) keeps its
-cached layer output (stale reuse); the rest are recomputed. Compute share = recomputed position-layers / total
-(over unfinished puzzles). tau < 0 = full recompute (exact reference). tau = 0 already approximates: a cell whose
-input is unchanged still sees changed cells through attention, so its true output does move. This simulates the decision with full knowledge of the change, so the compute share is a
-CEILING on savings for this policy (a real design must decide what to recompute without computing it first).
+Between repair rounds only ~10% of cells change. Two measurements on the same repair loop:
+  full:  exact recompute every round; per layer, the share of positions whose layer input moved by more than
+         tau (relative L2) since the previous round. Says how sparse the change really is.
+  stale: recompute only positions whose layer input changed at all, reuse every other cached output. Since
+         staleness propagates, this recomputes the changed cells only. Approximate: an unchanged cell still sees
+         changed cells through attention, so its true output does move. Accuracy shows the cost.
+Compute share = recomputed position-layers / total, over unfinished puzzles.
 
 Reports: exact repair (full) with the measured change per layer, and the stale policy (changed cells only)
 on puzzles that greedy iterative solving gets wrong (same setup as latency.py part 2).
