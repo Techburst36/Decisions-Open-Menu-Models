@@ -651,3 +651,19 @@ Prediction: accuracy ~ big-only (no false accepts possible), big passes saved ~ 
            right at the line; less at small D.
 Result:
 Verdict:
+
+## (pre-registered)  01_unified_menu  tiny ternary ranker vs the zero-parameter rule (queue item 5)
+Config:    ranker.py: a ternary transformer (r32: d32 x 2 layers, 24,576 ternary weights; r64: d64 x 2) that sees
+           only the last 16 context tokens, each candidate's tokens and its 4 provenance signals (match length,
+           source, share, count). No LM hidden state. Per candidate it scores every prefix length; decision as
+           head2 (longest trusted prefix at tau 0.5/0.7/0.9, else the 5M LM's own token, same fallback as the
+           rule). Trained per fold on the same positions as head2 (own repo stride 2 + 5000 library chunks), 8000
+           steps. Walk: the 5 lm-eval CV folds, file cap 1500, STRICT scoring (<unk> is always an error).
+           Embedding table (8192 x d) reported separately: it would be a RAM lookup, not wiring.
+Metric:    PASS if at some tau the fold-mean errors are below the rule's (m4 own+self, strict: 295 err/1k) at
+           fold-mean tok/step >= the rule's (2.289). Also report menu recall (a candidate matches >= 2 tokens),
+           the ceiling any ranker works under. r32 first; r64 only if r32 fails by a little (within 5%).
+Prediction: FAIL or a narrow pass: the rule already uses the strongest signal (match length); the learned 5M-LM
+           head only beat it by ~4% on CORE. A 25k ranker without the LM's view of the code should find it hard.
+Result:
+Verdict:
