@@ -445,3 +445,20 @@ Pilot:     (bug/difficulty check, not counted) small, 3000 steps: loss 5.18 -> 1
            1.1% (N=1), 6.6% (N=8) of tasks. Machinery sane; difficulty in range. Proceed to the full run.
 Result:
 Verdict:
+
+## Note  2026-11-19  hardware-half frontiers queued behind the tiny sweep (each gets its own pre-registration before it runs)
+Framing settled today (discussion with ChatGPT, Gemini, DeepSeek; numbers below are their estimates or mine, NOT measured):
+- Speed on an FPGA ~ multiply-adds per pass / (adders on chip x clock), whether weights are wired or in on-chip RAM.
+  Storage decides what fits (RAM: millions of ternary weights; wiring: tens of thousands); model SIZE decides us vs ms.
+- Prior art to cite: TerEffic (ternary LLM fully on-chip, 1.6-bit packing), hls4ml transformers (~1-2 us latency),
+  LogicNets / PolyLUT / NeuraLUT (neurons as LUT truth tables), LightMamba (FPGA Mamba), FINN (binary/bit-serial).
+Queued, in order, after run_tiny.sh picks a size:
+  1. Measured logic cost: Yosys synth_xilinx (here) and later Vivado 2025.2 (downloading) of one trained ternary layer:
+     wired adder tree vs bit-serial vs RAM + shared adders, at activation widths 1/2/4/8 bits. Replaces "~5 LUTs/weight".
+  2. Knobs on the chosen size: activation bits (8/4/2) and sparsity: (A) higher zero threshold in training,
+     (B) post-hoc magnitude zeroing, (C) zeroing + layer least-squares repair + re-rounding to {-1,0,+1}
+     (weightlab's mechanism, SparseGPT-like); (D) agent-driven (weightlab) only if C beats A. Plot nonzeros vs accuracy.
+  3. Third architecture: fixed-decay (non-selective) scan, fully static weights (no activation x activation products).
+  4. Fourth: binary fan-in-limited LUT network on the 729-bit Sudoku encoding (cell x digit), with the repair loop.
+     Trap: a hand-built constraint-propagation circuit solves Sudoku outright; only LEARNED rules count, so the real
+     test of this frontier is PBE, where no circuit can be hand-written.
