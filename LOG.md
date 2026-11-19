@@ -315,8 +315,25 @@ Metric:    (a) Pre-registered line (from DeepSeek): the FPGA is worth pursuing f
 Prediction: (a) the GPU is launch/overhead-bound at batch 1, so per-round time barely changes from batch 1 to 32.
            Analytic small model ~400M MACs/pass -> ~1 ms at the assumed lanes; the 10x line is NOT obviously met.
            (b) any-of-16 well above single (branches diverse), since randomized repair beat deterministic.
-Result:
-Verdict:
+Result:    RTX 3080, small Sudoku model (4.75M):
+           batch   pass ms   round ms   us per puzzle-round
+              1     4.76      9.33        9329
+              8     6.24      6.41         801
+             32     7.48     11.78         368
+            128     7.32     12.13          95
+           1024    36.71     70.02          68
+           Analytic FPGA placeholder: 403M MACs/pass, 2048 lanes @ 200 MHz -> 0.98 ms/pass.
+           GPU batch-1 round / FPGA = 9.5x (pass only: 4.8x).
+           Branches (200 puzzles greedy fails, 16 randomized repairs each, <= 100 rounds): 2.2 distinct end grids
+           of 16 on average; single branch 79.2%, any of 2/4/8/16: 81.5/81.5/82.0/82.5%; branches agree on
+           success/failure for 95% of puzzles (independent branches would give ~100%).
+Verdict:   (a) provisional FAIL, just under the line (9.5x vs 10x), on an assumed FPGA figure; the Vivado estimate
+           decides. Prediction confirmed: the GPU is overhead-bound, pass time is flat from batch 1 to 128, so
+           128 parallel chains cost the GPU about the same as one. The FPGA's case cannot rest on parallel
+           throughput; it rests on single-chain latency (and energy), where the margin is ~10x, not 100x.
+           (b) FAIL (+3.3 points vs +10 line): randomized repairs from one start collapse to ~2 outcomes. The
+           failures are attractors, not bad luck. Value is in sequential depth, not in parallel branches from the
+           same start. Untested knobs that could change this: different starting solves, higher repair temperature.
 
 ## (pre-registered)  03_pbe  stage A: programming by example, size vs decisions with test tiers
 Task:      typed list DSL (16 list->list ops, 7 reducers, values saturate to [-64, 64]). Hidden program of 1-5 ops
