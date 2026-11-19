@@ -483,3 +483,14 @@ Queued, in order, after run_tiny.sh picks a size:
      a ternary ranker of ~25-100k weights seeing only menu candidates + provenance signals (match length, source,
      share, count), no 5M LM underneath. Line: fewer errors than the zero-parameter rule (m4 own+self) at equal or
      higher tok/step on the lm-eval folds. Also report the menu's recall@k (the ceiling any ranker works under).
+
+## (pre-registered)  03_pbe  candidates checking each other (behavioural agreement)
+Config:    agree.py --run runs/pbe_small (and runs/pbe_large); N = 8/16/32/64 samples at temp 1.0; 20 fresh unlabeled
+           inputs per task from the task input distribution (never the hidden tests; no outputs known).
+Metric:    (a) visible+behaviour (largest behaviour cluster among visible-passing samples) vs visible-first: worth
+           keeping if +3 points or more at N=64, with fewer false accepts. (b) behaviour only (no checker) vs text
+           vote: does behaviour-agreement work as a checker substitute? Descriptive, but line: beats greedy (54.3%).
+Prediction: (a) +3 to +6 points, closing part of the 73.5 -> 85.2 gap; (b) behaviour-only above text vote, maybe
+           still below greedy at temp 1.0.
+Result:
+Verdict:
