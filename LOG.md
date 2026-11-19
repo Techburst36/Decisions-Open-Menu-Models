@@ -335,6 +335,18 @@ Verdict:   (a) provisional FAIL, just under the line (9.5x vs 10x), on an assume
            failures are attractors, not bad luck. Value is in sequential depth, not in parallel branches from the
            same start. Untested knobs that could change this: different starting solves, higher repair temperature.
 
+## (pre-registered)  02_search  amendment: fair GPU baseline for the FPGA comparison
+Written before any tuned number exists. The 9.5x above compares an untuned PyTorch GPU round (Python and
+launch overhead included) with an analytic FPGA pass. For the deciding comparison (plan item 7):
+           GPU side: batch-1 pass replayed as a CUDA graph (latency.py "graphed ms"), i.e. overhead removed.
+           FPGA side: Vivado clock/resources + Verilator cycles per pass for the same model shape (ternary).
+           Pass vs pass on both sides; the checker/bookkeeping is costed separately on each.
+           Same line: FPGA worth pursuing for sequential refinement if tuned GPU batch-1 pass >= 10x the
+           FPGA pass. The earlier 9.5x stays recorded as the untuned, provisional number.
+Config:    python latency.py --run runs/sudoku_small --latency-only
+Result:
+Verdict:
+
 ## (pre-registered)  03_pbe  stage A: programming by example, size vs decisions with test tiers
 Task:      typed list DSL (16 list->list ops, 7 reducers, values saturate to [-64, 64]). Hidden program of 1-5 ops
            (+ optional reducer); 5 visible input/output examples shown, 10 hidden tests. Eval: 1000 tasks of

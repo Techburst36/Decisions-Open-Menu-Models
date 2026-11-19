@@ -42,6 +42,34 @@ def time_pass(model, x, device, reps):
     return (time.perf_counter() - t0) / reps
 
 
+@torch.no_grad()
+def time_pass_graphed(model, x, device, reps):
+    """Same pass, captured once as a CUDA graph and replayed: removes Python and kernel-launch overhead,
+    which is what dominates batch-1 latency. This is the tuned GPU number (fair baseline for an FPGA)."""
+    if device.type != "cuda":
+        return float("nan")
+    static_x = torch.tensor(x, device=device)
+    side = torch.cuda.Stream()
+    side.wait_stream(torch.cuda.current_stream())
+    with torch.cuda.stream(side):
+        for _ in range(3):                               # warm-up on a side stream, required before capture
+            with amp(device):
+                model(static_x)
+    torch.cuda.current_stream().wait_stream(side)
+    graph = torch.cuda.CUDAGraph()
+    with torch.cuda.graph(graph):
+        with amp(device):
+            static_out = model(static_x)
+    for _ in range(3):
+        graph.replay()
+    sync(device)
+    t0 = time.perf_counter()
+    for _ in range(reps):
+        graph.replay()
+    sync(device)
+    return (time.perf_counter() - t0) / reps
+
+
 def time_round(model, puz, grid, conf, device, reps, rng):
     """One full randomized repair round including CPU bookkeeping (conflicts, blanking, sampling)."""
     t0 = time.perf_counter()
@@ -69,6 +97,7 @@ def main():
     ap.add_argument("--depth", type=int, default=100)
     ap.add_argument("--lanes", type=int, default=2048, help="ASSUMED ternary MAC lanes on the FPGA")
     ap.add_argument("--mhz", type=float, default=200.0, help="ASSUMED FPGA clock")
+    ap.add_argument("--latency-only", action="store_true", help="skip the branch-diversity part")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     args = ap.parse_args()
@@ -89,13 +118,18 @@ def main():
 
     # ---------------------------------------------------------------- part 1: latency
     res = {"model": ck["size"], "params": ck["params"], "gpu": name, "latency": [], "branches": {}}
-    print(f"{'batch':>6} {'pass ms':>9} {'round ms':>9} {'us / puzzle-round':>18}")
+    print(f"{'batch':>6} {'pass ms':>9} {'graphed ms':>11} {'round ms':>9} {'us / puzzle-round':>18}")
     for b in [int(x) for x in args.batches.split(",")]:
         x = puz[:b]
         tp = time_pass(model, x, device, args.reps)
+        try:
+            tg = time_pass_graphed(model, x, device, args.reps)
+        except Exception as ex:                          # graph capture can fail on some setups; report, don't die
+            print(f"  (CUDA graph capture failed at batch {b}: {type(ex).__name__}: {ex})")
+            tg = float("nan")
         tr = time_round(model, puz[:b], g[:b], cf[:b], device, max(5, args.reps // 5), rng)
-        res["latency"].append({"batch": b, "pass_s": tp, "round_s": tr})
-        print(f"{b:>6} {tp * 1e3:>9.3f} {tr * 1e3:>9.3f} {tr / b * 1e6:>18.1f}")
+        res["latency"].append({"batch": b, "pass_s": tp, "graphed_pass_s": tg, "round_s": tr})
+        print(f"{b:>6} {tp * 1e3:>9.3f} {tg * 1e3:>11.3f} {tr * 1e3:>9.3f} {tr / b * 1e6:>18.1f}")
 
     macs = macs_per_pass(cfg["d"], cfg["layers"])
     fpga = macs / (args.lanes * args.mhz * 1e6)
@@ -104,6 +138,15 @@ def main():
     print(f"\nFPGA ESTIMATE (assumptions, not measured): {macs / 1e6:.0f}M MACs/pass, {args.lanes} lanes "
           f"@ {args.mhz:.0f} MHz -> {fpga * 1e3:.3f} ms/pass")
     print(f"GPU batch-1 round / FPGA estimate = {gpu1 / fpga:.1f}x   (pre-registered line: >= 10x)")
+    g1 = res["latency"][0]["graphed_pass_s"]
+    print(f"tuned GPU batch-1 graphed pass / FPGA estimate = {g1 / fpga:.1f}x   (pass vs pass; the comparison "
+          f"that will be used against the Vivado number)")
+
+    if args.latency_only:
+        out = Path(args.run) / "latency_tuned.json"
+        out.write_text(json.dumps(res, indent=2))
+        print(f"\nsaved {out}")
+        return
 
     # ---------------------------------------------------------------- part 2: branch diversity
     gi, ci, _ = solve(model, puz, device, max(1, math.ceil((81 - args.clues) / 10)), 0, rng)
