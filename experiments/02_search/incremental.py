@@ -22,7 +22,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from sudoku import SIZES, Solver, amp, conflicts, pool, puzzles, solutions, solve, valid
+from sudoku import SIZES, Solver, amp, load_solver, conflicts, pool, puzzles, solutions, solve, valid
 
 
 TAUS = (0.01, 0.03, 0.1, 0.3)
@@ -119,9 +119,7 @@ def main():
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     args = ap.parse_args()
     device = torch.device(args.device)
-    ck = torch.load(Path(args.run) / "model.pt", map_location=device)
-    model = Solver(**SIZES[ck["size"]]).to(device).eval()
-    model.load_state_dict(ck["model"])
+    model, ck = load_solver(args.run, device)
 
     rng = np.random.default_rng(args.seed + 7)
     base = pool("runs/sudoku_pool_eval.npy", 1000, seed=2)

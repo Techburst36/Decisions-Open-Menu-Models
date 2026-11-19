@@ -389,6 +389,29 @@ Prediction: (a) layer 0 moves ~10-15% of positions; by the last layers most posi
 Result:
 Verdict:
 
+## (pre-registered)  02_search  tiny ternary models: can a wireable model do the task with refinement?
+Why:       the FPGA's unique trick is weights as wiring (ternary: +1 = add, -1 = subtract, 0 = nothing), giving
+           ~microsecond passes, but only tiny models fit. TerEffic-style on-chip RAM fits our 4.75M model on a KV260
+           but is ~GPU-par on speed there. So everything hinges on how small a useful model can be.
+Config:    run_tiny.sh: sizes t32x1, t32x2, t64x1, t64x2, t128x2 (d 32-128, 1-2 layers), trained with ternary
+           encoder weights (absmean, straight-through), 20k steps, lr 1e-3; plus a full-precision t64x2 twin.
+           Eval: sudoku.py eval, 1000 puzzles, 30 clues, randomized repair <= 100 rounds, sample+check up to 8.
+Metric:    smallest ternary model with rand-repair<=100 >= 90%. Report nonzero ternary weights and a wired-logic
+           estimate at ~5 LUTs per nonzero weight (ASSUMPTION until Vivado; KV260 ~117k LUTs -> ~23k nonzero).
+           Niche on a KV260-class board exists only if that model is within the wired budget.
+           Ternary cost: t64x2 ternary vs full precision, same eval.
+Prediction: d32 models far below 90%; t64x2 somewhere 30-80%; t128x2 maybe >= 90%. Most likely nothing useful fits
+           a KV260 fully wired (only the d32 models do), which pushes toward the cascade.
+
+## (pre-registered)  02_search  cascade: wired tiny model first, RAM model only when unsure
+Config:    cascade.py --tiny <T> --big runs/sudoku_small. T chosen now, before results: the ternary model within the
+           KV260 wired budget (<= 23k nonzero) with the highest rand-repair<=100 accuracy; if none is above 5%, the
+           smallest ternary model that is. Thresholds c = 0.5-0.99; same solve + repair loop as sudoku.py.
+Metric:    worth pursuing if some c keeps solved within 2 points of big-only with escalation rate <= 0.2.
+           Estimated time per puzzle from ASSUMED pass times (1 us wired, 600 us RAM) reported, not judged.
+Result:
+Verdict:
+
 ## (pre-registered)  03_pbe  stage A: programming by example, size vs decisions with test tiers
 Task:      typed list DSL (16 list->list ops, 7 reducers, values saturate to [-64, 64]). Hidden program of 1-5 ops
            (+ optional reducer); 5 visible input/output examples shown, 10 hidden tests. Eval: 1000 tasks of

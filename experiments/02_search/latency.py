@@ -19,7 +19,7 @@ from pathlib import Path
 import numpy as np
 import torch
 
-from sudoku import SIZES, Solver, amp, conflicts, pool, probs, puzzles, repair, solutions, solve, valid
+from sudoku import SIZES, Solver, amp, load_solver, conflicts, pool, probs, puzzles, repair, solutions, solve, valid
 
 
 def sync(device):
@@ -104,10 +104,8 @@ def main():
 
     device = torch.device(args.device)
     rng = np.random.default_rng(args.seed + 7)
-    ck = torch.load(Path(args.run) / "model.pt", map_location=device)
+    model, ck = load_solver(args.run, device)
     cfg = SIZES[ck["size"]]
-    model = Solver(**cfg).to(device).eval()
-    model.load_state_dict(ck["model"])
     name = torch.cuda.get_device_name() if device.type == "cuda" else "cpu"
     print(f"{ck['size']}: {ck['params'] / 1e6:.2f}M params on {name}\n")
 

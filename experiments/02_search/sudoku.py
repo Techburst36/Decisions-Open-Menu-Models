@@ -33,7 +33,11 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 SIZES = {"small": dict(d=256, layers=6, heads=8), "large": dict(d=512, layers=8, heads=8),
-         "tiny": dict(d=64, layers=2, heads=4)}
+         "tiny": dict(d=64, layers=2, heads=4),
+         # tiny-model sweep (what could be wired directly into FPGA logic)
+         "t32x1": dict(d=32, layers=1, heads=2), "t32x2": dict(d=32, layers=2, heads=2),
+         "t64x1": dict(d=64, layers=1, heads=4), "t64x2": dict(d=64, layers=2, heads=4),
+         "t128x2": dict(d=128, layers=2, heads=4)}
 ROW = np.repeat(np.arange(9), 9)
 COL = np.tile(np.arange(9), 9)
 BOX = (ROW // 3) * 3 + COL // 3
@@ -135,8 +139,38 @@ def conflicts(grid):
 
 # ----------------------------------------------------------------- model
 
+class Ternary(nn.Module):
+    """Weight parametrization: forward uses absmean-ternary weights {-s, 0, +s}, gradients pass straight through
+    (BitNet b1.58 style). This is what makes the weights wireable: each one is +, - or absent."""
+
+    def forward(self, w):
+        s = w.abs().mean().clamp_min(1e-8)
+        q = (w / s).round().clamp(-1, 1) * s
+        return w + (q - w).detach()
+
+
+TERNARY_WEIGHTS = ("self_attn.in_proj_weight", "self_attn.out_proj.weight", "linear1.weight", "linear2.weight")
+
+
+def ternary_counts(model):
+    """(ternary weights, nonzero ternary weights) over the encoder matrices."""
+    tot = nz = 0
+    with torch.no_grad():
+        for layer in model.enc.layers:
+            for name in TERNARY_WEIGHTS:
+                mod = layer
+                for part in name.split(".")[:-1]:
+                    mod = getattr(mod, part)
+                w = getattr(mod, name.split(".")[-1])
+                s = w.abs().mean().clamp_min(1e-8)
+                q = (w / s).round().clamp(-1, 1)
+                tot += q.numel()
+                nz += int((q != 0).sum())
+    return tot, nz
+
+
 class Solver(nn.Module):
-    def __init__(self, d, layers, heads):
+    def __init__(self, d, layers, heads, ternary=False):
         super().__init__()
         self.tok = nn.Embedding(10, d)
         self.row, self.col, self.box = nn.Embedding(9, d), nn.Embedding(9, d), nn.Embedding(9, d)
@@ -146,6 +180,15 @@ class Solver(nn.Module):
         self.out = nn.Linear(d, 9)
         for buf, arr in (("r", ROW), ("c", COL), ("b", BOX)):
             self.register_buffer(buf, torch.tensor(arr))
+        self.ternary = ternary
+        if ternary:
+            import torch.nn.utils.parametrize as P
+            for layer in self.enc.layers:
+                for name in TERNARY_WEIGHTS:
+                    mod = layer
+                    for part in name.split(".")[:-1]:
+                        mod = getattr(mod, part)
+                    P.register_parametrization(mod, name.split(".")[-1], Ternary())
 
     def forward(self, x):
         h = self.tok(x) + self.row(self.r) + self.col(self.c) + self.box(self.b)
@@ -154,6 +197,15 @@ class Solver(nn.Module):
 
 def params(m):
     return sum(p.numel() for p in m.parameters())
+
+
+def load_solver(run, device):
+    """Load a trained Solver from a run dir. Returns (model, checkpoint dict)."""
+    ck = torch.load(Path(run) / "model.pt", map_location=device)
+    m = Solver(**SIZES[ck["size"]], ternary=ck.get("ternary", False)).to(device)
+    m.load_state_dict(ck["model"])
+    m.eval()
+    return m, ck
 
 
 def amp(device):
@@ -166,13 +218,13 @@ def train(args):
     device = torch.device(args.device)
     torch.manual_seed(args.seed)
     rng = np.random.default_rng(args.seed)
-    model = Solver(**SIZES[args.size]).to(device)
+    model = Solver(**SIZES[args.size], ternary=args.ternary).to(device)
     n = params(model)
-    log(f"{args.size}: {n / 1e6:.2f}M params   device {device}")
+    log(f"{args.size}{' ternary' if args.ternary else ''}: {n / 1e6:.3f}M params   device {device}")
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.01)
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda s: min(1, (s + 1) / 500) * 0.5 * (1 + math.cos(math.pi * min(1, s / args.steps))))
-    run = Path("runs") / f"sudoku_{args.size}{args.tag}"
+    run = Path("runs") / f"sudoku_{args.size}{'_tern' if args.ternary else ''}{args.tag}"
     run.mkdir(parents=True, exist_ok=True)
     base = pool("runs/sudoku_pool_train.npy", args.pool, seed=1)
     t0 = time.time()
@@ -194,7 +246,11 @@ def train(args):
         sched.step()
         if step % 500 == 0:
             log(f"step {step:>6}  loss {loss.item():.4f}  ({time.time() - t0:.0f}s)")
-    torch.save({"model": model.state_dict(), "size": args.size, "params": n}, run / "model.pt")
+    info = {"model": model.state_dict(), "size": args.size, "params": n, "ternary": args.ternary}
+    if args.ternary:
+        info["ternary_weights"], info["nonzero_weights"] = ternary_counts(model)
+        log(f"ternary encoder weights {info['ternary_weights']:,}, nonzero {info['nonzero_weights']:,}")
+    torch.save(info, run / "model.pt")
     log(f"saved {run / 'model.pt'}")
 
 
@@ -281,11 +337,8 @@ def evaluate(args):
     per_pass = max(1, math.ceil(blanks / args.passes))
     models = {}
     for r in args.runs:
-        ck = torch.load(Path(r) / "model.pt", map_location=device)
-        m = Solver(**SIZES[ck["size"]]).to(device)
-        m.load_state_dict(ck["model"])
-        m.eval()
-        models[ck["size"]] = (m, ck["params"])
+        m, ck = load_solver(r, device)
+        models[ck["size"] + ("-tern" if ck.get("ternary") else "")] = (m, ck["params"])
     unit = min(p for _, p in models.values())
     Ns = [int(x) for x in args.samples.split(",")]
     res = {"clues": args.clues, "puzzles": args.puzzles, "passes_per_solve": args.passes, "rows": []}
@@ -354,6 +407,7 @@ def main():
     t.add_argument("--lr", type=float, default=5e-4)
     t.add_argument("--min-visible", type=int, default=20)
     t.add_argument("--tag", default="")
+    t.add_argument("--ternary", action="store_true", help="train with ternary (absmean, straight-through) weights")
     t.add_argument("--pool", type=int, default=20000, help="base grids generated once and cached")
     e = sub.add_parser("eval")
     e.add_argument("--runs", nargs="+", required=True)
