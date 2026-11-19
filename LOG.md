@@ -249,8 +249,21 @@ Amendment (2026-11-18, written after fold 0 only, before folds 1-4 and before an
            and is reported as written. Added: the same metric under strict scoring (emitting <unk> is always an
            error; run_cv_strict.sh, head2 --unk-is-error). Replication is claimed only if BOTH versions pass the
            line. If the original passes and strict fails, the verdict is "confounded by <unk>", not "replicates".
-Result:
-Verdict:
+Result:    ORIGINAL scoring (lm-evaluation-harness, 811 held-out files over 5 folds; val <unk> 22.8/10.4/7.0/7.2/9.2%):
+           fold   LM err | rule m4 own+self tok/step, err | head tok/step, err
+             0     365   |  2.983  176                    |  2.412  168
+             1     390   |  2.355  246                    |  1.995  236
+             2     377   |  2.388  231                    |  2.104  218
+             3     385   |  2.682  200                    |  2.317  193
+             4     390   |  2.373  242                    |  2.040  229
+           mean    382   |  2.556  219 (-42.6%)           |  2.174  209 (-45.3%)
+           rule beats LM in 5/5 folds; mean 2.56 tok/step (line: 4/5 and >= 1.25). Coverage correlation +0.87.
+           Most covered third: LM 355 err, rule 7.20 tok/step at 17 err. Least covered third: LM 417, rule 1.63 at 382.
+           Descriptive (not pre-registered): ~46% of held-out files have coverage 1.00, i.e. the repo holds dozens
+           of near-identical task files (one 186-token utils.py appears ~60 times). The fold with the highest <unk>
+           rate (fold 0) has the highest tok/step. Some files with coverage < 0.15 get MORE errors with the rule.
+           STRICT scoring: pending (run_cv_strict.sh).
+Verdict:   pending strict scoring (amendment: both must pass).
 
 ## Note  2026-11-18  async checkers (discussion with DeepSeek, not yet tested)
 - Refinement only needs a cheap comparator in the loop; a slow certifier (type checker, tests, Lean) can run
