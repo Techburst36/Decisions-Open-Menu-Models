@@ -673,6 +673,11 @@ Config:    ranker.py: a ternary transformer (r32: d32 x 2 layers, 24,576 ternary
 Metric:    PASS if at some tau the fold-mean errors are below the rule's (m4 own+self, strict: 295 err/1k) at
            fold-mean tok/step >= the rule's (2.289). Also report menu recall (a candidate matches >= 2 tokens),
            the ceiling any ranker works under. r32 first; r64 only if r32 fails by a little (within 5%).
+Addition (2026-11-19, while r32 runs, before any result; Gemini's ablation): two provenance-only controls on the same
+           folds and cached menus: prov_lin (logistic regression on the one-hot signals + length, 48 params) and
+           prov_mlp (tiny MLP, ~3.7k params), no context and no candidate tokens. The tiny transformer counts as
+           extracting signal from the text only if it beats the rule AND both controls (fold-mean err/1k at >= tok/step).
+           If prov_* beats the rule but r32 doesn't beat prov_*, learning helps but reading the text doesn't.
 Prediction: FAIL or a narrow pass: the rule already uses the strongest signal (match length); the learned 5M-LM
            head only beat it by ~4% on CORE. A 25k ranker without the LM's view of the code should find it hard.
 Result:

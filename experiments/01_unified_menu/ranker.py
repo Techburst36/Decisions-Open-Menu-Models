@@ -31,7 +31,9 @@ from menus import EOS, Vocab, build_store
 from train import Decider, autocast, split_docs
 
 RC = 16                                   # context tokens the ranker sees
-SIZES = {"r32": dict(d=32, layers=2, heads=2), "r64": dict(d=64, layers=2, heads=4)}
+SIZES = {"r32": dict(d=32, layers=2, heads=2), "r64": dict(d=64, layers=2, heads=4),
+         # provenance-only controls (Gemini's ablation): no context, no candidate tokens, only the 4 signals + length
+         "prov_lin": dict(d=1, mlp=False), "prov_mlp": dict(d=32, mlp=True)}
 
 
 class Ternary(nn.Module):
@@ -78,6 +80,26 @@ class Ranker(nn.Module):
         return lg, lengths <= lens[..., None]
 
 
+class Prov(nn.Module):
+    """Provenance-only control: logit(first l tokens match) from match length, source, share, count and l alone.
+    d=1 without MLP = logistic regression on one-hot signals; with MLP = a tiny nonlinear version."""
+
+    def __init__(self, L, d, mlp):
+        super().__init__()
+        self.C, self.L = RC, L
+        self.fm, self.fs, self.fb, self.ft = (nn.Embedding(n, d) for n in (17, 3, 8, 11))
+        self.len = nn.Embedding(L + 1, d)
+        self.head = nn.Sequential(nn.GELU(), nn.Linear(d, 2 * d), nn.GELU(), nn.Linear(2 * d, 1)) if mlp else None
+
+    def forward(self, ctx, cands, lens, feats):
+        L = cands.shape[-1]
+        f = self.fm(feats[..., 0]) + self.fs(feats[..., 1]) + self.fb(feats[..., 2]) + self.ft(feats[..., 3])
+        lengths = torch.arange(2, L + 1, device=cands.device)
+        x = f[..., None, :] + self.len(lengths)                     # (B, K, L-1, d)
+        lg = self.head(x).squeeze(-1) if self.head is not None else x.sum(-1)
+        return lg, lengths <= lens[..., None]
+
+
 def counts(m):
     tern = nz = 0
     for mod in m.modules():
@@ -86,7 +108,7 @@ def counts(m):
             q = (w / w.abs().mean().clamp_min(1e-8)).round().clamp(-1, 1)
             tern += q.numel()
             nz += int((q != 0).sum())
-    table = m.emb.weight.numel()
+    table = m.emb.weight.numel() if hasattr(m, "emb") else 0
     return tern, nz, table, sum(p.numel() for p in m.parameters())
 
 
@@ -226,7 +248,10 @@ def main():
 
     torch.manual_seed(0)
     cfg = SIZES[args.size]
-    ranker = Ranker(len(vocab), cfg["d"], cfg["layers"], cfg["heads"], RC, L).to(device)
+    if args.size.startswith("prov"):
+        ranker = Prov(L, cfg["d"], cfg["mlp"]).to(device)
+    else:
+        ranker = Ranker(len(vocab), cfg["d"], cfg["layers"], cfg["heads"], RC, L).to(device)
     tern, nz, table, total = counts(ranker)
     log(f"ranker {args.size}: {tern:,} ternary weights ({nz:,} nonzero at init), {table:,} embedding-table "
         f"entries, {total:,} parameters in all")
