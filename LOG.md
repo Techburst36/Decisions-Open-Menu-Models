@@ -242,6 +242,13 @@ Config:    NAME=<repo> OWN=<path> bash run_cv.sh   (same shared LM runs/code_lm,
 Metric:    replicates if the rule (match >= 4, repo + same file) makes fewer errors than the LM in >= 4/5 folds
            AND its mean tok/step >= 1.25. Report the coverage correlation and the low-overlap third either way.
 Prediction: smaller gains than CORE if the repo repeats itself less; coverage correlation strongly positive again.
+Amendment (2026-11-18, written after fold 0 only, before folds 1-4 and before any strict number):
+           fold 0 shows a val <unk> rate of 22.8% (CORE: ~4%; the vocab was built on CORE + its libraries, and
+           lm-eval holds many non-English prompt strings). Scoring counts <unk> == <unk> as correct, so the LM
+           and especially copying (long runs of <unk> match exactly) get free tokens. The original metric stands
+           and is reported as written. Added: the same metric under strict scoring (emitting <unk> is always an
+           error; run_cv_strict.sh, head2 --unk-is-error). Replication is claimed only if BOTH versions pass the
+           line. If the original passes and strict fails, the verdict is "confounded by <unk>", not "replicates".
 Result:
 Verdict:
 

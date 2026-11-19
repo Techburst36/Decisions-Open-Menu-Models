@@ -221,8 +221,11 @@ def collect(model, positions, lib, own, K, L, C, T, device):
 # ----------------------------------------------------------------- walk
 
 @torch.no_grad()
-def walk(model, head, docs, lib, own, K, L, C, T, device, walk_tokens, rule, check_fidelity=True, file_cap=0):
-    """rule(menu, probs or None) -> tokens to emit (len >= 2) or None to emit the LM's token."""
+def walk(model, head, docs, lib, own, K, L, C, T, device, walk_tokens, rule, check_fidelity=True, file_cap=0,
+         unk_error=False):
+    """rule(menu, probs or None) -> tokens to emit (len >= 2) or None to emit the LM's token.
+    unk_error: an emitted <unk> counts as wrong even when the truth is also <unk> (strict scoring: <unk> is not
+    usable code, and copying runs of <unk> would otherwise look like free tokens)."""
     steps = tokens = errors = emitted = faithful = 0
     emb_w = model.emb.weight
     per_file = []
@@ -257,7 +260,7 @@ def walk(model, head, docs, lib, own, K, L, C, T, device, walk_tokens, rule, che
             emitted += len(emit)
             truth = doc[pos:pos + len(emit)]
             ok = 0
-            while ok < len(emit) and ok < len(truth) and emit[ok] == truth[ok]:
+            while ok < len(emit) and ok < len(truth) and emit[ok] == truth[ok] and not (unk_error and emit[ok] == 1):
                 ok += 1
             steps += 1
             if ok == len(emit):
@@ -269,7 +272,9 @@ def walk(model, head, docs, lib, own, K, L, C, T, device, walk_tokens, rule, che
                 pos += ok + 1
         st, tk, er = steps - f0[0], tokens - f0[1], errors - f0[2]
         if st:
-            per_file.append({"i": i, "tokens": tk, "steps": st, "errors": er})
+            seen = doc[:min(len(doc), end)]
+            per_file.append({"i": i, "tokens": tk, "steps": st, "errors": er,
+                             "unk": float(sum(t == 1 for t in seen) / max(1, len(seen)))})
         if walk_tokens and tokens >= walk_tokens:
             break
     return {"tokens_per_step": tokens / steps, "errors_per_1k_tokens": 1000 * errors / tokens,
@@ -321,6 +326,7 @@ def main():
     ap.add_argument("--train-on", choices=["own", "lib", "both"], default="both")
     ap.add_argument("--no-features", action="store_true")
     ap.add_argument("--baseline-only", action="store_true")
+    ap.add_argument("--unk-is-error", action="store_true", help="strict scoring: emitting <unk> is always an error")
     ap.add_argument("--stride", type=int, default=2, help="own-repo training: label every n-th position")
     ap.add_argument("--lib-chunks", type=int, default=5000)
     ap.add_argument("--steps", type=int, default=4000)
@@ -367,7 +373,7 @@ def main():
     res["files"] = [{"path": p, "tokens": len(d), "own_coverage": coverage(d, own)}
                     for p, d in zip(val_paths, val_docs)]
     w = walk(model, None, val_docs, lib, own, K, L, C, T, device, args.walk_tokens, lm_rule, check_fidelity=False,
-             file_cap=args.file_cap)
+             file_cap=args.file_cap, unk_error=args.unk_is_error)
     res["lm"] = w
     log(f"LM alone: {w['errors_per_1k_tokens']:.1f} err/1k")
     log("\nbaseline (no learning): emit the top candidate whole if its context match m >= m0")
@@ -375,7 +381,7 @@ def main():
     for m0 in [int(x) for x in args.m0.split(",")]:
         for own_only in (False, True):
             w = walk(model, None, val_docs, lib, own, K, L, C, T, device, args.walk_tokens,
-                     baseline_rule(m0, own_only), file_cap=args.file_cap)
+                     baseline_rule(m0, own_only), file_cap=args.file_cap, unk_error=args.unk_is_error)
             name = f"m{m0}_{'own' if own_only else 'all'}"
             res["baseline"][name] = w
             log(f"{m0:>4} {('own+self' if own_only else 'all'):>8} {w['tokens_per_step']:>9.3f}"
@@ -428,7 +434,7 @@ def main():
         log(f"{'tau':>4} {'tok/step':>9} {'err/1k':>8} {'fidelity':>9}")
         for tau in [float(x) for x in args.accept.split(",")]:
             w = walk(model, head, val_docs, lib, own, K, L, C, T, device, args.walk_tokens, head_rule(tau),
-                     file_cap=args.file_cap)
+                     file_cap=args.file_cap, unk_error=args.unk_is_error)
             res["head"][str(tau)] = w
             log(f"{tau:>4} {w['tokens_per_step']:>9.3f} {w['errors_per_1k_tokens']:>8.1f}"
                 f" {w['fidelity_to_lm_greedy']:>9.3f}")

@@ -72,6 +72,9 @@ def main():
                 f" {rate(bl, 'err'):.0f} err")
         if hd:
             line += f" | head {rate(hd, 'tps'):.2f} tok/step, {rate(hd, 'err'):.0f} err"
+        unk = [x[2].get("unk") for x in grp if x[2].get("unk") is not None]
+        if unk:
+            line += f" | <unk> share {np.mean(unk):.1%}"
         print(line)
     cov = np.array([x[0] for x in files])
     gain = np.array([1000 * (x[2]["errors"] / x[2]["tokens"] - x[3]["errors"] / x[3]["tokens"]) for x in files])
