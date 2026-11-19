@@ -282,3 +282,26 @@ Prediction: (a) the GPU is launch/overhead-bound at batch 1, so per-round time b
            (b) any-of-16 well above single (branches diverse), since randomized repair beat deterministic.
 Result:
 Verdict:
+
+## (pre-registered)  03_pbe  stage A: programming by example, size vs decisions with test tiers
+Task:      typed list DSL (16 list->list ops, 7 reducers, values saturate to [-64, 64]). Hidden program of 1-5 ops
+           (+ optional reducer); 5 visible input/output examples shown, 10 hidden tests. Eval: 1000 tasks of
+           3-5 ops (seed 2); their program texts are banned from training. Exact type mask at decode time.
+           Solved = passes all 5 visible AND all 10 hidden. Hidden tests are never used for selection.
+Config:    pbe.py train --size small --steps 30000            (lr 5e-4)
+           pbe.py train --size large --steps 30000 --lr 2e-4  (lr fixed in advance, lesson from arithmetic)
+           pbe.py eval --runs runs/pbe_small runs/pbe_large   (temp 1.0; N up to 64; repair depths up to 100)
+Testbed:   valid only if small greedy is between 5% and 60%, large final loss < small, and large greedy >= small
+           greedy + 10 points. Otherwise the size question is untested here (report the rest as descriptive).
+Metric:    C4-size, per family, compute in small-model decodes (large costs its param ratio):
+           no checker (greedy, vote) is the headline: PASS if small's best at some compute <= 100 >= large's best
+           at the same compute AND above large greedy. Same line for + visible refinement and + visible selection.
+           Tiers: report the visible tier's false-accept rate (passes 5 visible, fails hidden). If false accepts
+           exceed 20% of accepted programs at N=64, the visible tier is "weak" and stage B treats hidden as the
+           slow certifier behind a weak fast filter.
+           Ceiling (sample + hidden check) reported as a ceiling only.
+Prediction: same shape as Sudoku and multiplication: no checker FAIL, visible checks PASS, refinement the cheapest
+           arm. New: visible checks are incomplete here, so false accepts are non-zero and grow with N (selection
+           overfits the visible tests); refinement should overfit less than wide sampling.
+Result:
+Verdict:

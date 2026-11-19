@@ -37,7 +37,7 @@ no tuning rescues it.
 
 A fourth, for the FPGA line:
 
-| C4 | Extra test-time decisions buy capability | `02_refine` (planned) | accuracy vs refinement steps flattens early |
+| C4 | Extra test-time decisions buy capability | `02_search`, `03_pbe` | accuracy vs refinement steps flattens early |
 
 ## Rules
 
@@ -56,10 +56,11 @@ A fourth, for the FPGA line:
 
 | Dir | Question | Hardware | Status |
 |---|---|---|---|
-| `00_menu_oracle` | C1: how much could a perfect decider get from a retrieval menu? | CPU, minutes | ready |
-| `01_unified_menu` | C2 + C3: plain 5M LM vs 5M unified-menu model on TinyStories | GPU, hours | ready |
-| `02_refine` | C4: TRM-style refine loop, accuracy vs test-time steps | GPU | planned |
-| `03_rtl` | Fit + clock + cycle count in free Vivado / Verilator | CPU | planned |
+| `00_menu_oracle` | C1: how much could a perfect decider get from a retrieval menu? | CPU, minutes | done |
+| `01_unified_menu` | C2 + C3: plain 5M LM vs unified-menu model, TinyStories and code (5-fold CV) | GPU, hours | done; second-repo replication running |
+| `02_search` | C4: selection vs refinement vs size on Sudoku and multiplication; GPU latency and branch diversity | GPU | done; latency pending |
+| `03_pbe` | C4 on programs: typed list DSL, visible vs hidden test tiers (stage A); verdict lag + learned checker (B); program library as store (C) | GPU | stage A ready |
+| `04_rtl` | Fit + clock + cycle count in free Vivado / Verilator | CPU | planned |
 
 Hardware is bought only after C1–C3 hold and `03_rtl` shows the design fits.
 
