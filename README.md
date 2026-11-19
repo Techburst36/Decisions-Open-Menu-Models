@@ -60,7 +60,8 @@ A fourth, for the FPGA line:
 | `01_unified_menu` | C2 + C3: plain 5M LM vs unified-menu model, TinyStories and code (5-fold CV) | GPU, hours | done; second-repo replication running |
 | `02_search` | C4: selection vs refinement vs size on Sudoku and multiplication; GPU latency and branch diversity | GPU | done; latency pending |
 | `03_pbe` | C4 on programs: typed list DSL, visible vs hidden test tiers (stage A); verdict lag + learned checker (B); program library as store (C) | GPU | stage A ready |
-| `04_rtl` | Fit + clock + cycle count in free Vivado / Verilator | CPU | planned |
+| `04_granular` | Can ONE model do fine (next-token) and coarse (next-chunk) decisions? Window + prefix length + chunk length sampled; decoy and realistic menus; transfer, interference, floor (1M/5M/20M) | GPU | pre-registered |
+| `05_rtl` | Fit + clock + cycle count in free Vivado / Verilator | CPU | planned |
 
 Hardware is bought only after C1–C3 hold and `03_rtl` shows the design fits.
 

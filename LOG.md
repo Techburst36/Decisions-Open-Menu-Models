@@ -550,3 +550,41 @@ Prediction: (a) closes part of the gap at high c, still fails. (b) accuracy much
            a wrong digit that breaks no rule yet passes the gate.
 Result:
 Verdict:
+
+## (pre-registered)  04_granular  can one model make both fine and coarse decisions? (Wick's idea, 2026-11-19)
+Why:       never tested: every model so far was either an LM (01, with spans of the same kind) or a single-task
+           solver (02, 03). The thesis says next-token prediction is a subset of decisions; whether ONE set of weights
+           learns both, at what size, and at what cost, is unknown. Only hint: 01 run 1 (joint LM + menu objective,
+           5M) made the LM 31% worse before we isolated the head, i.e. interference, sidestepped, never measured.
+Task:      TinyStories (01's tokenizer and data). Training example: a window of exactly N = 64 tokens from anywhere
+           in the text (not natural paragraphs, so short chunks occur at every kind of position); prefix length
+           i ~ U[1, 63]; chunk length L sampled separately (L = 1 with p = 0.3, else log-uniform in [2, 64 - i]).
+           Question: given the first i tokens, pick the correct next L tokens.
+Menus:     decoy menu (K = 32, all of length L): the true chunk plus hard decoys: chunks starting with the SAME first
+           token taken elsewhere (kills the seam shortcut), the true chunk perturbed (two tokens swapped, one token
+           replaced, sentence order swapped), and random chunks. Vocabulary menu (L = 1): all 8192 tokens.
+           Realistic menu: 01's store candidates + vocabulary, labelled by prefix credit (the candidate matching the
+           truth for the longest stretch), as in 01's unified loss.
+Model:     one transformer reads prefix + candidate chunk and scores it (cross-encoder); 1-token options scored by
+           its LM head; all options of a menu in one softmax (01's unified menu, generalised).
+Arms:      A: LM only (next-token over vocabulary).
+           B: granular decoy menus only (L = 1 cases use 32-token decoy menus, never the full vocabulary).
+           C: B's menus mixed with vocabulary menus (30%) and realistic menus (30%).
+           Sizes 1M / 5M / 20M for every arm. Equal TRAINING COMPUTE per size (FLOPs; A gets more steps since its
+           examples are cheaper); FLOPs reported.
+Evals:     held-out TinyStories val windows, never seen in training or the store.
+           E1 fine: next-token accuracy and perplexity over the full vocabulary (B scored by ranking all 8192 tokens
+              as 1-token chunks, on 300 positions).
+           E2 coarse: accuracy picking the true chunk among 32 hard decoys at L = 4, 16, 40.
+           E3 writing: menu walk (choose, append, repeat) with store menus + vocabulary: tok/step and err/1k, as in 01.
+Lines:     transfer: B's E1 next-token accuracy >= 90% of A's (relative), having never seen a full-vocabulary menu.
+           both-in-one (5M): C within 5% of A's perplexity (relative) AND within 3 points of B's E2 at every L.
+           writing: C's E3 err/1k <= A + match-length rule (01's m4) at >= equal tok/step.
+           floor: descriptive: the C-vs-specialist gaps at 1M / 5M / 20M; "a floor exists" if both-in-one fails at
+           1M and passes at 20M.
+Prediction: transfer FAILS (B learns chunk discrimination, weak at full-vocabulary token choice); both-in-one fails
+           at 1M and 5M with a small tax, maybe passes at 20M; writing passes (C can use spans like 01's models).
+Prior art: contrastive predictive coding (pick the true future among decoys), story cloze (pick the ending), BERT's
+           next-sentence prediction (too easy with random decoys: the reason for hard decoys here), 01's unified menu.
+Result:
+Verdict:
