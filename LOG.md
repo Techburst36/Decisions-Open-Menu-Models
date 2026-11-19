@@ -510,3 +510,10 @@ Prediction: (a) +3 to +6 points, closing part of the 73.5 -> 85.2 gap; (b) behav
            still below greedy at temp 1.0.
 Result:
 Verdict:
+  6. Menu + repair on code (never tried together: menus so far had no repair, repair so far had no menus):
+     the tiny ranker writes held-out code from menus; checker = parses (Python ast) + no undefined names
+     (pyflakes-style), never the true code; on failure, randomized repair re-chooses a few recent decisions from
+     the menu. Compared at equal decisions: ranker, ranker + repair, zero-param rule, rule + repair (falls back to
+     lower-ranked candidates). Scored on errors vs truth. Warning for the line: "parses + names defined" is a very
+     weak checker; if parse rate rises but errors don't fall, the checker is too weak for code (-> tests next).
+     Plus a dump mode: per decision, chosen candidate, runners-up, source, and what repair changed.
