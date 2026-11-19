@@ -262,8 +262,23 @@ Result:    ORIGINAL scoring (lm-evaluation-harness, 811 held-out files over 5 fo
            Descriptive (not pre-registered): ~46% of held-out files have coverage 1.00, i.e. the repo holds dozens
            of near-identical task files (one 186-token utils.py appears ~60 times). The fold with the highest <unk>
            rate (fold 0) has the highest tok/step. Some files with coverage < 0.15 get MORE errors with the rule.
-           STRICT scoring: pending (run_cv_strict.sh).
-Verdict:   pending strict scoring (amendment: both must pass).
+           STRICT scoring (emitting <unk> is always an error; rule m4 own+self):
+           fold   LM err | rule tok/step, err
+             0     446   |  2.528  271
+             1     463   |  2.116  327
+             2     443   |  2.175  304
+             3     441   |  2.442  267
+             4     448   |  2.187  308
+           mean    448   |  2.289  295 (-34.1%)
+           rule beats LM in 5/5 folds; mean 2.29 tok/step. Coverage correlation +0.86.
+           Most covered third: LM 437, rule 5.05 tok/step at 123 err (<unk> 10.7%).
+           Least covered third: LM 459, rule 1.57 tok/step at 425 err (-7%; <unk> 7.1%).
+Verdict:   REPLICATES under both scorings (5/5 folds, >= 1.25 tok/step). Strict scoring removed ~a quarter of the
+           gain (-43% -> -34%; 2.56 -> 2.29 tok/step): <unk> inflated the original numbers but did not create the effect.
+           Mechanism confirmed a second time: gains track overlap with the rest of the repo (+0.86, CORE +0.92).
+           Caveats kept: about half the held-out files are near-copies (lm-eval duplicates task utils), so the mean
+           is driven by boilerplate; on files with little overlap the gain is small (-7%) and on some files with
+           coverage < 0.15 the rule is worse than the LM. Next real fix: byte-fallback vocab (no <unk>).
 
 ## Note  2026-11-18  async checkers (discussion with DeepSeek, not yet tested)
 - Refinement only needs a cheap comparator in the loop; a slow certifier (type checker, tests, Lean) can run
