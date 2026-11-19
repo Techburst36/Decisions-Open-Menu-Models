@@ -649,8 +649,18 @@ Metric:    the line of takes 1-2 counts escalated passes, which this design woul
            big-model passes per puzzle at least 20% below big-only (17.2). Tiny passes reported, not judged.
 Prediction: accuracy ~ big-only (no false accepts possible), big passes saved ~ tiny's solo rate (~20% at D = 100),
            right at the line; less at small D.
-Result:
-Verdict:
+Result:    tiny repair depth D   solved   tiny solved   tiny passes   big passes/puzzle   big passes saved
+           big only                93.1%        -             0             17.2               -
+           10                      94.3%     12.9%          18.2             14.8             13.9%
+           25                      94.6%     17.2%          30.8             14.0             18.7%
+           50                      94.3%     19.7%          51.2             14.2             17.6%
+           100                     94.4%     20.8%          91.0             13.9             19.1%
+Verdict:   FAIL, narrowly: accuracy holds (and rises by 1.2-1.5 points: the tiny model solves some puzzles the big
+           one misses) but big passes saved peak at 19.1%, just under the 20% line, as predicted. First cascade that
+           works as designed: no accuracy cost, a real ~19% cut in big-model work, the tiny model's ~91 extra passes
+           being cheap (wired). Why it works where takes 1-2 didn't: the gate is the COMPLETE checker at the puzzle
+           level, so a tiny-model mistake can never be accepted, and escalation restarts from the clean puzzle.
+           General lesson: escalate whole jobs on a complete check, not individual steps on confidence.
 
 ## (pre-registered)  01_unified_menu  tiny ternary ranker vs the zero-parameter rule (queue item 5)
 Config:    ranker.py: a ternary transformer (r32: d32 x 2 layers, 24,576 ternary weights; r64: d64 x 2) that sees
