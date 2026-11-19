@@ -375,8 +375,16 @@ Metric:    descriptive: GPU floor, and the largest model with GPU/FPGA >= 10x pe
            same way, reaches >= 90% on 30-clue Sudoku with randomized repair <= 100 rounds (C4: decisions replacing
            parameters). If the crossover model can't do the task, the niche is empty for this task.
 Prediction: GPU floor ~0.3-0.5 ms nearly flat below ~1M params; crossover around 0.1-0.5M params at 2048 lanes.
-Result:
-Verdict:
+Result:    RTX 3080, CUDA-graph batch-1 pass. GPU floor 76 us (d128 L1 ~79 us, d32 L1 98 us); time grows mostly
+           with LAYERS (~40-60 us per layer), little with width: d32 L2 105 us, d64 L2 110, d128 L2 123, d256 L6 443.
+           Analytic FPGA (shared adders, MACs / lanes): >= 10x holds up to d32 L6 (0.08M params) at 2048 lanes and up
+           to d64 L6 (0.30M) at 8192 lanes. Examples: t32x2 shape 15x / 60x; t128x2 shape 1.4x / 5.7x.
+           (A fully wired model would be faster than the shared-adder estimate: ~1-2 us for a 2-layer tiny model.)
+Verdict:   prediction partly wrong: the GPU floor is ~80-110 us, not 300-500 us. Crossover close to the low end of
+           the predicted range. Follow-up line (fixed earlier): the niche exists only if a model at or below the
+           crossover size reaches >= 90% on 30-clue Sudoku with repair <= 100. Tiny sweep: t64x2 (0.1M) 33.6%,
+           t128x2 (0.4M) 50.2%. EMPTY for this task: nothing small enough to win 10x is good enough on Sudoku.
+           The niche question moves to easier jobs (menu ranking, checks) and to experiment 04.
 
 ## (pre-registered)  02_search  incremental evaluation during repair
 Config:    python incremental.py --run runs/sudoku_small   (200 puzzles greedy fails, randomized repair <= 100)
@@ -386,8 +394,24 @@ Metric:    (a) exact change between rounds: per layer, share of positions whose 
            solved is within 2 points of full recompute while compute share <= 0.5.
 Prediction: (a) layer 0 moves ~10-15% of positions; by the last layers most positions move > 0.03 (attention spreads
            the change), so exact incremental saves little. (b) the stale policy loses well over 2 points.
-Result:
-Verdict:
+Result:    200 puzzles greedy fails, repair <= 100. full recompute: 79.0% solved.
+           exact change between consecutive rounds (share of positions whose layer input moved by > tau):
+           layer   >0.01  >0.03  >0.1  >0.3
+             0     0.01   0.01   0.01  0.01
+             1     0.09   0.05   0.01  0.01
+             3     0.15   0.09   0.02  0.01
+             5     0.17   0.11   0.03  0.01
+           stale policy (recompute changed cells only): 71.0% solved at 0.8% compute.
+Verdict:   (a) prediction WRONG: change between rounds is sparse at every layer, not spread by attention: even in
+           the last layer only 11% of positions move by > 0.03 and 3% by > 0.1. An exact-ish incremental policy that
+           recomputed only the positions that really move would need ~10-17% of the compute (a CEILING: it assumes
+           we know which positions move without computing them).
+           (b) the stale policy FAILS its line: -8 points (79.0 -> 71.0%), though at under 1% of the compute.
+           The useful policy is in between: recompute the changed cells plus the ~10% that move most; needs a cheap
+           predictor of which ones (e.g. Sudoku peers of changed cells, or attention to them). Worth a test.
+           Side finding (interpretation): only ~1% of cell INPUTS change between consecutive rounds on failed
+           puzzles, i.e. repair keeps blanking and refilling almost the same cells. That is the attractor seen in
+           branch diversity (16 branches -> ~2 outcomes), now visible from inside the loop.
 
 ## (pre-registered)  02_search  tiny ternary models: can a wireable model do the task with refinement?
 Why:       the FPGA's unique trick is weights as wiring (ternary: +1 = add, -1 = subtract, 0 = nothing), giving
@@ -525,8 +549,20 @@ Metric:    (a) visible+behaviour (largest behaviour cluster among visible-passin
            vote: does behaviour-agreement work as a checker substitute? Descriptive, but line: beats greedy (54.3%).
 Prediction: (a) +3 to +6 points, closing part of the 73.5 -> 85.2 gap; (b) behaviour-only above text vote, maybe
            still below greedy at temp 1.0.
-Result:
-Verdict:
+Result:    N     visible-first  vis+behaviour  behaviour only  text vote  ceiling  false accepts vf / vb
+           small 8     63.4           64.1           52.4            48.5       69.6     14.8 / 14.1
+                 16    67.1           68.7           53.6            51.8       75.4     16.0 / 14.4
+                 32    70.3           72.1           54.9            53.9       80.6     17.2 / 15.4
+                 64    73.3           74.8           54.3            53.5       85.4     18.0 / 16.5
+           large 64    74.3           76.5           56.9            55.8       86.6     18.4 / 16.2
+           (greedy: small 54.3, large 55.6)
+Verdict:   (a) FAIL, narrowly: visible+behaviour beats visible-first at every N and size, but by +1.5 (small) and
+           +2.2 (large) points at N = 64, under the +3 line; false accepts drop by ~1.5-2 points.
+           (b) behaviour-only = small greedy (54.3 vs 54.3, line was "beats") -> FAIL for small; large 56.9 vs its
+           greedy 55.6 -> passes for large. Behaviour beats text voting by ~1 point at both sizes.
+           Interpretation (not tested): agreement helps less than hoped because wrong programs agree with each
+           other too: the model has favourite wrong programs and samples them repeatedly, so the biggest behaviour
+           cluster is often a shared mistake. The 11-point gap to the ceiling (74.8 vs 85.4) stays mostly open.
   6. Menu + repair on code (never tried together: menus so far had no repair, repair so far had no menus):
      the tiny ranker writes held-out code from menus; checker = parses (Python ast) + no undefined names
      (pyflakes-style), never the true code; on failure, randomized repair re-chooses a few recent decisions from
@@ -548,8 +584,21 @@ Prediction: (a) closes part of the gap at high c, still fails. (b) accuracy much
            confidence threshold, but escalation well above 0.2 (a 21% model's proposals often conflict), so FAIL on
            the line; the number to watch is accuracy vs escalation compared with take 1's curve. Known blind spot:
            a wrong digit that breaks no rule yet passes the gate.
-Result:
-Verdict:
+Result:    (a) confidence gate + big picks its cells:
+           c       solved  passes  escalated      c       solved  passes  escalated
+           0.5     23.2%   88.7    0.026          0.9     88.7%   22.1    0.741
+           0.7     30.5%   80.6    0.354          0.95    92.6%   17.8    0.864
+           0.8     60.3%   51.0    0.486          0.99    93.4%   17.1    0.970
+           big only 93.1% at 17.2 passes; tiny only 20.8%.
+           (b) checker gate: 50.3% solved, 59.9 passes, escalation 0.926.
+Verdict:   both FAIL the line (within 2 points of big-only at escalation <= 0.2).
+           (a) The confound explained nearly all of take 1's loss: at c = 0.99 the gap went from -16 to +0.3 points.
+           But matching big-only needs ~86% of passes escalated (c = 0.95: 92.6%); at <= 20% escalation the cascade
+           solves ~25%. The tiny model can safely take only ~14% of the passes on 30-clue Sudoku.
+           (b) Prediction wrong: the checker gate is much WORSE than the confidence gate (50% at 93% escalation).
+           Its blind spot dominates: early on, with many cells blank, a wrong digit rarely breaks a rule, so the
+           tiny model's wrong digits pass the gate and lock in. A rule checker alone is a poor gate early in a solve.
+           Untested next step: gate on confidence AND conflicts; neither alone works.
 
 ## (pre-registered)  04_granular  can one model make both fine and coarse decisions? (Wick's idea, 2026-11-19)
 Why:       never tested: every model so far was either an LM (01, with spans of the same kind) or a single-task
