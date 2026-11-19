@@ -344,8 +344,28 @@ launch overhead included) with an analytic FPGA pass. For the deciding compariso
            Same line: FPGA worth pursuing for sequential refinement if tuned GPU batch-1 pass >= 10x the
            FPGA pass. The earlier 9.5x stays recorded as the untuned, provisional number.
 Config:    python latency.py --run runs/sudoku_small --latency-only
-Result:
-Verdict:
+Result:    batch   pass ms   graphed ms   round ms
+              1     5.61       0.491      11.45
+              8     5.88       0.624       9.66
+             32     4.80       1.570       7.78
+            128     6.19       5.422      14.24
+           1024    36.81      36.420      80.83
+           ~90% of the untuned batch-1 pass was Python/launch overhead. Tuned GPU batch-1 pass 0.49 ms vs the
+           analytic FPGA placeholder 0.98 ms: 0.5x (the GPU is FASTER than the assumed FPGA). Untuned round/FPGA
+           this run: 11.7x (was 9.5x; the untuned number is noisy, which is another reason not to use it).
+           Graphed batch 128: 51.6 GMAC in 5.4 ms, ~9.5 TMAC/s effective.
+           To clear 10x the FPGA would need <= 49 us per pass = ~8 TMAC/s ternary, i.e. ~40k add/sub lanes at
+           200 MHz. Rough fit (not Vivado): a KV260 (~117k LUTs) holds well under that with accumulators and
+           adder trees; a large datacenter FPGA might.
+Verdict:   provisional FAIL by a wide margin for THIS model size (4.75M params, 403M MACs/pass): with overhead
+           removed, the GPU is already sub-millisecond at batch 1. Vivado can't rescue a 20x gap on a hobby board.
+           What's left for the hardware half, all testable:
+           (1) smaller models: the GPU has a latency floor (~0.4-0.5 ms graphed, mostly fixed cost), while FPGA
+               time scales with MACs, so below some model size the FPGA wins latency; measure the GPU floor vs size.
+           (2) energy per solved puzzle (a KV260 draws ~10 W; a 3080 far more), needs a power meter or board.
+           (3) the per-round bookkeeping (CPU, ~6-11 ms here) is now the real bottleneck on the GPU path; it must
+               move onto the GPU before any comparison of whole rounds is fair.
+
 
 ## (pre-registered)  03_pbe  stage A: programming by example, size vs decisions with test tiers
 Task:      typed list DSL (16 list->list ops, 7 reducers, values saturate to [-64, 64]). Hidden program of 1-5 ops
@@ -367,5 +387,8 @@ Metric:    C4-size, per family, compute in small-model decodes (large costs its 
 Prediction: same shape as Sudoku and multiplication: no checker FAIL, visible checks PASS, refinement the cheapest
            arm. New: visible checks are incomplete here, so false accepts are non-zero and grow with N (selection
            overfits the visible tests); refinement should overfit less than wide sampling.
+Pilot:     (bug/difficulty check, not counted) small, 3000 steps: loss 5.18 -> 1.40. greedy 20.6%, repair<=5 28.2%
+           at 4.6 decodes, sample1 12.0%, vote8 15.5%, visible-check8 32.6% (hidden ceiling8 33.6%); false accepts
+           1.1% (N=1), 6.6% (N=8) of tasks. Machinery sane; difficulty in range. Proceed to the full run.
 Result:
 Verdict:
