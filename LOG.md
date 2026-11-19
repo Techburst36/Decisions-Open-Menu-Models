@@ -408,8 +408,24 @@ Addition (same day, before any run): Mamba-style twins m32x1 ... m128x2 (bidirec
            is elementwise with a tiny state that fits in registers. Line: a Mamba model "holds" if its
            rand-repair<=100 accuracy is within 5 points of the same-width ternary attention model. Prediction:
            worse than attention on Sudoku (a raster scan sees rows well, columns and boxes poorly).
-Result:
-Verdict:
+Result:    1000 puzzles, 30 clues. iterative / rand-repair<=100 (passes used, in t32x1 units):
+           attention, ternary:  t32x1 0.0 / 0.0     t32x2 2.6 / 21.4 (172)   t64x1 0.0 / 3.9
+                                t64x2 7.1 / 33.6 (559)   t128x2 16.0 / 50.2 (1715)
+           attention, full precision: t64x2 11.9 / 48.1 (459)
+           Mamba-style, ternary: m32x1 0 / 1.6, m32x2 0 / 1.3, m64x1 0 / 1.1, m64x2 0 / 1.0, m128x2 0 / 0.8
+           sample+check N=8: t32x2 4.5, t64x2 14.8, t128x2 41.5, t64x2 fp 34.3.
+Verdict:   FAIL: no ternary model up to 0.4M params reaches 90% (best t128x2, 50.2%). Repair multiplies what the
+           tiny models can do (t32x2: 2.6 -> 21.4%, t64x2: 7.1 -> 33.6%), but each 4x in size adds only ~13-16
+           points; extrapolating, 90% on 30-clue Sudoku needs ~1M+ params, far beyond wiring on a KV260.
+           One-layer models are useless (~0%): two layers are the minimum here.
+           Ternary cost at t64x2: -14.5 points (48.1 -> 33.6%). Not small at this size.
+           Mamba FAILS its line by a wide margin (e.g. m64x2 1.0% vs t64x2 33.6%), and gets WORSE with size, which
+           points at our implementation, not at Mamba as such. Likely cause (diagnosis, not tested): dt is not
+           initialised the Mamba way, so softplus(dt) ~ 0.7 and the state decays by exp(-0.7 n) per cell: memory of
+           ~1-2 cells, i.e. an almost local model that cannot see columns or boxes. A fixed init is a new run with
+           its own line, not a rescue of this one.
+           Cascade pick by the pre-set rule: the ternary model within the wired budget (<= 23k nonzero) with the
+           best rand-repair accuracy: t32x2-tern (21.4%), pending its nonzero count from the log.
 
 ## (pre-registered)  02_search  cascade: wired tiny model first, RAM model only when unsure
 Config:    cascade.py --tiny <T> --big runs/sudoku_small. T chosen now, before results: the ternary model (attention
