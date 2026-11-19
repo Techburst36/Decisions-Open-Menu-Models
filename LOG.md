@@ -479,3 +479,7 @@ Queued, in order, after run_tiny.sh picks a size:
   4. Fourth: binary fan-in-limited LUT network on the 729-bit Sudoku encoding (cell x digit), with the repair loop.
      Trap: a hand-built constraint-propagation circuit solves Sudoku outright; only LEARNED rules count, so the real
      test of this frontier is PBE, where no circuit can be hand-written.
+  5. Tiny ranker on code menus (DeepSeek's point: the deployed job is ranking menus, not solving from scratch):
+     a ternary ranker of ~25-100k weights seeing only menu candidates + provenance signals (match length, source,
+     share, count), no 5M LM underneath. Line: fewer errors than the zero-parameter rule (m4 own+self) at equal or
+     higher tok/step on the lm-eval folds. Also report the menu's recall@k (the ceiling any ranker works under).
