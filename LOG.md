@@ -264,3 +264,21 @@ Verdict:
   so more candidates are filtered on-chip and fewer go out. Testable on code: predict "tests pass".
 Plan when back: (1) second-repo replication (run_cv.sh), (2) join the halves on code: small code model +
 repo store + refinement against cheap checks, with simulated verdict lag and a learned test-pass proxy.
+
+## (pre-registered)  02_search  latency and branch diversity (plan item 4)
+Question:  (a) How long does one sequential refinement round take on the GPU at batch 1, compared with an FPGA?
+           (b) Do N randomized repairs from the same start explore different outcomes, or collapse?
+Config:    python latency.py --run runs/sudoku_small   (30 clues; batches 1,8,32,128,1024; 200 failed puzzles,
+           16 branches, <= 100 rounds each). Run alone on the GPU (nothing else running).
+Metric:    (a) Pre-registered line (from DeepSeek): the FPGA is worth pursuing for sequential refinement if GPU
+           batch-1 round latency >= 10x the FPGA per-pass time. The FPGA number here is an ANALYTIC PLACEHOLDER
+           (2048 ternary MAC lanes @ 200 MHz, MACs counted from the model shape); the verdict is provisional
+           until the Vivado estimate (plan item 7) replaces it, and the line itself does not move.
+           Throughput (batched) and energy are reported separately, not folded into the verdict.
+           (b) Parallel branches are worth keeping in the design if any-of-16 >= single-branch success + 10 points.
+           Report distinct end grids and the share of puzzles where all branches agree.
+Prediction: (a) the GPU is launch/overhead-bound at batch 1, so per-round time barely changes from batch 1 to 32.
+           Analytic small model ~400M MACs/pass -> ~1 ms at the assumed lanes; the 10x line is NOT obviously met.
+           (b) any-of-16 well above single (branches diverse), since randomized repair beat deterministic.
+Result:
+Verdict:
