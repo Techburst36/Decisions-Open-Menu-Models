@@ -402,12 +402,18 @@ Metric:    smallest ternary model with rand-repair<=100 >= 90%. Report nonzero t
            Ternary cost: t64x2 ternary vs full precision, same eval.
 Prediction: d32 models far below 90%; t64x2 somewhere 30-80%; t128x2 maybe >= 90%. Most likely nothing useful fits
            a KV260 fully wired (only the d32 models do), which pushes toward the cascade.
+Addition (same day, before any run): Mamba-style twins m32x1 ... m128x2 (bidirectional selective scan over the
+           81 cells in raster order, no attention; ternary projections; ~15% more params than the attention twin).
+           Why: attention multiplies activations by activations across all cells, the costly part to wire; the scan
+           is elementwise with a tiny state that fits in registers. Line: a Mamba model "holds" if its
+           rand-repair<=100 accuracy is within 5 points of the same-width ternary attention model. Prediction:
+           worse than attention on Sudoku (a raster scan sees rows well, columns and boxes poorly).
 Result:
 Verdict:
 
 ## (pre-registered)  02_search  cascade: wired tiny model first, RAM model only when unsure
-Config:    cascade.py --tiny <T> --big runs/sudoku_small. T chosen now, before results: the ternary model within the
-           KV260 wired budget (<= 23k nonzero) with the highest rand-repair<=100 accuracy; if none is above 5%, the
+Config:    cascade.py --tiny <T> --big runs/sudoku_small. T chosen now, before results: the ternary model (attention
+           or Mamba) within the KV260 wired budget (<= 23k nonzero) with the highest rand-repair<=100 accuracy; if none is above 5%, the
            smallest ternary model that is. Thresholds c = 0.5-0.99; same solve + repair loop as sudoku.py.
 Metric:    worth pursuing if some c keeps solved within 2 points of big-only with escalation rate <= 0.2.
            Estimated time per puzzle from ASSUMED pass times (1 us wired, 600 us RAM) reported, not judged.

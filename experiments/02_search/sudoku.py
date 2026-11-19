@@ -37,7 +37,11 @@ SIZES = {"small": dict(d=256, layers=6, heads=8), "large": dict(d=512, layers=8,
          # tiny-model sweep (what could be wired directly into FPGA logic)
          "t32x1": dict(d=32, layers=1, heads=2), "t32x2": dict(d=32, layers=2, heads=2),
          "t64x1": dict(d=64, layers=1, heads=4), "t64x2": dict(d=64, layers=2, heads=4),
-         "t128x2": dict(d=128, layers=2, heads=4)}
+         "t128x2": dict(d=128, layers=2, heads=4),
+         # same widths, Mamba-style (bidirectional selective scan, no attention)
+         "m32x1": dict(d=32, layers=1, arch="mamba"), "m32x2": dict(d=32, layers=2, arch="mamba"),
+         "m64x1": dict(d=64, layers=1, arch="mamba"), "m64x2": dict(d=64, layers=2, arch="mamba"),
+         "m128x2": dict(d=128, layers=2, arch="mamba")}
 ROW = np.repeat(np.arange(9), 9)
 COL = np.tile(np.arange(9), 9)
 BOX = (ROW // 3) * 3 + COL // 3
@@ -153,20 +157,25 @@ TERNARY_WEIGHTS = ("self_attn.in_proj_weight", "self_attn.out_proj.weight", "lin
 
 
 def ternary_counts(model):
-    """(ternary weights, nonzero ternary weights) over the encoder matrices."""
+    """(ternary weights, nonzero ternary weights) over every ternary-parametrized matrix in the model."""
     tot = nz = 0
     with torch.no_grad():
-        for layer in model.enc.layers:
-            for name in TERNARY_WEIGHTS:
-                mod = layer
-                for part in name.split(".")[:-1]:
-                    mod = getattr(mod, part)
-                w = getattr(mod, name.split(".")[-1])
-                s = w.abs().mean().clamp_min(1e-8)
-                q = (w / s).round().clamp(-1, 1)
+        for mod in model.modules():
+            for name, plist in getattr(mod, "parametrizations", {}).items():
+                w = plist.original
+                q = (w / w.abs().mean().clamp_min(1e-8)).round().clamp(-1, 1)
                 tot += q.numel()
                 nz += int((q != 0).sum())
     return tot, nz
+
+
+def ternarize(module, names):
+    import torch.nn.utils.parametrize as P
+    for name in names:
+        mod = module
+        for part in name.split(".")[:-1]:
+            mod = getattr(mod, part)
+        P.register_parametrization(mod, name.split(".")[-1], Ternary())
 
 
 class Solver(nn.Module):
@@ -182,17 +191,89 @@ class Solver(nn.Module):
             self.register_buffer(buf, torch.tensor(arr))
         self.ternary = ternary
         if ternary:
-            import torch.nn.utils.parametrize as P
             for layer in self.enc.layers:
-                for name in TERNARY_WEIGHTS:
-                    mod = layer
-                    for part in name.split(".")[:-1]:
-                        mod = getattr(mod, part)
-                    P.register_parametrization(mod, name.split(".")[-1], Ternary())
+                ternarize(layer, TERNARY_WEIGHTS)
 
     def forward(self, x):
         h = self.tok(x) + self.row(self.r) + self.col(self.c) + self.box(self.b)
         return self.out(self.ln(self.enc(h)))        # (B, 81, 9): logits for digits 1..9
+
+
+# ----------------------------------------------------------------- Mamba-style solver (no attention)
+
+class SSM(nn.Module):
+    """One direction of a selective state-space block (Mamba-1 style, simplified, pure PyTorch).
+    Projections are plain matrices (ternarizable, i.e. wireable). The scan itself is elementwise with a tiny
+    fixed-size state (d_inner x N), which is what would live in FPGA registers."""
+
+    def __init__(self, d, N=8, expand=2, ternary=False):
+        super().__init__()
+        di = expand * d
+        self.di, self.N, self.r = di, N, max(1, d // 16)
+        self.ln = nn.LayerNorm(d)
+        self.in_proj = nn.Linear(d, 2 * di, bias=False)
+        self.conv = nn.Conv1d(di, di, 3, padding=2, groups=di)       # causal (trimmed), tiny, not ternary
+        self.x_proj = nn.Linear(di, self.r + 2 * N, bias=False)
+        self.dt_proj = nn.Linear(self.r, di)
+        self.A_log = nn.Parameter(torch.log(torch.arange(1, N + 1).float()).repeat(di, 1))
+        self.D = nn.Parameter(torch.ones(di))
+        self.out_proj = nn.Linear(di, d, bias=False)
+        if ternary:
+            ternarize(self, ("in_proj.weight", "x_proj.weight", "dt_proj.weight", "out_proj.weight"))
+
+    def forward(self, x, chunk=9):
+        B, T, _ = x.shape
+        u, z = self.in_proj(self.ln(x)).chunk(2, -1)
+        u = F.silu(self.conv(u.transpose(1, 2))[..., :T].transpose(1, 2))
+        dt, Bm, Cm = self.x_proj(u).split([self.r, self.N, self.N], -1)
+        delta = F.softplus(self.dt_proj(dt)).float()                    # (B, T, di)
+        A = -torch.exp(self.A_log.float())                              # (di, N)
+        a = delta[..., None] * A                                        # (B, T, di, N), log decay per step
+        b = (delta * u.float())[..., None] * Bm.float()[:, :, None, :]  # (B, T, di, N), input to the state
+        h = torch.zeros(B, self.di, self.N, device=x.device)
+        ys = []
+        tri = torch.tril(torch.ones(chunk, chunk, dtype=torch.bool, device=x.device))
+        for c0 in range(0, T, chunk):                                   # chunked scan: exact, stable
+            ac, bc, cc = a[:, c0:c0 + chunk], b[:, c0:c0 + chunk], Cm[:, c0:c0 + chunk].float()
+            L = ac.shape[1]
+            S = ac.cumsum(1)                                            # (B, L, di, N)
+            seg = S[:, :, None] - S[:, None, :]                         # (B, t, s, di, N) = S_t - S_s
+            seg = seg.masked_fill(~tri[:L, :L, None, None], float("-inf"))
+            hs = torch.exp(S) * h[:, None] + (torch.exp(seg) * bc[:, None]).sum(2)   # h_t for t in chunk
+            ys.append((hs * cc[:, :, None, :]).sum(-1))                # (B, L, di)
+            h = hs[:, -1]
+        y = torch.cat(ys, 1) + self.D * u.float()
+        y = y.to(x.dtype) * F.silu(z)
+        return self.out_proj(y)
+
+
+class MambaSolver(nn.Module):
+    """Same interface as Solver; each layer = a forward scan + a backward scan over the 81 cells (raster order),
+    both added to the residual stream. No attention anywhere."""
+
+    def __init__(self, d, layers, N=8, ternary=False, **_):
+        super().__init__()
+        self.tok = nn.Embedding(10, d)
+        self.row, self.col, self.box = nn.Embedding(9, d), nn.Embedding(9, d), nn.Embedding(9, d)
+        self.fwd = nn.ModuleList(SSM(d, N, ternary=ternary) for _ in range(layers))
+        self.bwd = nn.ModuleList(SSM(d, N, ternary=ternary) for _ in range(layers))
+        self.ln = nn.LayerNorm(d)
+        self.out = nn.Linear(d, 9)
+        self.ternary = ternary
+        for buf, arr in (("r", ROW), ("c", COL), ("b", BOX)):
+            self.register_buffer(buf, torch.tensor(arr))
+
+    def forward(self, x):
+        h = self.tok(x) + self.row(self.r) + self.col(self.c) + self.box(self.b)
+        for f, bk in zip(self.fwd, self.bwd):
+            h = h + f(h) + bk(h.flip(1)).flip(1)
+        return self.out(self.ln(h))
+
+
+def make_model(size, ternary=False):
+    cfg = dict(SIZES[size])
+    arch = cfg.pop("arch", "attn")
+    return (MambaSolver if arch == "mamba" else Solver)(**cfg, ternary=ternary)
 
 
 def params(m):
@@ -202,7 +283,7 @@ def params(m):
 def load_solver(run, device):
     """Load a trained Solver from a run dir. Returns (model, checkpoint dict)."""
     ck = torch.load(Path(run) / "model.pt", map_location=device)
-    m = Solver(**SIZES[ck["size"]], ternary=ck.get("ternary", False)).to(device)
+    m = make_model(ck["size"], ck.get("ternary", False)).to(device)
     m.load_state_dict(ck["model"])
     m.eval()
     return m, ck
@@ -218,7 +299,7 @@ def train(args):
     device = torch.device(args.device)
     torch.manual_seed(args.seed)
     rng = np.random.default_rng(args.seed)
-    model = Solver(**SIZES[args.size], ternary=args.ternary).to(device)
+    model = make_model(args.size, args.ternary).to(device)
     n = params(model)
     log(f"{args.size}{' ternary' if args.ternary else ''}: {n / 1e6:.3f}M params   device {device}")
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.01)
