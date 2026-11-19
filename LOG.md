@@ -637,3 +637,17 @@ Prior art: contrastive predictive coding (pick the true future among decoys), st
            next-sentence prediction (too easy with random decoys: the reason for hard decoys here), 01's unified menu.
 Result:
 Verdict:
+
+## (pre-registered)  02_search  cascade, take 3: puzzle-level (Wick: "repair before handing it to the big guy?")
+Why:       takes 1-2 gated every PASS, mid-solve, where neither confidence nor rule conflicts are reliable. But
+           Sudoku's checker is COMPLETE at the puzzle level (a valid grid is solved), so gate whole puzzles instead.
+Config:    cascade.py --tiny runs/sudoku_t32x2_tern --big runs/sudoku_small --gate puzzle: the tiny model solves and
+           repairs alone for D = 10/25/50/100 rounds; solved puzzles are final; the rest go to the big model from the
+           ORIGINAL puzzle (the tiny model's grid is discarded, so its locked-in mistakes can't carry over).
+Metric:    the line of takes 1-2 counts escalated passes, which this design would game (padding with cheap tiny
+           passes lowers the share). So the line for take 3, fixed now: accuracy within 2 points of big-only AND
+           big-model passes per puzzle at least 20% below big-only (17.2). Tiny passes reported, not judged.
+Prediction: accuracy ~ big-only (no false accepts possible), big passes saved ~ tiny's solo rate (~20% at D = 100),
+           right at the line; less at small D.
+Result:
+Verdict:

@@ -182,7 +182,8 @@ def main():
     ap.add_argument("--t-wired-us", type=float, default=1.0, help="ASSUMED tiny-model pass time, wired logic")
     ap.add_argument("--t-bram-us", type=float, default=600.0, help="ASSUMED big-model pass time, on-chip RAM (KV260)")
     ap.add_argument("--big-picks", action="store_true", help="confidence gate: escalated passes let the big model pick cells")
-    ap.add_argument("--gate", choices=["confidence", "checker"], default="confidence")
+    ap.add_argument("--gate", choices=["confidence", "checker", "puzzle"], default="confidence")
+    ap.add_argument("--tiny-depth", default="10,25,50,100", help="puzzle gate: repair rounds the tiny model gets")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     args = ap.parse_args()
@@ -200,6 +201,35 @@ def main():
           f"{args.t_wired_us:g} us wired pass, {args.t_bram_us:g} us RAM pass (NOT measured)\n")
     print(f"{'policy':>12} {'solved':>7} {'passes':>7} {'escalated':>10} {'est. us/puzzle':>15}")
     res = {"tiny": args.tiny, "big": args.big, "rows": []}
+    if args.gate == "puzzle":
+        # puzzle-level cascade: the tiny model solves + repairs alone for up to D rounds; the complete Sudoku checker
+        # (valid grid) decides; unsolved puzzles go to the big model FROM THE ORIGINAL PUZZLE (tiny's grid discarded).
+        rb = np.random.default_rng(args.seed + 5)
+        dbig, pbig, _ = run(tiny, big, puz, device, 2.0, per_pass, args.depth, 0.1, 0.7, rb)
+        print(f"{'tiny depth':>10} {'solved':>7} {'tiny solved':>12} {'tiny passes':>12} {'big passes':>11} "
+              f"{'big passes saved':>17}")
+        print(f"{'big only':>10} {dbig.mean():>7.3f} {'-':>12} {0:>12.1f} {pbig.mean():>11.1f} {'-':>17}")
+        res = {"tiny": args.tiny, "big": args.big, "gate": "puzzle", "big_only": {"solved": float(dbig.mean()),
+               "big_passes": float(pbig.mean())}, "rows": []}
+        for D in [int(x) for x in args.tiny_depth.split(",")]:
+            rt = np.random.default_rng(args.seed + 5)
+            dt, pt, _ = run(tiny, big, puz, device, 0.0, per_pass, D, 0.1, 0.7, rt)
+            rest = np.nonzero(~dt)[0]
+            rb2 = np.random.default_rng(args.seed + 6)
+            db, pb, _ = run(tiny, big, puz[rest], device, 2.0, per_pass, args.depth, 0.1, 0.7, rb2) if len(rest) \
+                else (np.zeros(0, bool), np.zeros(0), None)
+            solved = (dt.sum() + db.sum()) / len(puz)
+            big_pp = pb.sum() / len(puz)
+            row = {"tiny_depth": D, "solved": float(solved), "tiny_solved": float(dt.mean()),
+                   "tiny_passes": float(pt.mean()), "big_passes": float(big_pp),
+                   "big_passes_saved": float(1 - big_pp / pbig.mean())}
+            res["rows"].append(row)
+            print(f"{D:>10} {solved:>7.3f} {dt.mean():>12.3f} {pt.mean():>12.1f} {big_pp:>11.1f} "
+                  f"{row['big_passes_saved']:>16.1%}", flush=True)
+        out = Path(args.tiny) / "cascade_puzzle.json"
+        out.write_text(json.dumps(res, indent=2))
+        print(f"\nsaved {out}")
+        return
     if args.gate == "checker":
         pols = [("tiny only", 0.0), ("checker gate", 0.5), ("big only", 2.0)]
     else:
