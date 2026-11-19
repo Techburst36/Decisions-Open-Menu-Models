@@ -402,6 +402,8 @@ Metric:    smallest ternary model with rand-repair<=100 >= 90%. Report nonzero t
            Ternary cost: t64x2 ternary vs full precision, same eval.
 Prediction: d32 models far below 90%; t64x2 somewhere 30-80%; t128x2 maybe >= 90%. Most likely nothing useful fits
            a KV260 fully wired (only the d32 models do), which pushes toward the cascade.
+Result:
+Verdict:
 
 ## (pre-registered)  02_search  cascade: wired tiny model first, RAM model only when unsure
 Config:    cascade.py --tiny <T> --big runs/sudoku_small. T chosen now, before results: the ternary model within the
