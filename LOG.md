@@ -433,8 +433,25 @@ Config:    cascade.py --tiny <T> --big runs/sudoku_small. T chosen now, before r
            smallest ternary model that is. Thresholds c = 0.5-0.99; same solve + repair loop as sudoku.py.
 Metric:    worth pursuing if some c keeps solved within 2 points of big-only with escalation rate <= 0.2.
            Estimated time per puzzle from ASSUMED pass times (1 us wired, 600 us RAM) reported, not judged.
-Result:
-Verdict:
+Result:    tiny t32x2-tern (15,472 nonzero), big small (4.75M). 1000 puzzles, 30 clues.
+           policy      solved  passes  escalated
+           tiny only   20.8%   91.0    0.000
+           c=0.5       23.2%   88.7    0.026
+           c=0.7       30.0%   81.5    0.349
+           c=0.8       55.8%   55.6    0.486
+           c=0.9       73.1%   37.9    0.711
+           c=0.95      76.6%   33.8    0.827
+           c=0.99      77.0%   33.3    0.957
+           big only    93.1%   17.2    1.000
+Verdict:   FAIL, clearly: no threshold gets within 2 points of big-only, at any escalation rate. Even escalating 96%
+           of passes leaves the cascade 16 points below big-only, so the cascade loses accuracy beyond what
+           escalation explains. Two causes, not separated by this run: (1) the tiny model is confidently wrong: the
+           few passes it keeps place wrong digits that repair can't undo (attractors again); (2) a design confound in
+           cascade.py: the tiny model picks WHICH cells to fill even when the big model fills them.
+           Lesson: the tiny model's own confidence is not a usable gate. A gate should come from the checker
+           (escalate on a rule conflict) or a calibrated signal, and the cell choice should follow the escalation.
+           That is a new design with its own line, not a rescue. The estimated time column is not judged (assumed
+           pass times), but note the cascade also used MORE passes than big-only at every threshold.
 
 ## (pre-registered)  03_pbe  stage A: programming by example, size vs decisions with test tiers
 Task:      typed list DSL (16 list->list ops, 7 reducers, values saturate to [-64, 64]). Hidden program of 1-5 ops
