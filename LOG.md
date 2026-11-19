@@ -425,7 +425,7 @@ Verdict:   FAIL: no ternary model up to 0.4M params reaches 90% (best t128x2, 50
            ~1-2 cells, i.e. an almost local model that cannot see columns or boxes. A fixed init is a new run with
            its own line, not a rescue of this one.
            Cascade pick by the pre-set rule: the ternary model within the wired budget (<= 23k nonzero) with the
-           best rand-repair accuracy: t32x2-tern (21.4%), pending its nonzero count from the log.
+           best rand-repair accuracy: t32x2-tern (21.4%; 24,576 ternary weights, 15,472 nonzero = 63%, within budget).
 
 ## (pre-registered)  02_search  cascade: wired tiny model first, RAM model only when unsure
 Config:    cascade.py --tiny <T> --big runs/sudoku_small. T chosen now, before results: the ternary model (attention
