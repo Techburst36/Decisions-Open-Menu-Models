@@ -680,8 +680,16 @@ Addition (2026-11-19, while r32 runs, before any result; Gemini's ablation): two
            If prov_* beats the rule but r32 doesn't beat prov_*, learning helps but reading the text doesn't.
 Prediction: FAIL or a narrow pass: the rule already uses the strongest signal (match length); the learned 5M-LM
            head only beat it by ~4% on CORE. A 25k ranker without the LM's view of the code should find it hard.
-Result:
-Verdict:
+Result:    r32 (24,576 ternary weights, ~16.8k nonzero after training; plus a 262k-entry embedding table), 5 lm-eval
+           folds, strict scoring. Fold means:  rule m4 own+self 2.289 tok/step, 295 err/1k;  LM alone 448 err/1k.
+           tau 0.5: 2.035 tok/step, 287 err/1k;  tau 0.7: 1.850, 292;  tau 0.9: 1.612, 308.  Menu recall at visited
+           positions 0.48-0.58 (mean 0.520). Per fold the ranker at tau 0.5 has fewer errors than the rule in 5/5 folds
+           (by 6-9 err/1k) and fewer tok/step in 5/5.
+Verdict:   FAIL: at no tau does the ranker have fewer errors at >= the rule's tok/step. It trades: ~3% fewer errors for
+           ~11% fewer tokens per decision, the same pattern as the 5M head on CORE. Whether that trade beats the
+           rule's own curve (raising its match threshold also trades tokens for errors) is checked descriptively by
+           ranker_summary.py against the m8 point. Learned choice has now failed to beat the free rule at 5M (with the
+           LM's state) and at 25k (with 16 tokens of context).
 
 ## Note  2026-11-19  external review (Gemini, of the research brief): what we accept, what we reject, what changes
 Accepted (they are right):
