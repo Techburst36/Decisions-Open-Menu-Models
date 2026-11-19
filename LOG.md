@@ -534,3 +534,19 @@ Verdict:
      lower-ranked candidates). Scored on errors vs truth. Warning for the line: "parses + names defined" is a very
      weak checker; if parse rate rises but errors don't fall, the checker is too weak for code (-> tests next).
      Plus a dump mode: per decision, chosen candidate, runners-up, source, and what repair changed.
+
+## (pre-registered)  02_search  cascade, take 2: confound check + checker-gated cascade
+Why:       take 1 failed and had a confound (the tiny model chose the cells even on escalated passes; verified in
+           cascade.py's solve phase: cells came from the tiny model's probabilities, digits from the big model's).
+Config:    (a) cascade.py --tiny runs/sudoku_t32x2_tern --big runs/sudoku_small --big-picks  (same confidence gate,
+           escalated passes let the big model choose its cells). Diagnostic: how much of take 1's loss was the
+           confound. (b) cascade.py ... --gate checker: no confidence at all; the tiny model proposes each pass, the
+           rule checker looks at the cells it just filled, and any rule conflict among them sends that puzzle's pass
+           to the big model, which chooses its own cells. Same solve + repair loop, 1000 puzzles, 30 clues.
+Metric:    same line as take 1, unmoved: within 2 points of big-only with escalation rate <= 0.2.
+Prediction: (a) closes part of the gap at high c, still fails. (b) accuracy much closer to big-only than any
+           confidence threshold, but escalation well above 0.2 (a 21% model's proposals often conflict), so FAIL on
+           the line; the number to watch is accuracy vs escalation compared with take 1's curve. Known blind spot:
+           a wrong digit that breaks no rule yet passes the gate.
+Result:
+Verdict:

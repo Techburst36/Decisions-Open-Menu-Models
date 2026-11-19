@@ -36,7 +36,15 @@ def cascade_probs(tiny, big, x, device, c, cells):
     return p, esc
 
 
-def run(tiny, big, puz, device, c, per_pass, depth, frac, temp, rng):
+def pick_cells(p, sub, k):
+    top = np.where(sub == 0, p.max(-1), -1.0)
+    order = np.argsort(-top, 1)[:, :k]
+    cells = np.zeros_like(sub, dtype=bool)
+    np.put_along_axis(cells, order, True, 1)
+    return cells & (sub == 0)
+
+
+def run(tiny, big, puz, device, c, per_pass, depth, frac, temp, rng, big_picks=False):
     B = len(puz)
     g = puz.copy()
     cf = np.where(puz > 0, 1.0, 0.0)
@@ -59,6 +67,8 @@ def run(tiny, big, puz, device, c, per_pass, depth, frac, temp, rng):
             p, esc = cascade_probs(tiny, big, sub, device, c, cells)
         else:
             p, esc = pt, np.zeros(len(sub), dtype=bool)
+        if big_picks and c <= 1 and esc.any():          # escalated rows: the big model also chooses the cells
+            cells[esc] = pick_cells(p[esc], sub[esc], min(per_pass, 81))
         d = p.argmax(-1) + 1
         sub = np.where(cells, d, sub)
         cf[todo] = np.where(cells, p.max(-1), cf[todo])
@@ -92,6 +102,74 @@ def run(tiny, big, puz, device, c, per_pass, depth, frac, temp, rng):
     return done, passes, escs
 
 
+def run_checker_gate(tiny, big, puz, device, per_pass, depth, frac, temp, rng):
+    """Checker-gated cascade: the tiny model proposes each pass; the rule checker looks at the cells it just
+    filled; if any of them is in a rule conflict, that puzzle's pass is redone by the big model, which also
+    chooses its own cells. No confidence threshold anywhere."""
+    B = len(puz)
+    g = puz.copy()
+    cf = np.where(puz > 0, 1.0, 0.0)
+    passes = np.zeros(B, dtype=np.int64)
+    escs = np.zeros(B, dtype=np.int64)
+    k = min(per_pass, 81)
+    while (g == 0).any():
+        todo = np.nonzero((g == 0).any(1))[0]
+        sub = g[todo]
+        pt = probs(tiny, sub, device)
+        cells = pick_cells(pt, sub, k)
+        prop = np.where(cells, pt.argmax(-1) + 1, sub)
+        esc = (conflicts(prop) & cells).any(1)
+        p, new = pt, prop
+        if esc.any():
+            pb = probs(big, sub[esc], device)
+            cb = pick_cells(pb, sub[esc], k)
+            cells[esc] = cb
+            new = prop.copy()
+            new[esc] = np.where(cb, pb.argmax(-1) + 1, sub[esc])
+            p = pt.copy()
+            p[esc] = pb
+        cf[todo] = np.where(cells, p.max(-1), cf[todo])
+        g[todo] = new
+        passes[todo] += 1
+        escs[todo] += esc
+    done = valid(g, puz)
+    for _ in range(depth):
+        todo = np.nonzero(~done)[0]
+        if len(todo) == 0:
+            break
+        sub, sp, scf = g[todo].copy(), puz[todo], cf[todo]
+        bad = conflicts(sub) & (sp == 0)
+        free = sp == 0
+        n_low = (free.sum(1) * frac).astype(int)
+        for j in range(len(todo)):
+            o = np.argsort(np.where(free[j], scf[j], 2.0))
+            bad[j, o[:n_low[j]]] = True
+        sub[bad] = 0
+
+        def fill(p):
+            q = p ** (1 / temp)
+            q /= q.sum(-1, keepdims=True)
+            u = rng.random(q.shape[:2])[..., None]
+            return np.where(sub_ == 0, np.minimum((q.cumsum(-1) < u).sum(-1), 8) + 1, sub_)
+
+        sub_ = sub
+        pt = probs(tiny, sub, device)
+        new = fill(pt)
+        esc = (conflicts(new) & bad).any(1)
+        p = pt
+        if esc.any():
+            pb = probs(big, sub[esc], device)
+            p = pt.copy()
+            p[esc] = pb
+            sub_ = sub[esc]
+            new[esc] = fill(pb)
+        g[todo], cf[todo] = new, np.where(bad, p.max(-1), scf)
+        passes[todo] += 1
+        escs[todo] += esc
+        done = valid(g, puz)
+    return done, passes, escs
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--tiny", required=True)
@@ -103,6 +181,8 @@ def main():
     ap.add_argument("--thresholds", default="0.5,0.7,0.8,0.9,0.95,0.99")
     ap.add_argument("--t-wired-us", type=float, default=1.0, help="ASSUMED tiny-model pass time, wired logic")
     ap.add_argument("--t-bram-us", type=float, default=600.0, help="ASSUMED big-model pass time, on-chip RAM (KV260)")
+    ap.add_argument("--big-picks", action="store_true", help="confidence gate: escalated passes let the big model pick cells")
+    ap.add_argument("--gate", choices=["confidence", "checker"], default="confidence")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     args = ap.parse_args()
@@ -120,10 +200,16 @@ def main():
           f"{args.t_wired_us:g} us wired pass, {args.t_bram_us:g} us RAM pass (NOT measured)\n")
     print(f"{'policy':>12} {'solved':>7} {'passes':>7} {'escalated':>10} {'est. us/puzzle':>15}")
     res = {"tiny": args.tiny, "big": args.big, "rows": []}
-    pols = [("tiny only", 0.0)] + [(f"c={c:g}", c) for c in map(float, args.thresholds.split(","))] + [("big only", 2.0)]
+    if args.gate == "checker":
+        pols = [("tiny only", 0.0), ("checker gate", 0.5), ("big only", 2.0)]
+    else:
+        pols = [("tiny only", 0.0)] + [(f"c={c:g}", c) for c in map(float, args.thresholds.split(","))] + [("big only", 2.0)]
     for name, c in pols:
         r = np.random.default_rng(args.seed + 5)
-        done, passes, escs = run(tiny, big, puz, device, c, per_pass, args.depth, 0.1, 0.7, r)
+        if name == "checker gate":
+            done, passes, escs = run_checker_gate(tiny, big, puz, device, per_pass, args.depth, 0.1, 0.7, r)
+        else:
+            done, passes, escs = run(tiny, big, puz, device, c, per_pass, args.depth, 0.1, 0.7, r, args.big_picks)
         rate = escs.sum() / passes.sum()
         if c > 1:
             est = passes.mean() * args.t_bram_us
@@ -132,7 +218,7 @@ def main():
         res["rows"].append({"policy": name, "c": c, "solved": float(done.mean()), "passes": float(passes.mean()),
                             "escalation_rate": float(rate), "est_us": float(est)})
         print(f"{name:>12} {done.mean():>7.3f} {passes.mean():>7.1f} {rate:>10.3f} {est:>15.0f}", flush=True)
-    out = Path(args.tiny) / "cascade.json"
+    out = Path(args.tiny) / f"cascade_{args.gate}{'_bigpicks' if args.big_picks else ''}.json"
     out.write_text(json.dumps(res, indent=2))
     print(f"\nsaved {out}")
 
