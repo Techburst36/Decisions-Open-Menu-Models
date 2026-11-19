@@ -443,8 +443,25 @@ Prediction: same shape as Sudoku and multiplication: no checker FAIL, visible ch
 Pilot:     (bug/difficulty check, not counted) small, 3000 steps: loss 5.18 -> 1.40. greedy 20.6%, repair<=5 28.2%
            at 4.6 decodes, sample1 12.0%, vote8 15.5%, visible-check8 32.6% (hidden ceiling8 33.6%); false accepts
            1.1% (N=1), 6.6% (N=8) of tasks. Machinery sane; difficulty in range. Proceed to the full run.
-Result:
-Verdict:
+Result:    final train loss small 0.893, large 0.857. greedy small 54.3%, large 55.6% (+1.3).
+           small: repair<=5/10/20/50/100: 59.5/63.7/66.3/71.6/74.2% at 2.6/3.9/6.0/10.5/16.2 decodes;
+                  visible-check N=1..64: 43.9/53.5/59.5/64.7/68.6/71.3/73.5%; vote64 53.4%; hidden ceiling64 85.2%.
+           large: repair<=100 75.6% at 78.5 (small-model) decodes; visible-check64 72.9%; vote64 55.1%; ceiling64 87.0%.
+           visible-tier false accepts (share of tasks) small N=1..64: 7.0/9.2/12.2/14.2/15.6/16.7/18.1%;
+                  large: 9.5/11.8/14.4/16.2/17.7/18.8/19.7%. As a share of accepted programs at N=64:
+                  small 18.1/91.6 = 19.8%, large 19.7/92.6 = 21.3%.
+Verdict:   testbed INVALID for the size question: large greedy beats small by 1.3 points, not >= 10 (both other
+           conditions hold). C4-size is untested on PBE, as pre-registered; the rest is descriptive.
+           Descriptive: same shape as Sudoku and multiplication. No checker: sampling/voting never beats greedy.
+           Refinement on visible tests is the cheapest arm: small +20 points (54 -> 74%) at 16 decodes, the large
+           model gets the same +20 at ~5x the compute. Selection reaches 73.5% at 64 decodes.
+           Tiers: the visible checker is borderline weak (false accepts ~20% of accepted at N=64: small 19.8%, just
+           under the line; large 21.3%, over it) and false accepts grow with N, as predicted. The incomplete checker
+           costs ~12 points at N=64 (73.5% picked vs 85.2% present among the samples).
+           Interpretation (not tested): 5x parameters buy ~1 point, while the right program is among 64 samples 85%
+           of the time. The bottleneck on this task is choosing, i.e. the checker, not model size.
+           Gap: repair's own false-accept rate was not measured, so "refinement overfits the visible tests less than
+           wide sampling" is untested. Instrument it before stage B.
 
 ## Note  2026-11-19  hardware-half frontiers queued behind the tiny sweep (each gets its own pre-registration before it runs)
 Framing settled today (discussion with ChatGPT, Gemini, DeepSeek; numbers below are their estimates or mine, NOT measured):
