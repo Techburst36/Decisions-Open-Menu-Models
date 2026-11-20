@@ -748,3 +748,24 @@ Verdict:   PASS (every trained model >= 0.50 in the top 1/8); prediction WRONG: 
            with width (t32 0.52 -> t64 0.71 -> t128 0.82), and ternary training leaves the latent weights MORE low-rank
            than full precision does at the same size (t64x2: 0.71 vs 0.58). Energy share is not function preserved,
            so this licenses the factorized-binary training test; it does not predict its result.
+
+## (pre-registered)  02_search  LittleBit-style low-rank binary layers vs ternary at equal wiring budget
+Why:       the rank check passed: tiny models are strongly low-rank. LittleBit stores W = s_out*sign(U) diag(s_lat)
+           sign(V)^T*s_in: r*(out+in) +/-1 wires per matrix (plus constant multipliers for 3 scale vectors). At the
+           same wire count it allows a wider model than dense ternary.
+Config:    run_lb.sh. Budgets = the nonzero ternary weights of t32x2_tern (15,472) and t64x2_tern; rank = largest r
+           whose wire count fits (d128 x 2 layers: 4,096 wires per unit of rank; e.g. r=3 -> 12,288 for budget 1).
+           Arms at each budget, all d128 x 2 layers:
+             B   low-rank binary from scratch, 20k steps, lr 1e-3
+             C   full-precision t128x2 trained first (20k, lr 1e-3), factors initialised from its SVD (Dual-SVID-style:
+                 signs + rank-1 magnitudes), then 10k steps of binary training, lr 5e-4
+             C'  same as C but initialised from the ternary t128x2's latent weights (82% of energy in top 1/8)
+           Eval: sudoku.py eval, 1000 puzzles, 30 clues, randomized repair <= 100; ternary twins and fp t128x2 alongside.
+Metric:    PASS at a budget if any of B / C / C' beats the ternary twin's rand-repair<=100 accuracy by >= 5 points
+           (budget 1: t32x2_tern 21.4%; budget 2: t64x2_tern 33.6%). Attention's activation x activation products,
+           embeddings and norms are outside the wire count for every arm alike.
+Prediction: budget 1 (rank ~3) too low: FAIL; budget 2 (rank ~14) PASS for C' (best-structured source), C close, B
+           behind (no init). Init check on a synthetic rank-16 matrix: the Dual-SVID-style start alone leaves ~75%
+           relative error at r = 16, so the binary training steps do the real work.
+Result:
+Verdict:

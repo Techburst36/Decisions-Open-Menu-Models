@@ -169,6 +169,68 @@ def ternary_counts(model):
     return tot, nz
 
 
+class LowRankBinary(nn.Module):
+    """LittleBit-style weight: W = s_out * sign(U) diag(s_lat) sign(V)^T * s_in, U (out x r), V (in x r) trained in
+    full precision but used as +/-1 (straight-through); three small scale vectors. In wires: r*(out+in) +/-1 wires
+    plus constant multipliers for the scales. The parametrized `original` weight is ignored (kept only as a slot)."""
+
+    def __init__(self, out_f, in_f, r):
+        super().__init__()
+        self.U = nn.Parameter(torch.randn(out_f, r))
+        self.V = nn.Parameter(torch.randn(in_f, r))
+        self.s_out = nn.Parameter(torch.ones(out_f))
+        self.s_in = nn.Parameter(torch.ones(in_f))
+        self.s_lat = nn.Parameter(torch.full((r,), 1.0 / math.sqrt(r * in_f)))
+
+    @staticmethod
+    def sgn(x):
+        return x + (torch.where(x >= 0, 1.0, -1.0).to(x.dtype) - x).detach()
+
+    def forward(self, w):
+        Ub = self.sgn(self.U) * self.s_out[:, None]
+        Vb = self.sgn(self.V) * self.s_in[:, None]
+        return (Ub * self.s_lat) @ Vb.T
+
+    @torch.no_grad()
+    def init_from(self, W):
+        """Dual-SVID-style: top-r SVD factors split into signs and rank-1 magnitudes."""
+        r = self.U.shape[1]
+        u, sv, vh = torch.linalg.svd(W.float(), full_matrices=False)
+        A, B = u[:, :r] * sv[:r].sqrt(), vh[:r].T * sv[:r].sqrt()
+
+        def rank1(M):
+            a, b, c = torch.linalg.svd(M.abs(), full_matrices=False)
+            return a[:, 0].abs() * b[0].sqrt(), c[0].abs() * b[0].sqrt()
+
+        h, la = rank1(A)
+        g, lb = rank1(B)
+        self.U.copy_(A); self.V.copy_(B)
+        self.s_out.copy_(h); self.s_in.copy_(g); self.s_lat.copy_(la * lb)
+
+
+def lowrank_counts(model):
+    wires = 0
+    for mod in model.modules():
+        for name, pl in getattr(mod, "parametrizations", {}).items():
+            for f in pl:
+                if isinstance(f, LowRankBinary):
+                    wires += f.U.numel() + f.V.numel()
+    return wires
+
+
+def lowrankify(model, r):
+    import torch.nn.utils.parametrize as P
+    for layer in model.enc.layers:
+        for name in TERNARY_WEIGHTS:
+            mod = layer
+            for part in name.split(".")[:-1]:
+                mod = getattr(mod, part)
+            leaf = name.split(".")[-1]
+            out_f, in_f = getattr(mod, leaf).shape
+            P.register_parametrization(mod, leaf, LowRankBinary(out_f, in_f, r), unsafe=True)
+    return model
+
+
 def ternarize(module, names):
     import torch.nn.utils.parametrize as P
     for name in names:
@@ -270,10 +332,11 @@ class MambaSolver(nn.Module):
         return self.out(self.ln(h))
 
 
-def make_model(size, ternary=False):
+def make_model(size, ternary=False, rank=0):
     cfg = dict(SIZES[size])
     arch = cfg.pop("arch", "attn")
-    return (MambaSolver if arch == "mamba" else Solver)(**cfg, ternary=ternary)
+    m = (MambaSolver if arch == "mamba" else Solver)(**cfg, ternary=ternary and not rank)
+    return lowrankify(m, rank) if rank else m
 
 
 def params(m):
@@ -283,7 +346,7 @@ def params(m):
 def load_solver(run, device):
     """Load a trained Solver from a run dir. Returns (model, checkpoint dict)."""
     ck = torch.load(Path(run) / "model.pt", map_location=device)
-    m = make_model(ck["size"], ck.get("ternary", False)).to(device)
+    m = make_model(ck["size"], ck.get("ternary", False), ck.get("rank", 0)).to(device)
     m.load_state_dict(ck["model"])
     m.eval()
     return m, ck
@@ -299,13 +362,30 @@ def train(args):
     device = torch.device(args.device)
     torch.manual_seed(args.seed)
     rng = np.random.default_rng(args.seed)
-    model = make_model(args.size, args.ternary).to(device)
+    model = make_model(args.size, args.ternary, args.rank).to(device)
+    if args.init_from:
+        src, _ = load_solver(args.init_from, "cpu")
+        sd = {k: v for k, v in src.state_dict().items() if "parametrizations" not in k}
+        missing = model.load_state_dict(sd, strict=False)
+        for (name, mod), (_, smod) in zip(model.named_modules(), src.named_modules()):
+            for leaf, pl in getattr(mod, "parametrizations", {}).items():
+                for f in pl:
+                    if isinstance(f, LowRankBinary):
+                        sp = getattr(smod, "parametrizations", {})
+                        W = sp[leaf].original if leaf in sp else getattr(smod, leaf)
+                        f.init_from(W.detach().cpu())
+        log(f"initialised from {args.init_from} (SVD of its {'latent ' if 'parametrizations' in str(sd.keys()) else ''}"
+            f"weights; {len(missing.missing_keys)} keys left to the factorization)")
     n = params(model)
-    log(f"{args.size}{' ternary' if args.ternary else ''}: {n / 1e6:.3f}M params   device {device}")
+    wires = lowrank_counts(model) if args.rank else 0
+    log(f"{args.size}{' ternary' if args.ternary and not args.rank else ''}"
+        f"{f' low-rank binary r={args.rank} ({wires:,} +/-1 wires)' if args.rank else ''}: {n / 1e6:.3f}M params"
+        f"   device {device}")
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.01)
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda s: min(1, (s + 1) / 500) * 0.5 * (1 + math.cos(math.pi * min(1, s / args.steps))))
-    run = Path("runs") / f"sudoku_{args.size}{'_tern' if args.ternary else ''}{args.tag}"
+    suffix = f"_lb{args.rank}{'svd' if args.init_from else ''}" if args.rank else ("_tern" if args.ternary else "")
+    run = Path("runs") / f"sudoku_{args.size}{suffix}{args.tag}"
     run.mkdir(parents=True, exist_ok=True)
     base = pool("runs/sudoku_pool_train.npy", args.pool, seed=1)
     t0 = time.time()
@@ -327,8 +407,12 @@ def train(args):
         sched.step()
         if step % 500 == 0:
             log(f"step {step:>6}  loss {loss.item():.4f}  ({time.time() - t0:.0f}s)")
-    info = {"model": model.state_dict(), "size": args.size, "params": n, "ternary": args.ternary}
-    if args.ternary:
+    info = {"model": model.state_dict(), "size": args.size, "params": n, "ternary": args.ternary and not args.rank,
+            "rank": args.rank, "init_from": args.init_from}
+    if args.rank:
+        info["wires"] = lowrank_counts(model)
+        log(f"low-rank binary: {info['wires']:,} +/-1 wires")
+    if args.ternary and not args.rank:
         info["ternary_weights"], info["nonzero_weights"] = ternary_counts(model)
         log(f"ternary encoder weights {info['ternary_weights']:,}, nonzero {info['nonzero_weights']:,}")
     torch.save(info, run / "model.pt")
@@ -419,7 +503,10 @@ def evaluate(args):
     models = {}
     for r in args.runs:
         m, ck = load_solver(r, device)
-        models[ck["size"] + ("-tern" if ck.get("ternary") else "")] = (m, ck["params"])
+        key = ck["size"] + ("-tern" if ck.get("ternary") else "")
+        if ck.get("rank"):
+            key += f"-lb{ck['rank']}{'svd' if ck.get('init_from') else ''}"
+        models[key] = (m, ck["params"])
     unit = min(p for _, p in models.values())
     Ns = [int(x) for x in args.samples.split(",")]
     res = {"clues": args.clues, "puzzles": args.puzzles, "passes_per_solve": args.passes, "rows": []}
@@ -489,6 +576,8 @@ def main():
     t.add_argument("--min-visible", type=int, default=20)
     t.add_argument("--tag", default="")
     t.add_argument("--ternary", action="store_true", help="train with ternary (absmean, straight-through) weights")
+    t.add_argument("--rank", type=int, default=0, help="LittleBit-style low-rank binary layers of this rank (0 = off)")
+    t.add_argument("--init-from", default="", help="run dir: SVD-initialise the factors from its trained weights")
     t.add_argument("--pool", type=int, default=20000, help="base grids generated once and cached")
     e = sub.add_parser("eval")
     e.add_argument("--runs", nargs="+", required=True)
