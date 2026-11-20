@@ -358,6 +358,15 @@ def load_solver(run, device):
     """Load a trained Solver from a run dir. Returns (model, checkpoint dict)."""
     ck = torch.load(Path(run) / "model.pt", map_location=device)
     m = make_model(ck["size"], ck.get("ternary", False), ck.get("rank", 0), ck.get("continuous", False)).to(device)
+    if ck.get("littlebit_rank"):                       # faithful LittleBit students (lb_faithful.py)
+        import sys
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "lib"))
+        from littlebit import attach
+        tg = []
+        for layer in m.enc.layers:
+            tg += [(layer.self_attn, "in_proj_weight"), (layer.self_attn.out_proj, "weight"),
+                   (layer.linear1, "weight"), (layer.linear2, "weight")]
+        attach(m, tg, ck["littlebit_rank"], init=False, continuous=ck.get("littlebit_continuous", False))
     m.load_state_dict(ck["model"])
     m.eval()
     return m, ck

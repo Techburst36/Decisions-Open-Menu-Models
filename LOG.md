@@ -818,3 +818,32 @@ Metric:    descriptive. If full-precision rank 14 reaches >= 30% while binary ra
 Prediction: full-precision rank 14 lands ~30-45% (low rank is fine, binary factors are the problem).
 Result:
 Verdict:
+
+## Note  2026-11-20  faithfulness of the low-rank binary tests so far
+The run_lb.sh / run_lb_sweep.sh / run_lb_diag.sh arms are "LittleBit-SHAPED, simplified": same factorized form, three
+scales and Dual-SVID-style init as the paper, but WITHOUT its residual path, SmoothSign gradients (sign forward,
+tanh'(100x) backward), distillation from the full-precision teacher (output KL + 10 x hidden-state MSE), or plain Adam
+(we used AdamW with weight decay, which drags the factors toward zero and flips signs). LittleBit-2's rotation
+(Joint-ITQ) and NanoQuant's ADMM / Hessian / block reconstruction were never implemented. Their failures are failures
+of the simplified recipe and do NOT refute the papers. The paper's smallest model is OPT-1.3B, where 0.1 bpw gives
+53.76 perplexity: degradation at small scale is visible even there.
+
+## (pre-registered)  faithful LittleBit QAT, two rulers (Sudoku for continuity, LM perplexity = the papers' metric)
+Code:      lib/littlebit.py (primary + residual binary paths splitting the rank, Dual-SVID init of both, SmoothSign
+           k = 100), distillation only (KL + 10 x per-layer hidden MSE), Adam no weight decay, cosine with 2% warm-up.
+           Control everywhere: a TERNARY student trained by the same distillation from the same teacher.
+A Sudoku:  02_search/run_lb_faithful.sh. Teacher fp t128x2 (56.3%). LittleBit students at ranks 3/14/32/64
+           (12,288 / 57,344 / 131,072 / 262,144 binary weights; FP16 scales reported); distilled ternary students of
+           t128x2 (from the same teacher) and t64x2 (from fp t64x2, 48.1%). 20k steps each. Eval: rand-repair <= 100.
+           Line (unchanged from the simplified test): a LittleBit student beats the ternary twin at equal-or-fewer
+           binary weights by >= 5 points: rank 3 vs t32x2_tern (21.2%); rank 14 vs the better of t64x2_tern and
+           t64x2_kdtern. Same power-of-two-scale rule for any wiring claim.
+B LM:      01_unified_menu/run_lm_lb.sh. Teacher: the 5M code LM (runs/code_lm, CORE data). LittleBit at 0.3 / 0.55 /
+           1.0 bits per weight counting FP16 scales as the paper does (0.1 is attempted; at d = 256 the scales alone may
+           exceed it, which is itself a small-model finding); ternary student (1.58 bits). 6k steps, batch 32 x 256.
+           Metric: held-out perplexity on CORE val. Line: LittleBit at 1.0 bpw within 10% of the ternary student's
+           perplexity (relative) = "the paper's compression holds at 5M"; also report the ratio to the teacher at each bpw.
+Prediction: A: rank 3 still fails; rank 14 closes much of the gap but stays below the twins; 32-64 reach the twins'
+           level only at 2-4x their weight count. B: 1.0 bpw within 10% of ternary; 0.3 bpw > 1.5x teacher perplexity.
+Result:
+Verdict:
