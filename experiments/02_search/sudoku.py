@@ -372,7 +372,11 @@ def train(args):
         src, _ = load_solver(args.init_from, "cpu")
         sd = {k: v for k, v in src.state_dict().items() if "parametrizations" not in k}
         missing = model.load_state_dict(sd, strict=False)
-        for (name, mod), (_, smod) in zip(model.named_modules(), src.named_modules()):
+        src_mods = dict(src.named_modules())            # match by name: parametrized models have extra submodules
+        for name, mod in model.named_modules():
+            if name not in src_mods:
+                continue
+            smod = src_mods[name]
             for leaf, pl in getattr(mod, "parametrizations", {}).items():
                 for f in pl:
                     if isinstance(f, LowRankBinary):
