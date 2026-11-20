@@ -174,6 +174,8 @@ class LowRankBinary(nn.Module):
     full precision but used as +/-1 (straight-through); three small scale vectors. In wires: r*(out+in) +/-1 wires
     plus constant multipliers for the scales. The parametrized `original` weight is ignored (kept only as a slot)."""
 
+    beta = None                                       # set during annealed training: soft tanh(beta*x) instead of sign
+
     def __init__(self, out_f, in_f, r):
         super().__init__()
         self.U = nn.Parameter(torch.randn(out_f, r))
@@ -182,8 +184,10 @@ class LowRankBinary(nn.Module):
         self.s_in = nn.Parameter(torch.ones(in_f))
         self.s_lat = nn.Parameter(torch.full((r,), 1.0 / math.sqrt(r * in_f)))
 
-    @staticmethod
-    def sgn(x):
+    @classmethod
+    def sgn(cls, x):
+        if cls.beta is not None:                        # continuation: smooth early, hardens as beta grows
+            return torch.tanh(cls.beta * x)
         return x + (torch.where(x >= 0, 1.0, -1.0).to(x.dtype) - x).detach()
 
     def forward(self, w):
@@ -208,14 +212,15 @@ class LowRankBinary(nn.Module):
         self.s_out.copy_(h); self.s_in.copy_(g); self.s_lat.copy_(la * lb)
 
 
-def lowrank_counts(model):
-    wires = 0
+def lowrank_counts(model, scales=False):
+    wires = mult = 0
     for mod in model.modules():
         for name, pl in getattr(mod, "parametrizations", {}).items():
             for f in pl:
                 if isinstance(f, LowRankBinary):
                     wires += f.U.numel() + f.V.numel()
-    return wires
+                    mult += f.s_out.numel() + f.s_in.numel() + f.s_lat.numel()
+    return (wires, mult) if scales else wires
 
 
 def lowrankify(model, r):
@@ -384,7 +389,8 @@ def train(args):
     opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.01)
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda s: min(1, (s + 1) / 500) * 0.5 * (1 + math.cos(math.pi * min(1, s / args.steps))))
-    suffix = f"_lb{args.rank}{'svd' if args.init_from else ''}" if args.rank else ("_tern" if args.ternary else "")
+    suffix = (f"_lb{args.rank}{'svd' if args.init_from else ''}{'ann' if args.anneal else ''}" if args.rank
+              else ("_tern" if args.ternary else ""))
     run = Path("runs") / f"sudoku_{args.size}{suffix}{args.tag}"
     run.mkdir(parents=True, exist_ok=True)
     base = pool("runs/sudoku_pool_train.npy", args.pool, seed=1)
@@ -396,6 +402,9 @@ def train(args):
         for i in range(args.batch):
             x[i, rng.permutation(81)[visible[i]:]] = 0
         x, y = torch.tensor(x, device=device), torch.tensor(sol - 1, device=device)
+        if args.rank and args.anneal:                   # tanh(beta x), beta 1 -> 100 over the first half, then hard sign
+            frac = step / max(1, args.steps // 2)
+            LowRankBinary.beta = None if frac >= 1 else float(100 ** frac)
         with amp(device):
             lg = model(x)
         mask = x == 0
@@ -408,10 +417,12 @@ def train(args):
         if step % 500 == 0:
             log(f"step {step:>6}  loss {loss.item():.4f}  ({time.time() - t0:.0f}s)")
     info = {"model": model.state_dict(), "size": args.size, "params": n, "ternary": args.ternary and not args.rank,
-            "rank": args.rank, "init_from": args.init_from}
+            "rank": args.rank, "init_from": args.init_from, "anneal": args.anneal}
+    LowRankBinary.beta = None
     if args.rank:
-        info["wires"] = lowrank_counts(model)
-        log(f"low-rank binary: {info['wires']:,} +/-1 wires")
+        info["wires"], info["scale_multipliers"] = lowrank_counts(model, scales=True)
+        log(f"low-rank binary: {info['wires']:,} +/-1 wires, {info['scale_multipliers']:,} scale multipliers "
+            f"(constant multiplies, not in the wire count)")
     if args.ternary and not args.rank:
         info["ternary_weights"], info["nonzero_weights"] = ternary_counts(model)
         log(f"ternary encoder weights {info['ternary_weights']:,}, nonzero {info['nonzero_weights']:,}")
@@ -505,7 +516,7 @@ def evaluate(args):
         m, ck = load_solver(r, device)
         key = ck["size"] + ("-tern" if ck.get("ternary") else "")
         if ck.get("rank"):
-            key += f"-lb{ck['rank']}{'svd' if ck.get('init_from') else ''}"
+            key += f"-lb{ck['rank']}{'svd' if ck.get('init_from') else ''}{'ann' if ck.get('anneal') else ''}"
         models[key] = (m, ck["params"])
     unit = min(p for _, p in models.values())
     Ns = [int(x) for x in args.samples.split(",")]
@@ -578,6 +589,7 @@ def main():
     t.add_argument("--ternary", action="store_true", help="train with ternary (absmean, straight-through) weights")
     t.add_argument("--rank", type=int, default=0, help="LittleBit-style low-rank binary layers of this rank (0 = off)")
     t.add_argument("--init-from", default="", help="run dir: SVD-initialise the factors from its trained weights")
+    t.add_argument("--anneal", action="store_true", help="low-rank binary: tanh(beta x) continuation before hard signs")
     t.add_argument("--pool", type=int, default=20000, help="base grids generated once and cached")
     e = sub.add_parser("eval")
     e.add_argument("--runs", nargs="+", required=True)

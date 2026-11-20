@@ -765,7 +765,16 @@ Metric:    PASS at a budget if any of B / C / C' beats the ternary twin's rand-r
            (budget 1: t32x2_tern 21.4%; budget 2: t64x2_tern 33.6%). Attention's activation x activation products,
            embeddings and norms are outside the wire count for every arm alike.
 Prediction: budget 1 (rank ~3) too low: FAIL; budget 2 (rank ~14) PASS for C' (best-structured source), C close, B
-           behind (no init). Init check on a synthetic rank-16 matrix: the Dual-SVID-style start alone leaves ~75%
+           behind (no init).
+Addition (2026-11-19, before any run; from Gemini + NanoQuant, arXiv 2602.06694 / ICML 2026):
+           (1) arm B-ann: from scratch with a continuation, tanh(beta x) with beta 1 -> 100 over the first half of
+               training, then hard signs (so the subspace forms before the signs lock). Same line as B.
+           (2) scale cost: the wire count excludes the three scale vectors, which are constant multipliers. At tiny
+               d they are NOT negligible (d128 x 2, r = 3: ~3.9k constant multipliers next to ~12.3k +/-1 wires; a
+               constant multiply is a few adders). Reported per run. Fixed now: if any arm passes, the claim
+               "factorized beats ternary in WIRES" also requires a follow-up with power-of-two scales (shifts, ~free
+               in logic) that still beats the twin by >= 5 points. Until then a pass reads "at equal +/-1 weights".
+ Init check on a synthetic rank-16 matrix: the Dual-SVID-style start alone leaves ~75%
            relative error at r = 16, so the binary training steps do the real work.
 Result:
 Verdict:
