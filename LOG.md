@@ -724,3 +724,18 @@ Their proposed next experiment (4 arms on deduplicated executable tasks, free ro
 checker, vs zero-param rule, vs bigger model + same checker, vs REST-style training-free drafting) is adopted in
 spirit. Caveat: from-scratch 5M/25M models cannot write Python (MBPP-style pass@1 ~ 0), so the task must be an
 expanded DSL with a real >= 10-point size gap. To be designed and pre-registered after the ranker result.
+
+## (pre-registered)  02_search  how low-rank are our trained models? (prior check for LittleBit-style layers)
+Why:       LittleBit / LittleBit-2 (Samsung; NeurIPS 2025 and arXiv 2603.00042) store W ~ U V^T with BINARY factors plus
+           row/column/latent scales, down to 0.1 bits per weight. In wires: 2 d r +/-1 wires instead of ~2/3 d^2
+           ternary ones, so at r ~ d/16 a layer ~3-4x wider fits the same wiring budget (estimate). It works on big
+           LLMs because their matrices are low-rank; tiny models may not be.
+Config:    rank_energy.py on runs/sudoku_small, sudoku_t128x2_tern, sudoku_t64x2_tern, sudoku_t64x2 (fp),
+           sudoku_t32x2_tern: per matrix (q, k, v, attn out, MLP up, MLP down), share of squared singular-value energy
+           in the top min_dim/16, /8, /4 directions; same-shape Gaussian matrices as reference.
+Metric:    descriptive, with a line for whether the factorized-binary training test is worth a GPU evening: trained
+           latent matrices hold >= 1.5x the random reference's energy in the top 1/8 (random ~0.33 -> >= 0.50).
+           Below that, factorization at low rank would throw away most of what these models learned.
+Prediction: the 4.75M model clears it (some low-rank structure); the tiny models barely beat random (no redundancy).
+Result:
+Verdict:
