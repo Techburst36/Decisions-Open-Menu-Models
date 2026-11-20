@@ -381,15 +381,19 @@ def train(args):
                         f.init_from(W.detach().cpu())
         log(f"initialised from {args.init_from} (SVD of its {'latent ' if 'parametrizations' in str(sd.keys()) else ''}"
             f"weights; {len(missing.missing_keys)} keys left to the factorization)")
+    if args.scales_only:                             # NanoQuant-style phase 3: freeze binary factors and everything else
+        for name, p_ in model.named_parameters():
+            p_.requires_grad_(name.split(".")[-1] in ("s_out", "s_in", "s_lat"))
     n = params(model)
     wires = lowrank_counts(model) if args.rank else 0
     log(f"{args.size}{' ternary' if args.ternary and not args.rank else ''}"
         f"{f' low-rank binary r={args.rank} ({wires:,} +/-1 wires)' if args.rank else ''}: {n / 1e6:.3f}M params"
         f"   device {device}")
-    opt = torch.optim.AdamW(model.parameters(), lr=args.lr, weight_decay=0.01)
+    opt = torch.optim.AdamW([p_ for p_ in model.parameters() if p_.requires_grad], lr=args.lr, weight_decay=0.01)
     sched = torch.optim.lr_scheduler.LambdaLR(
-        opt, lambda s: min(1, (s + 1) / 500) * 0.5 * (1 + math.cos(math.pi * min(1, s / args.steps))))
-    suffix = (f"_lb{args.rank}{'svd' if args.init_from else ''}{'ann' if args.anneal else ''}" if args.rank
+        opt, lambda s: min(1, (s + 1) / 500) * 0.5 * (1 + math.cos(math.pi * min(1, s / max(1, args.steps)))))
+    suffix = (f"_lb{args.rank}{'svd' if args.init_from else ''}{'ann' if args.anneal else ''}"
+              f"{'sc' if args.scales_only else ''}{'0' if args.rank and args.steps == 0 else ''}" if args.rank
               else ("_tern" if args.ternary else ""))
     run = Path("runs") / f"sudoku_{args.size}{suffix}{args.tag}"
     run.mkdir(parents=True, exist_ok=True)
@@ -417,7 +421,8 @@ def train(args):
         if step % 500 == 0:
             log(f"step {step:>6}  loss {loss.item():.4f}  ({time.time() - t0:.0f}s)")
     info = {"model": model.state_dict(), "size": args.size, "params": n, "ternary": args.ternary and not args.rank,
-            "rank": args.rank, "init_from": args.init_from, "anneal": args.anneal}
+            "rank": args.rank, "init_from": args.init_from, "anneal": args.anneal, "scales_only": args.scales_only,
+            "steps": args.steps}
     LowRankBinary.beta = None
     if args.rank:
         info["wires"], info["scale_multipliers"] = lowrank_counts(model, scales=True)
@@ -516,7 +521,8 @@ def evaluate(args):
         m, ck = load_solver(r, device)
         key = ck["size"] + ("-tern" if ck.get("ternary") else "")
         if ck.get("rank"):
-            key += f"-lb{ck['rank']}{'svd' if ck.get('init_from') else ''}{'ann' if ck.get('anneal') else ''}"
+            key += (f"-lb{ck['rank']}{'svd' if ck.get('init_from') else ''}{'ann' if ck.get('anneal') else ''}"
+                    f"{'sc' if ck.get('scales_only') else ''}{'0' if ck.get('steps') == 0 else ''}")
         models[key] = (m, ck["params"])
     unit = min(p for _, p in models.values())
     Ns = [int(x) for x in args.samples.split(",")]
@@ -590,6 +596,7 @@ def main():
     t.add_argument("--rank", type=int, default=0, help="LittleBit-style low-rank binary layers of this rank (0 = off)")
     t.add_argument("--init-from", default="", help="run dir: SVD-initialise the factors from its trained weights")
     t.add_argument("--anneal", action="store_true", help="low-rank binary: tanh(beta x) continuation before hard signs")
+    t.add_argument("--scales-only", action="store_true", help="train only the scale vectors (PTQ-style alignment)")
     t.add_argument("--pool", type=int, default=20000, help="base grids generated once and cached")
     e = sub.add_parser("eval")
     e.add_argument("--runs", nargs="+", required=True)

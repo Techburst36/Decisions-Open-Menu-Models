@@ -778,3 +778,22 @@ Addition (2026-11-19, before any run; from Gemini + NanoQuant, arXiv 2602.06694 
            relative error at r = 16, so the binary training steps do the real work.
 Result:
 Verdict:
+
+## (pre-registered)  02_search  rank sweep: four routes into low-rank binary vs the ternary curve (ChatGPT: rank scaling)
+Config:    run_lb_sweep.sh, after run_lb.sh. d128 x 2 layers, ranks 2/4/8/16/32/64 = 8,192 ... 262,144 +/-1 wires, i.e.
+           ~0.02 / 0.04 / 0.08 / 0.17 / 0.33 / 0.67 bits per dense-equivalent weight (dense t128x2 linear weights:
+           393,216). Four routes into the same format:
+             PTQ-raw     SVD-of-ternary-latents init (Dual-SVID-style), no training at all
+             PTQ-scales  same init, then 3k steps training ONLY the scale vectors (NanoQuant's last phase, in spirit)
+             QAT         same init, then 10k steps training everything with binary factors (LittleBit-style)
+             native      from scratch, 20k steps, tanh -> sign annealing
+           Eval: 1000 puzzles, 30 clues, randomized repair <= 100. Ternary reference curve: t32x2_tern (15,472 nonzero,
+           21.4%), t64x2_tern (its nonzero count, 33.6%), t128x2_tern (226,939 nonzero, 50.2%); fp t128x2 alongside.
+Metric:    a route "beats ternary" if at some rank its accuracy is >= 5 points above the ternary curve at the same
+           wire count (linear in log(wires) between neighbouring ternary points; below 15,472 wires it must beat
+           t32x2_tern's 21.4% by 5 with fewer wires). Same power-of-two-scale follow-up rule as above for any wiring claim.
+           Descriptive: accuracy vs rank per route (where each route saturates; whether PTQ catches up to QAT with rank).
+Prediction: QAT best at low rank; native catches up by r = 16-32; PTQ-raw poor below r = 32; PTQ-scales recovers much
+           of the gap; QAT beats the ternary curve somewhere in r = 8-32.
+Result:
+Verdict:
