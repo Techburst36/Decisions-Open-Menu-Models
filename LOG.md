@@ -776,8 +776,18 @@ Addition (2026-11-19, before any run; from Gemini + NanoQuant, arXiv 2602.06694 
                in logic) that still beats the twin by >= 5 points. Until then a pass reads "at equal +/-1 weights".
  Init check on a synthetic rank-16 matrix: the Dual-SVID-style start alone leaves ~75%
            relative error at r = 16, so the binary training steps do the real work.
-Result:
-Verdict:
+Result:    ranks r1 = 3 (12,288 wires; 4,120 scale multipliers), r2 = 14 (57,344 wires). rand-repair<=100:
+           twins: t32x2_tern 21.2%, t64x2_tern 33.3%; t128x2_tern 49.6%; t128x2 full precision 56.3%.
+           r = 3: B 0.0%, B-ann 0.0%, SVD-initialised 0.0%.   r = 14: B 1.9%, B-ann 0.1%, SVD-initialised 3.7%.
+           (Eval bug: both SVD arms of a rank got the same key, so only the LAST loaded (C', from ternary latents)
+           is shown; C, from full precision, is unreported. Keys are now the run dir names; re-eval in run_lb_diag.sh.)
+           Training loss at r = 3 stayed ~1.9 (random 2.2; ternary twin ~1.1). Annealing: a loss spike to 3.7 when
+           the soft signs hardened at half-way, and a worse final loss.
+Verdict:   FAIL at both budgets, by a wide margin: at 57k +/-1 wires the best factorized model solves 3.7% where the
+           ternary twin at ~60k nonzero solves 33.3%. Prediction (pass at r = 14 for C') WRONG. The low-rank energy
+           (82% in the top 1/8) did not carry over: binarized rank-14 factors keep almost none of the function.
+           Not yet separated: is it the low rank, or binarizing the factors? Diagnostic below (full-precision factors
+           at the same ranks). Side result: full precision t128x2 beats ternary t128x2 by 6.7 points (56.3 vs 49.6).
 
 ## (pre-registered)  02_search  rank sweep: four routes into low-rank binary vs the ternary curve (ChatGPT: rank scaling)
 Config:    run_lb_sweep.sh, after run_lb.sh. d128 x 2 layers, ranks 2/4/8/16/32/64 = 8,192 ... 262,144 +/-1 wires, i.e.
@@ -795,5 +805,16 @@ Metric:    a route "beats ternary" if at some rank its accuracy is >= 5 points a
            Descriptive: accuracy vs rank per route (where each route saturates; whether PTQ catches up to QAT with rank).
 Prediction: QAT best at low rank; native catches up by r = 16-32; PTQ-raw poor below r = 32; PTQ-scales recovers much
            of the gap; QAT beats the ternary curve somewhere in r = 8-32.
+Result:
+Verdict:
+
+## (pre-registered)  02_search  diagnostic: low rank or binarization?
+Config:    run_lb_diag.sh: ranks 3 and 14 with FULL-PRECISION factors (same U, V, scales, no signs), (a) initialised
+           from the ternary t128x2's latents + 10k steps, (b) from scratch 20k steps; plus the re-eval with unique keys.
+Metric:    descriptive. If full-precision rank 14 reaches >= 30% while binary rank 14 stays < 5%, binarizing the factors
+           is the culprit (LittleBit's tricks - residual path, longer training, distillation - would be the next try).
+           If full-precision rank 14 is also < 10%, the rank itself is too low for this task at d128 (then the
+           sweep's higher ranks are where to look).
+Prediction: full-precision rank 14 lands ~30-45% (low rank is fine, binary factors are the problem).
 Result:
 Verdict:

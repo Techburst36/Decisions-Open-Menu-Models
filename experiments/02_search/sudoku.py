@@ -175,6 +175,7 @@ class LowRankBinary(nn.Module):
     plus constant multipliers for the scales. The parametrized `original` weight is ignored (kept only as a slot)."""
 
     beta = None                                       # set during annealed training: soft tanh(beta*x) instead of sign
+    continuous = False                                # default; set per instance (diagnostic: full-precision factors)
 
     def __init__(self, out_f, in_f, r):
         super().__init__()
@@ -184,10 +185,11 @@ class LowRankBinary(nn.Module):
         self.s_in = nn.Parameter(torch.ones(in_f))
         self.s_lat = nn.Parameter(torch.full((r,), 1.0 / math.sqrt(r * in_f)))
 
-    @classmethod
-    def sgn(cls, x):
-        if cls.beta is not None:                        # continuation: smooth early, hardens as beta grows
-            return torch.tanh(cls.beta * x)
+    def sgn(self, x):
+        if self.continuous:                              # instance attribute when set by lowrankify
+            return x
+        if LowRankBinary.beta is not None:              # continuation: smooth early, hardens as beta grows
+            return torch.tanh(LowRankBinary.beta * x)
         return x + (torch.where(x >= 0, 1.0, -1.0).to(x.dtype) - x).detach()
 
     def forward(self, w):
@@ -337,11 +339,15 @@ class MambaSolver(nn.Module):
         return self.out(self.ln(h))
 
 
-def make_model(size, ternary=False, rank=0):
+def make_model(size, ternary=False, rank=0, continuous=False):
     cfg = dict(SIZES[size])
     arch = cfg.pop("arch", "attn")
     m = (MambaSolver if arch == "mamba" else Solver)(**cfg, ternary=ternary and not rank)
-    return lowrankify(m, rank) if rank else m
+    m = lowrankify(m, rank) if rank else m
+    for f in m.modules():
+        if isinstance(f, LowRankBinary):
+            f.continuous = continuous                    # per instance, so mixed evals stay correct
+    return m
 
 
 def params(m):
@@ -351,7 +357,7 @@ def params(m):
 def load_solver(run, device):
     """Load a trained Solver from a run dir. Returns (model, checkpoint dict)."""
     ck = torch.load(Path(run) / "model.pt", map_location=device)
-    m = make_model(ck["size"], ck.get("ternary", False), ck.get("rank", 0)).to(device)
+    m = make_model(ck["size"], ck.get("ternary", False), ck.get("rank", 0), ck.get("continuous", False)).to(device)
     m.load_state_dict(ck["model"])
     m.eval()
     return m, ck
@@ -367,7 +373,7 @@ def train(args):
     device = torch.device(args.device)
     torch.manual_seed(args.seed)
     rng = np.random.default_rng(args.seed)
-    model = make_model(args.size, args.ternary, args.rank).to(device)
+    model = make_model(args.size, args.ternary, args.rank, args.continuous).to(device)
     if args.init_from:
         src, _ = load_solver(args.init_from, "cpu")
         sd = {k: v for k, v in src.state_dict().items() if "parametrizations" not in k}
@@ -397,7 +403,8 @@ def train(args):
     sched = torch.optim.lr_scheduler.LambdaLR(
         opt, lambda s: min(1, (s + 1) / 500) * 0.5 * (1 + math.cos(math.pi * min(1, s / max(1, args.steps)))))
     suffix = (f"_lb{args.rank}{'svd' if args.init_from else ''}{'ann' if args.anneal else ''}"
-              f"{'sc' if args.scales_only else ''}{'0' if args.rank and args.steps == 0 else ''}" if args.rank
+              f"{'sc' if args.scales_only else ''}{'0' if args.rank and args.steps == 0 else ''}"
+              f"{'fpf' if args.continuous else ''}" if args.rank
               else ("_tern" if args.ternary else ""))
     run = Path("runs") / f"sudoku_{args.size}{suffix}{args.tag}"
     run.mkdir(parents=True, exist_ok=True)
@@ -426,7 +433,7 @@ def train(args):
             log(f"step {step:>6}  loss {loss.item():.4f}  ({time.time() - t0:.0f}s)")
     info = {"model": model.state_dict(), "size": args.size, "params": n, "ternary": args.ternary and not args.rank,
             "rank": args.rank, "init_from": args.init_from, "anneal": args.anneal, "scales_only": args.scales_only,
-            "steps": args.steps}
+            "steps": args.steps, "continuous": args.continuous}
     LowRankBinary.beta = None
     if args.rank:
         info["wires"], info["scale_multipliers"] = lowrank_counts(model, scales=True)
@@ -523,10 +530,7 @@ def evaluate(args):
     models = {}
     for r in args.runs:
         m, ck = load_solver(r, device)
-        key = ck["size"] + ("-tern" if ck.get("ternary") else "")
-        if ck.get("rank"):
-            key += (f"-lb{ck['rank']}{'svd' if ck.get('init_from') else ''}{'ann' if ck.get('anneal') else ''}"
-                    f"{'sc' if ck.get('scales_only') else ''}{'0' if ck.get('steps') == 0 else ''}")
+        key = Path(r).name.removeprefix("sudoku_")     # the run dir name: unique, so no two runs share a key
         models[key] = (m, ck["params"])
     unit = min(p for _, p in models.values())
     Ns = [int(x) for x in args.samples.split(",")]
@@ -601,6 +605,7 @@ def main():
     t.add_argument("--init-from", default="", help="run dir: SVD-initialise the factors from its trained weights")
     t.add_argument("--anneal", action="store_true", help="low-rank binary: tanh(beta x) continuation before hard signs")
     t.add_argument("--scales-only", action="store_true", help="train only the scale vectors (PTQ-style alignment)")
+    t.add_argument("--continuous", action="store_true", help="diagnostic: low-rank factors in full precision (no signs)")
     t.add_argument("--pool", type=int, default=20000, help="base grids generated once and cached")
     e = sub.add_parser("eval")
     e.add_argument("--runs", nargs="+", required=True)
