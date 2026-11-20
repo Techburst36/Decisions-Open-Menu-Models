@@ -737,5 +737,14 @@ Metric:    descriptive, with a line for whether the factorized-binary training t
            latent matrices hold >= 1.5x the random reference's energy in the top 1/8 (random ~0.33 -> >= 0.50).
            Below that, factorization at low rank would throw away most of what these models learned.
 Prediction: the 4.75M model clears it (some low-rank structure); the tiny models barely beat random (no redundancy).
-Result:
-Verdict:
+Result:    share of energy in the top 1/16 / 1/8 / 1/4 directions (mean over matrices; random reference 0.18/0.33/0.56):
+           small (4.75M, fp)        0.458 / 0.587 / 0.739
+           t128x2 ternary, latent   0.624 / 0.820 / 0.922    ternary weights used: 0.459 / 0.646 / 0.799
+           t64x2 ternary, latent    0.427 / 0.710 / 0.892    used: 0.310 / 0.552 / 0.768
+           t64x2 full precision     0.347 / 0.580 / 0.785
+           t32x2 ternary, latent    0.314 / 0.523 / 0.808    used: 0.232 / 0.420 / 0.708
+Verdict:   PASS (every trained model >= 0.50 in the top 1/8); prediction WRONG: the tiny models are strongly low-rank,
+           not near random. t128x2 puts 82% of its latent energy in 1/8 of its directions (16 of 128). Low rank grows
+           with width (t32 0.52 -> t64 0.71 -> t128 0.82), and ternary training leaves the latent weights MORE low-rank
+           than full precision does at the same size (t64x2: 0.71 vs 0.58). Energy share is not function preserved,
+           so this licenses the factorized-binary training test; it does not predict its result.
