@@ -92,7 +92,7 @@ class LittleBitWeight(nn.Module):
 
     @torch.no_grad()
     def init_from(self, W):
-        W = W.float()
+        W = W.float().to(self.pri.U.device)             # everything on the parametrization's own device
         self.pri.init_from(W)
         if self.res is not None:
             self.res.init_from(W - self.pri.weight(self.k).float())
@@ -111,8 +111,7 @@ def attach(model, targets, rank, init=True, continuous=False):
         W = getattr(mod, name).detach().clone()
         p = LittleBitWeight(W.shape[0], W.shape[1], rank, continuous).to(W.device)
         if init:
-            p.init_from(W.cpu())
-            p.to(W.device)
+            p.init_from(W)
         P.register_parametrization(mod, name, p, unsafe=True)
     return model
 
