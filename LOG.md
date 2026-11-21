@@ -959,3 +959,27 @@ Metric:    accepted tokens per sweep and wall-clock tok/s, per slice.
 Line:      PASS if the best arm >= 2.0x baseline wall-clock on the code slices. Store vs fault-localized store
            (no copying inside traceback-flagged lines) reported on the repair slice: worth keeping if >= +10% tok/s.
 Prediction: store ~1.3-1.8x on cold code, ~2-3x on repair; 1B drafter ~2-2.5x on code, ~1.5x on prose; hybrid best.
+
+## (pre-registered)  speed LADDER  speed vs quality frontier, and time to a VERIFIED answer (Wick's idea, 2026-11-21)
+Idea:      on tasks with a checker, a lossy setting is a verifiable bet: keep the answer if the tests pass, else escalate
+           to a slower, more exact setting (cascade take 3 generalised: whole jobs, complete check, clean restart).
+           E[T(s)] = (t(s) + c) / p(s) for one setting; a ladder pays each rung's cost weighted by the chance of reaching it.
+Rulers:    HumanEval+ and MBPP+ (EvalPlus). VISIBLE checker = the original base tests (used to accept / escalate);
+           HIDDEN judge = EvalPlus's extra tests (never used to accept). Greedy, one attempt per rung.
+Knobs (rungs, fastest to exact):
+           dense: Llama-3.3-70B IQ2_XS / Q3_K_M / Q4_K_M (current) [+ P1's best lossless drafter on every rung]
+           MoE:   gpt-oss-120b top-2 / --drop-cold-experts 1.0 / 0.75 / exact top-4 (MXFP4 is native: no "full" rung)
+Stage 1 (map the curves fast): Qwen3-30B-A3B (MoE knobs) and a 32B dense coder at the same quant rungs, all 164 HumanEval+
+           problems + a fixed 200-problem MBPP+ subset per rung. Stage 2: only the 2 best rungs per family on gpt-oss-120b
+           and Llama-3.3-70B, plus the exact rung. Compute budget stated before each stage; if Stage 2 would exceed ~48 h
+           of machine time, it runs on HumanEval+ only.
+Metrics:   per rung: t (s/attempt), p_visible, p_hidden, false-accept rate (passes visible, fails hidden).
+           per policy: E[time to a visible pass], hidden pass rate of what it accepted, giant's share of accepted answers.
+           Policies compared: exact only; best single rung; best 2-rung ladder (fast rung -> exact); 3-rung ladder.
+Lines:     a policy is ADMISSIBLE only if its hidden pass rate is within 2 points of exact-only (paired, same problems)
+           AND false accepts are not above exact-only's by > 2 points.
+           PASS if the best admissible policy reaches a visible pass >= 2x faster (mean time per problem) than exact-only.
+           Descriptive: the speed/quality Pareto curve per family, and where each knob's quality cliff sits.
+Prediction: Q3 rung ~1.2x faster at -2 to -5 points; IQ2 falls off the cliff on the 70B (> -10); MoE top-2 ~1.5x faster
+           at -3 to -8; the 2-rung ladder is admissible (failures escalate) and gains 1.3-1.8x; the 2x line is reached
+           only on top of a lossless drafter. Retrying the SAME rung adds little (attractors), so no same-rung retries.
