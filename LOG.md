@@ -948,6 +948,23 @@ Exactness (fair version, fixed now): a CPU-only run and each GPU arm are scored 
 Line:      PASS if the best arm >= 1.5x CPU-only tok/s (median of 3, 256 tokens) and meets the exactness test.
 Prediction: A ~1.1-1.3x (frees host RAM for cache, compute stays CPU-side); B < A unless its VRAM hit rate > ~50%
            (every miss still uploads); B' best of the three if the CPU share works as documented: ~1.3-1.6x.
+Result (provisional: 64 tokens, 1 run; the verdict needs 256 x 3):
+           B  0.940 s/tok (1.064 tok/s, 1.10x CPU-only). NVMe read 760.3 MiB/tok (-34.1%), flash 0.524 s/tok at 1,450 MiB/s.
+              Hits 49.5% VRAM + 12.7% RAM (~55.9% combined). Compute 0.340 s/tok: 4,653 misses ALL uploaded, 917 MiB/tok
+              H2D at ~4.0 GiB/s (+223 ms/tok, 71% of the I/O saving given back). Prefill 17.3 -> 43.5 s (ubatch > 8:
+              0% VRAM hits, 20.1 GiB H2D).
+           B' NOT RUNNABLE: Buffalo's validation refuses --device-cache-cpu-share with --moe-stream (docs/backends.md:
+              "over streamed experts the host half would read the streamer's slots, and no gate covers that yet").
+           A  pending.
+Amendment (before A's result): B' is replaced by two engineering arms, each its own change with Buffalo's gates:
+           C  pinned (page-locked) host staging for device-cache uploads: 4.0 GiB/s is far below PCIe 4.0 x16 (~25 GB/s).
+              Worth keeping if H2D rate >= 2x and B's s/tok drops >= 10%. Note: WSL2 may limit pinned allocations.
+           D  streamed CPU share: compute VRAM-cache misses on the CPU from the slot the streamer just filled (the expert
+              is already in host RAM), never uploading them; needs a new gate (bytes equal to the resident placement's).
+              Optional companion: an EXCLUSIVE RAM cache (no copy of experts already in VRAM) to lift the combined hit rate.
+           Line for C and D unchanged: >= 1.5x CPU-only at 256 tokens, ppl within 0.5%.
+           Prediction: D ~0.65-0.70 s/tok (~1.5x, right at the line); C alone ~0.80-0.85 s/tok; exclusive caching +3-8
+           points combined hit rate (from the gpt-oss replay curve).
 
 ## (pre-registered)  speed L0b  MoE read path at the disk's ceiling
 Config:    run tools/bmoe-iobench IMMEDIATELY after a gpt-oss decode (same thermal state), 4 MiB and 1 MiB reads, 1-8 lanes.
