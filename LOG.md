@@ -847,3 +847,42 @@ Prediction: A: rank 3 still fails; rank 14 closes much of the gap but stays belo
            level only at 2-4x their weight count. B: 1.0 bpw within 10% of ternary; 0.3 bpw > 1.5x teacher perplexity.
 Result:
 Verdict:
+
+## (pre-registered)  06_repair_moe  does a small MoE repair as well as a dense model? (Gemini via Wick, 2026-11-21)
+Why:       Hardware plan B. Wire only the checker, violation encoder and retry controller into logic; keep the model in
+           URAM (KV260: 64 x 288 Kb URAM ~ 18.9 Mb, so ~3.5M INT4 weights after overheads). A MoE does fewer MACs per
+           pass, so it is faster IF its repairs are as good. That "if" is the whole bet and is what this tests.
+           Nothing here touches Verilog; it is run on the 3080 first.
+Rulers:    A  random 3-SAT, n = 40 variables, m = 170 clauses (ratio 4.25, near the phase transition), kept only if
+              satisfiable (pycosat). B  graph 3-colouring, 50 nodes, mean degree near the colourability threshold, kept
+              only if colourable. Both have complete checkers that are a single layer of comparators in hardware and
+              emit the exact violation bitmask. Train/val/test instances disjoint; test = 1,000 per ruler.
+Task:      Repair loop. State = current assignment + violation bitmask (unsatisfied clauses / clashing edges). Each pass
+           the model proposes one flip (SAT) or one recolour (colouring); checker runs; repeat up to B = 5n passes from a
+           random start. Training target: moves toward the nearest known solution (several solutions per instance from
+           the solver; nearest by Hamming distance).
+Arms:      Same trunk (attention over variable and clause/edge tokens), same steps, same data, same eval budget. EVERY
+           arm sees the violation bitmask as input, and every neural arm samples its move (temperature 1), so no arm
+           is blind or deterministic.
+           0  dense, ~0.8M params (matched to the MoE's ACTIVE size)
+           1  dense, ~3.5M params (matched to the MoE's TOTAL size)
+           2  MoE, ~3.5M total / ~0.8M active, 16 FFN experts, top-1, router reads the state
+           3  arm 2 + violation-routing: router also gets a direct summary of WHICH constraints broke
+           4  arm 3 + router jitter: on a failed or repeated state, noise is added to the router scores (the software
+              version of an LFSR), so the retry tends to go through a different expert
+           5  WalkSAT (SAT) / min-conflicts (colouring), noise p = 0.5, no parameters, same move budget
+Metrics:   Primary: solve rate within B passes on test. Secondary: verified solutions per modelled millisecond, using an
+           ESTIMATED KV260 latency: passes x (active MACs / 256 lanes + 40 cycles per layer) at 200 MHz; WalkSAT and
+           min-conflicts counted at 4 cycles per move. The 256-lane / 200 MHz figure comes from a KV260 URAM build
+           Gemini cites (Ayles, Aug 2026) that I could NOT verify; it is a modelling constant, not a measurement.
+Lines:     L1 routing does something: best of arms 2-3 >= arm 0 + 5 points solve rate (both rulers).
+           L2 the MoE is worth it: best MoE arm >= 1.5x arm 1 in solutions per modelled ms, AND within 5 points of arm 1
+              on solve rate.
+           L3 violation-routing: arm 3 >= arm 2 + 3 points. L4 jitter: arm 4 >= arm 3 + 3 points.
+           L5 a neural core is worth it at all: best neural arm beats arm 5 in solutions per modelled ms.
+           Readout: MoE ~ arm 0 = routing does nothing (kill). Between 0 and 1 = let L2 decide. >= arm 1 = clear win.
+Prediction: L1 passes narrowly; MoE lands between the dense arms; L2 fails narrowly; L3 passes on SAT; L4 uncertain;
+           L5 fails by a wide margin (WalkSAT is very strong on random 3-SAT near the threshold). If L5 fails, the MoE
+           question is still answered, but these rulers are not where a neural core earns its keep.
+Result:
+Verdict:
