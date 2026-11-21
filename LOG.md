@@ -946,8 +946,8 @@ Step 1:    trace replay (free): record routing for 256 decode tokens; for blocks
 Step 2:    implemented in router_hook.cpp, only for caps whose replayed bytes/token beat 1-token decode.
 Line:      kill-switch: if B <= 1.5k loses > 3 points pass@1 or fails the lossy quality rule, MoE block verification is
            dropped (back to non-speculative MoE levers).
-Prediction: uncapped K = 8 reads > 2.5x the bytes of 8 single tokens' union-free reads would suggest is OK; B = 1.5k
-           keeps quality on code; net bytes per accepted token beat AR only if acceptance >= ~3.
+Prediction: uncapped K = 8 blocks touch >= 3x the unique experts per layer of one token; B = 1.5k keeps quality on
+           code; capped blocks beat AR on bytes per accepted token only if acceptance >= ~3.
 
 ## (pre-registered)  speed P1-dense  lossless drafter shootout on Llama-3.3-70B
 Arms:      baseline AR; --ngram / store (m4 rule, prompt + session); Llama-3.2-1B Q4 resident draft model (same
