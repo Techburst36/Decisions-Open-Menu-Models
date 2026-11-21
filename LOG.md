@@ -905,3 +905,57 @@ Amendment 1 (2026-11-21, before any code exists; pass lines L1-L5 unchanged):
               equal-resource dense at 100M-2B scale, arXiv 2506.12119; nothing published below 10M).
 Result:
 Verdict:
+
+## Note  2026-11-21  PIVOT: the speed wall in Buffalo (github.com/Techburst36/Buffalo @ 4e72850)
+Goal: 10-30x decode speed for NVMe-streamed models on the desktop (3080 10 GB, 5800X, 16 GB RAM, NVMe ~2.95 GB/s
+measured). Targets: Llama-3.3-70B Q4_K_M dense (10.86 s/tok baseline) and gpt-oss-120b MXFP4 MoE (0.96-1.11 s/tok;
+1,250 MiB/tok at 1,392 MiB/s, 23.1% cache hits, VRAM unused). Code is written by Gemini 2 in Buffalo; lines live here.
+Already in Buffalo and MEASURED (do not re-claim): --ngram (= our m4 copy rule) and --mtp do NOT win on streamed MoE:
+97% of the extra bytes are the widened verify batch waking more experts. Also present: route-ahead, cache-aware
+dropping and substitution, decayed-frequency cache, a routing-trace replay with a Belady bound.
+Shelved: KV260 / exp 06 (science only). Kept: free store copying, checker-gated whole-job escalation.
+Quality rule for every LOSSY lever (fixed now): HumanEval + MBPP (~1.1k problems), greedy, paired against the giant's
+own greedy on the same problems: (a) within 2 points overall, AND (b) gap retention >= 80% on the problems the giant
+solves and the drafter/small model fails, AND (c) report the share of output tokens the giant produced or approved.
+Lossless levers need no quality test but must pass Buffalo's own gates.
+
+## (pre-registered)  speed L0a  VRAM expert tier for gpt-oss-120b (fix the --gpu-layers 99 OOM)
+Config:    gpt-oss-120b, --moe-stream --io-backend io_uring, dense backbone on CUDA, --device-cache-mb as large as fits;
+           same prompt, 256 greedy tokens, 3 runs each, warm page cache state recorded.
+Metric:    tok/s vs the 4e72850 baseline (median of the same 3-run protocol), plus bytes/token and combined hit rate.
+Line:      PASS if >= 1.5x tok/s with byte-identical output to the CPU-only run.
+Prediction: 1.5-2.5x (more cache, attention/dense off the CPU).
+
+## (pre-registered)  speed L0b  MoE read path at the disk's ceiling
+Config:    run tools/bmoe-iobench IMMEDIATELY after a gpt-oss decode (same thermal state), 4 MiB and 1 MiB reads, 1-8 lanes.
+Metric:    engine flash MiB/s during decode / same-state iobench ceiling.
+Line:      if the ratio < 0.7, port the dense path's pre-faulted ring slots to the MoE path; that fix PASSES if flash
+           MiB/s rises >= 1.3x with byte-identical output. If the ratio >= 0.7, the gap is thermal/device: no fix.
+Prediction: ratio ~0.5; the fix gains 1.3-1.8x on flash time.
+
+## (pre-registered)  speed 0A  dense verification cost curve (Llama-3.3-70B)
+Config:    one decode step evaluated at K = 1, 2, 4, 8, 16, 32, 64 positions (verify-shaped batch), current flags.
+Metric:    time(K) / time(1); K* = largest K with ratio <= 1.25. Descriptive, no pass/fail.
+Prediction: NOT flat: the 57-token prefill took ~6x one sweep, so K* ~ 8, set by CPU compute. If K* < 4, moving the
+           streamed layers' compute to the 3080 is a prerequisite for any dense drafting.
+
+## (pre-registered)  speed 0B  expert-union capping (gpt-oss-120b, then Qwen3-30B-A3B)
+Step 1:    trace replay (free): record routing for 256 decode tokens; for blocks of K = 4/8/16 consecutive tokens,
+           unique experts per layer and bytes per block uncapped and capped at B = 1.25k / 1.5k / 2.0k (k = top-k) by
+           summed routing mass, with and without a residency bonus. Descriptive.
+Step 2:    implemented in router_hook.cpp, only for caps whose replayed bytes/token beat 1-token decode.
+Line:      kill-switch: if B <= 1.5k loses > 3 points pass@1 or fails the lossy quality rule, MoE block verification is
+           dropped (back to non-speculative MoE levers).
+Prediction: uncapped K = 8 reads > 2.5x the bytes of 8 single tokens' union-free reads would suggest is OK; B = 1.5k
+           keeps quality on code; net bytes per accepted token beat AR only if acceptance >= ~3.
+
+## (pre-registered)  speed P1-dense  lossless drafter shootout on Llama-3.3-70B
+Arms:      baseline AR; --ngram / store (m4 rule, prompt + session); Llama-3.2-1B Q4 resident draft model (same
+           tokenizer); store-first with fallback to the 1B when the store's match < 4. Draft length capped at 0A's K*.
+           VRAM held equal (GPU layers traded for the drafter where needed, reported).
+Rulers:    HumanEval + MBPP prompts (cold) and a repair slice (prompt includes the failed attempt + traceback);
+           plus 20 prose prompts.
+Metric:    accepted tokens per sweep and wall-clock tok/s, per slice.
+Line:      PASS if the best arm >= 2.0x baseline wall-clock on the code slices. Store vs fault-localized store
+           (no copying inside traceback-flagged lines) reported on the repair slice: worth keeping if >= +10% tok/s.
+Prediction: store ~1.3-1.8x on cold code, ~2-3x on repair; 1B drafter ~2-2.5x on code, ~1.5x on prose; hybrid best.
