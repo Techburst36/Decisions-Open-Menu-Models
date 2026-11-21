@@ -925,6 +925,29 @@ Config:    gpt-oss-120b, --moe-stream --io-backend io_uring, dense backbone on C
 Metric:    tok/s vs the 4e72850 baseline (median of the same 3-run protocol), plus bytes/token and combined hit rate.
 Line:      PASS if >= 1.5x tok/s with byte-identical output to the CPU-only run.
 Prediction: 1.5-2.5x (more cache, attention/dense off the CPU).
+Result:    (64 tokens, same prompt; first config: dense on CUDA, --device-cache-mb 2048, --cache-mb 3072.) OOM fixed (bare
+           tensor-override regex). 1.226 s/tok (0.816 tok/s) vs CPU-only 1.034 (0.967): 0.84x. Flash 0.836 -> 0.724 s/tok
+           (1,379 -> 1,535 MiB/s), NVMe read 1,153.8 -> 1,111.4 MiB/tok (-3.7%). Compute 0.117 -> 0.430 s/tok. Hits: 31.1% RAM
+           -> 27.9% VRAM + 12.2% RAM (the two caches held mostly the same experts). 6,650 device-cache misses, all uploaded
+           (0 computed on the CPU): 83.8 GiB H2D = 1.31 GiB/tok at ~4.2 GiB/s effective. Output differs by a few words
+           ("(experts)" -> "(the \"experts\")").
+Verdict:   FAIL on both lines (0.84x; not byte-identical). Cause: every VRAM-cache miss was uploaded over PCIe inside the
+           compute phase (+313 ms/tok), and a 2 GiB VRAM cache smaller than the RAM cache duplicated it. Line flaw noted:
+           "byte-identical to CPU-only" cannot hold for ANY CPU->GPU move (summation order; Buffalo's own mtp.md shows a
+           batch-width change alone flips greedy text). The line is not moved; follow-ups use the fair exactness test below.
+           Also: 4.2 GiB/s H2D is far below the 3080's PCIe 4.0 x16 link (~25 GB/s); pinned host buffers are a lead.
+
+## (pre-registered)  speed L0a-2  GPU backbone without expert uploads, and a full-size VRAM tier
+Config:    same model, prompt, 64 and 256 tokens, 3 runs each; dense backbone on CUDA in every arm.
+           A  --device-cache-mb 0 --cache-mb 6144          (GPU dense, experts computed on CPU from RAM: zero H2D)
+           B  --device-cache-mb 5500 --cache-mb 6144       (big VRAM tier)
+           B' as B with --device-cache-cpu-share 1          (misses computed on the CPU, never uploaded)
+           Watch: peak RSS and swaps (16 GB box); if swaps > 0 the arm is re-run at --cache-mb 5120 and reported as such.
+Exactness (fair version, fixed now): a CPU-only run and each GPU arm are scored by --ppl on the same 2k-token text;
+           GPU arms must be within 0.5% perplexity of CPU-only. Text differences are reported, not judged.
+Line:      PASS if the best arm >= 1.5x CPU-only tok/s (median of 3, 256 tokens) and meets the exactness test.
+Prediction: A ~1.1-1.3x (frees host RAM for cache, compute stays CPU-side); B < A unless its VRAM hit rate > ~50%
+           (every miss still uploads); B' best of the three if the CPU share works as documented: ~1.3-1.6x.
 
 ## (pre-registered)  speed L0b  MoE read path at the disk's ceiling
 Config:    run tools/bmoe-iobench IMMEDIATELY after a gpt-oss decode (same thermal state), 4 MiB and 1 MiB reads, 1-8 lanes.
