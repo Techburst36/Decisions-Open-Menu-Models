@@ -884,5 +884,24 @@ Lines:     L1 routing does something: best of arms 2-3 >= arm 0 + 5 points solve
 Prediction: L1 passes narrowly; MoE lands between the dense arms; L2 fails narrowly; L3 passes on SAT; L4 uncertain;
            L5 fails by a wide margin (WalkSAT is very strong on random 3-SAT near the threshold). If L5 fails, the MoE
            question is still answered, but these rulers are not where a neural core earns its keep.
+Amendment 1 (2026-11-21, before any code exists; pass lines L1-L5 unchanged):
+           Rulers: random 3-SAT and plain colouring are DROPPED (single-flip local search is too strong there). New:
+              A  mixed 3-SAT + XOR parity clauses (Tseitin-style chains; hostile to single-flip search, and not solvable
+                 by Gaussian elimination alone), complete checker = XOR trees + OR gates.
+              B  quasigroup completion (Latin squares with holes, order 9-12, near the hardness peak), checker = row and
+                 column uniqueness; arm 5 here is domain-level min-conflicts WITH swap moves, not CNF WalkSAT.
+           Moves: each pass proposes a FULL new assignment (every variable / cell may change), not one flip. Reason:
+              learned per-flip policies still lose to WalkSAT on wall-clock (Yolcu & Poczos 2019 and later); a neural
+              pass only pays for itself if it makes coordinated multi-variable repairs.
+           Target: proximal target (Daimi, arXiv 2611.22737): each pass is trained toward the correct answer nearest
+              to ITS OWN INPUT draft, found by a CPU solver started from that draft. A fixed stored answer is known to
+              fail when there are many answers (2.5% vs 98.8% solved on multi-answer Sudoku with a 1.7M looped net).
+              Optional stage 2: fine-tune on the model's own shortest verified runs.
+           Latency model: anchored to Ayles' kev-gpt (github.com/MichaelAyles/kev-gpt): 3.16M INT4 weights in URAM,
+              256 lanes at 200 MHz, ~10.4k cycles (~52 us) per single-stream token AS REPORTED BY GEMINI from his
+              write-up; I could not open the write-up myself. Per pass = active MACs / 256 + 1k cycles overhead.
+              Still an estimate.
+           MoE layout: one dense layer + one shared expert + routed experts, ~20-30% active (the window where MoE beat
+              equal-resource dense at 100M-2B scale, arXiv 2506.12119; nothing published below 10M).
 Result:
 Verdict:
