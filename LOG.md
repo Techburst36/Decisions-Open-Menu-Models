@@ -1031,6 +1031,20 @@ Prior from archived traces (descriptive, 2026-07-15 phone runs, ONE stream, cons
            bytes of one token; K = 16: 8.1x. Qwen3-30B top-6: K = 8 = 4.0x, K = 16 = 5.5x. So an 8-token verify on
            gpt-oss must accept > ~5 tokens per sweep just to break even on expert bytes (before cache hits), which fits
            Buffalo's measured n-gram/MTP losses.
+Result (2026-11-22, desktop, gpt-oss-120b top-4, code prompt, cache 6 GiB; replay counts ignore the cache):
+           Step 1 block (greedy, 256 tokens): unique experts/layer K = 2: 7.00, 4: 11.96, 8: 19.84, 16: 30.75
+              (random 7.88 / 15.27 / 28.71 / 50.98). An 8-token block reads 4.96x the expert bytes of one token; K = 16: 7.7x.
+           Variant P (8 seeds, temp 0.8, 128 shared steps): B = 2: 7.82, 4: 13.61, 8: 23.47 (random 28.71).
+              8 parallel attempts read 5.87x the expert bytes of one attempt.
+Verdict:   Step 1 prediction (>= 3x at K = 8) CONFIRMED: 4.96x. Variant P FAILS its line (5.87x vs <= 3.0x); prediction
+           (4-5x) wrong, worse than predicted. Surprise: parallel attempts overlap LESS than consecutive tokens of one stream
+           (23.5 vs 19.8 at 8): routing locality is mostly temporal (neighbouring tokens), not "same prompt, same step".
+           Implications: (1) lossless speculation on gpt-oss must accept > ~5 tokens per 8-token sweep to break even on
+           expert bytes before cache hits; small drafters rarely do on general text. (2) A cap of 1.25k-2.0k (5-8
+           experts/layer for an 8-token block, from 19.8) is a ~60-75% cut of the union: likely a large quality hit, so
+           step 2 is low priority. (3) Parallel attempts save ~27% bytes per attempt (5.9x for 8): modest, not a build.
+           MoE path on this model: non-speculative levers first (cache size/policy, cold experts at lower bits, the
+           ladder's lossy rungs).
 
 
 ## (pre-registered)  speed P1-dense  lossless drafter shootout on Llama-3.3-70B
