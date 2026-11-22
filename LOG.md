@@ -1072,7 +1072,10 @@ Pilot (2026-11-22, NOT the full P1: one code-EDIT prompt, 109-token prompt, 64 g
            Reading: on dense streaming the copy rule works exactly as 0A predicted; the limit is COVERAGE (71% of sweeps had
            no match), not acceptance or verify cost. Levers: a lower --ngram-min-match, a draft cap above 8 (0A is flat to
            ~17-33; the cap of 8 is a code limit, "an evidence boundary"), and a resident drafter for unmatched steps.
-           Output identity vs baseline not yet checked.
+           Output identity: CHECKED, identical text (diff shows only telemetry lines). Flash read 1,977 -> 763 GB.
+           --ngram-min-match 2 (same prompt, one run): 3.441 s/tok = 2.96x baseline; 3.05 tokens/sweep; 43/52 accepted
+           (83%); still 7 of 21 steps drafted. 52 drafts over 7 drafted steps = ~7.4 per step, i.e. drafts mostly hit the
+           cap of 8: the --draft cap is binding on copy steps. Raising it (0A flat to ~17-33) is the next cheap lever.
 
 ## (pre-registered)  speed LADDER  speed vs quality frontier, and time to a VERIFIED answer (Wick's idea, 2026-11-21)
 Idea:      on tasks with a checker, a lossy setting is a verifiable bet: keep the answer if the tests pass, else escalate
