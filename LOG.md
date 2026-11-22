@@ -1205,6 +1205,15 @@ Pilot 2 (same 7 prompts, all 36 layers, prefill ~300-430 words each; Wick/Gemini
            "math_plain" (math in words) vs notation-heavy math: cosine 0.46, vs prose 0.20: routing follows FORM
            (notation, code tokens) at least as much as topic, so a specialist calibrated on one form of a domain may not
            cover the other (the spec's hybrid-task cliff, seen at Phase 0). Layer 35 rows are a trace artifact (1 step).
+Pilot 3 (one C++ sample: first 120 lines of Buffalo's session.cpp, newlines flattened by tr, so form is doubly odd):
+           cosine vs the two typed-Python prompts 0.42 / 0.53, vs math 0.13, vs prose 0.17 (mid layers similar).
+           Reading: a shared "code" region exists across languages (3-4x closer to code than to math/prose), but
+           language/form splits it roughly in half, the same size of split as math_plain vs notation math (0.46).
+           So a specialist needs calibration data spanning languages and forms. Caveats: one sample, header-heavy,
+           newlines removed; the planned run keeps newlines and uses function bodies.
+Known biases in pilots 1-3 (fix before the verdict run): same-form prompt pairs inflate within-domain similarity;
+           the gpt-oss chat template (identical system block) is counted after step 8 and inflates every similarity;
+           within pairs are single-vs-single but cross pairs merged-vs-merged; layer 35 has 1 step and must be dropped.
 Phase 0:   gpt-oss-120b route traces, PREFILL only (steps >= 8), >= 10 prompts per domain of >= 200 tokens each,
            public sources (code: HumanEval/MBPP-style functions; math: GSM8K/MATH problems with worked solutions;
            prose: encyclopedia or news paragraphs). Tool: experiments/speed/domain_overlap.py.
