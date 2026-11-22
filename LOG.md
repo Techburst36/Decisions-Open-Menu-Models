@@ -1065,6 +1065,12 @@ Metric:    accepted tokens per sweep and wall-clock tok/s, per slice.
 Line:      PASS if the best arm >= 2.0x baseline wall-clock on the code slices. Store vs fault-localized store
            (no copying inside traceback-flagged lines) reported on the repair slice: worth keeping if >= +10% tok/s.
 Prediction: store ~1.3-1.8x on cold code, ~2-3x on repair; 1B drafter ~2-2.5x on code, ~1.5x on prose; hybrid best.
+Amendment 1 (2026-11-22, before any P1 code; line unchanged; full spec in experiments/speed/P1_BRIEF.md):
+           Arms now: base; ngram (--draft 32 --ngram-min-match 2); draft-1b (Llama-3.2-1B, cumulative-confidence stop,
+           tau 0.10, cap 32); hybrid (ngram first, 1B fallback, lazy KV catch-up). -n 128. Prompts fixed: 8 HumanEval
+           (first 8), 4 edits + 4 repairs, 6 prose. Exactness gate: identical to base at temp 0, or first divergence on
+           a near-tie (target top-2 logit gap < 0.05), else the arm's numbers do not count. Fault-localized store moved
+           to a later follow-up.
 Pilot (2026-11-22, NOT the full P1: one code-EDIT prompt, 109-token prompt, 64 greedy tokens, one run each):
            baseline 10.190 s/tok (0.098 tok/s); --ngram --draft 8: 3.839 s/tok (0.260 tok/s) = 2.65x.
            2.67 tokens per verify sweep (24 sweeps for 64 tokens); drafted on 7 of 24 steps (29%), 40/51 drafts accepted
