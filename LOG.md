@@ -1023,3 +1023,38 @@ Lines:     a policy is ADMISSIBLE only if its hidden pass rate is within 2 point
 Prediction: Q3 rung ~1.2x faster at -2 to -5 points; IQ2 falls off the cliff on the 70B (> -10); MoE top-2 ~1.5x faster
            at -3 to -8; the 2-rung ladder is admissible (failures escalate) and gains 1.3-1.8x; the 2x line is reached
            only on top of a lossless drafter. Retrying the SAME rung adds little (attractors), so no same-rung retries.
+
+## (pre-registered)  08_parallel_dsl  a parallel refiner over DSL slots vs autoregressive + repair (Wick's idea, 2026-11-22)
+Idea:      NCM-style models are fast and good at constraint grids but bad at raw Python (independent parallel sampling
+           breaks syntax). Put the code in a typed DSL with a fixed slot grid that lowers to valid code by construction,
+           and refine all slots in parallel with a checker between passes: code generation becomes Sudoku-like.
+           Scope: this tests DSL-expressible programs only. How much real Python a DSL covers is a separate question (08b).
+Testbed:   exp 03's typed list DSL (16 list ops, 7 reducers), programs of <= 5 ops (MAX_OPS = 5, grid of 6 slots incl.
+           END/PAD), 5 visible examples = checker, 10 hidden tests = judge (never used at selection). Same train/test split.
+Baselines (already measured, 4.8M AR): greedy 54.3%; repair <= 100 on visible tests 74.2% (median 16 decodes);
+           visible-check N = 64 73.5%; hidden-test ceiling at N = 64 85.2%.
+Model:     ~4.8M bidirectional transformer over [encoded examples ; current draft of all slots ; per-slot checker
+           features (which visible examples fail, and the first op whose intermediate value differs from... nothing:
+           only pass/fail per example, since the checker does not know the true program)]. One forward pass outputs a
+           distribution for EVERY slot; slots are sampled in parallel (temperature 0.7). Start draft = all MASK.
+Training:  equal data and steps to the AR model. Drafts = noised references and (after warm-up) the model's own drafts.
+           Target arms:
+             fixed     = the reference program (expected to collapse: many programs fit the same examples)
+             proximal  = the correct program nearest (slot Hamming) to the draft, found by a bounded enumerative search
+                         from the draft over programs behaviourally equal to the reference on 64 random probe inputs;
+                         fallback = reference. (Daimi, arXiv 2611.22737.)
+Arms:      R1 refiner-fixed + checker; R2 refiner-proximal, no checker features; R3 refiner-proximal + checker features;
+           R4 (only if R3 passes L1) R3 with NCM-style coarse-to-fine levels (op family first, then op).
+           Every refiner arm stops as soon as the visible checker passes, up to K = 16 passes.
+Metrics:   hidden-test solve rate vs passes K in {1, 2, 4, 8, 16}; wall-clock ms per task at batch 1 with CUDA graphs
+           for BOTH the refiner and the AR + repair baseline (re-timed the same way); false-accept rate (visible pass,
+           hidden fail).
+Lines:     L1 R3 >= 72.0% hidden solve (within ~2 points of AR + repair) at <= 1/3 of AR + repair's median wall-clock.
+           L2 proximal works: R2 >= R1 + 10 points.   L3 checker features help: R3 >= R2 + 3 points.
+           L4 levels help (R4 only): R4 >= R3 + 3 points at equal or lower wall-clock.
+Prediction: R1 < 45% (target averaging); R2 60-70%; R3 65-75% within 2-4 passes; L1 passes on speed (one 6-slot pass
+           vs ~16 x 6 sequential token passes) but is a coin flip on accuracy; L4 fails (a 6-slot grid is too short for
+           levels to matter). False accepts similar to AR's (~20% of accepted at high N).
+Next if L1 passes: 08b measure DSL coverage on real tasks (what share of MBPP/HumanEval a richer DSL can express), then
+           the Buffalo hybrid (giant writes the skeleton, refiner fills slots), scored by the LADDER's time to a verified
+           answer and its quality rule.
