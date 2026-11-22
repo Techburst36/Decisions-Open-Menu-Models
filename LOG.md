@@ -1189,3 +1189,28 @@ Prediction: R1 < 45% (target averaging); R2 60-70%; R3 65-75% within 2-4 passes;
 Next if L1 passes: 08b measure DSL coverage on real tasks (what share of MBPP/HumanEval a richer DSL can express), then
            the Buffalo hybrid (giant writes the skeleton, refiner fills slots), scored by the LADDER's time to a verified
            answer and its quality rule.
+
+## (pre-registered)  side: MoE->dense family, Phase 0 (Wick's idea; spec written with Gemini, 2026-11-22)
+Idea:      distill one big MoE into small dense specialists (code / math / prose), each the size of the MoE's active
+           parameters, calibrated and distilled on its own domain. Reference: Kim et al., "Pruning and Distilling
+           Mixture-of-Experts into Dense Language Models", arXiv 2605.28207 (NeurIPS 2026 oral; verified): the dense FFN
+           is a concatenation of k selected experts per layer, then distillation. Prior art to check before claiming
+           novelty: task-specific MoE pruning (Chen et al. 2022) and "Less is MoE: Trimming Experts in Domain-Specialist
+           Language Models" (2026).
+Pilot seen (7 prompts, layer 13 only, prefill mass): within-domain top-8 sets share 4-6 experts, across domains 0.
+Phase 0:   gpt-oss-120b route traces, PREFILL only (steps >= 8), >= 10 prompts per domain of >= 200 tokens each,
+           public sources (code: HumanEval/MBPP-style functions; math: GSM8K/MATH problems with worked solutions;
+           prose: encyclopedia or news paragraphs). Tool: experiments/speed/domain_overlap.py.
+Metrics:   per layer: within- vs across-domain routing-mass overlap; cov_dom vs cov_gen = share of a held-out prompt's
+           routing mass covered by the top-k (k = 4, what an active-size dense student keeps) experts picked from its
+           own domain's other prompts vs from all other prompts. gain = cov_dom - cov_gen prices the structural value
+           of domain calibration (the spec's Phase 1 ablation) for free. Report early / middle / late thirds.
+Lines:     GO if in the middle third: across <= within - 0.20 AND gain >= +0.10.
+           NO-GO for domain calibration if gain < +0.05 in both middle and late thirds (then any specialist benefit would
+           come from distillation alone, which the spec's ablation arm would then test).
+Prediction: GO in the middle layers (gain +0.10 to +0.20), weaker early and late; but cov_dom at k = 4 only ~0.3-0.45,
+           so even a domain-calibrated 4-expert student starts with less than half the routing mass: distillation
+           carries most of the recovery either way.
+Note on scale (amends my 2026-11-22 toy-MoE suggestion): Gemini's spec is right that a toy MoE trained from scratch
+           may route by syntax, not domain. A small REAL pretrained MoE (OLMoE-1B-7B, open data, ~4 GB at 4 bits) could
+           make Phase 1 runnable on the 3080 without the cloud; to be sized after Phase 0.
