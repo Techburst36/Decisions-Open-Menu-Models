@@ -1093,6 +1093,17 @@ Prediction (from 0B: an 8-token block reads ~5x the expert bytes of one token): 
            very high (verbatim copy) and short drafts win: draft 4 ~1.0-1.3x, draft 8 ~1.0x, 16 and 32 SLOWER than
            baseline (MiB/tok rises with width). gpt-oss may spend tokens in its reasoning channel before copying, which
            would shrink every gain.
+Result (2026-11-22, one run each, 128 tokens):
+           base      0.522 s/tok (1.91 tok/s)  832.8 MiB/tok  47.7% hit
+           draft 4   0.578 (0.90x)  988.8 MiB/tok  45.8% hit  1.21 tok/sweep  22/60 accepted (37%)  drafted 15/106 steps
+           draft 8   0.674 (0.77x) 1227.9 MiB/tok  43.1% hit  1.22 tok/sweep  23/112 (21%)
+           draft 16  0.797 (0.65x) 1503.5 MiB/tok  39.2% hit  1.22 tok/sweep  23/179 (13%)
+           draft 32  0.895 (0.58x) 1703.6 MiB/tok  37.9% hit  1.22 tok/sweep  23/268 (9%)
+Verdict:   Every width is SLOWER. Prediction right on direction and on 16/32, too optimistic on draft 4 (0.90x, not 1.0-1.3x).
+           Bytes per token climb with width (+19% at 4, +105% at 32), and rejected drafts also push hot experts out of the
+           cache (hit 47.7 -> 37.9%). Only ~23 tokens ever got accepted: gpt-oss spent most of the 128 tokens in its
+           reasoning channel, where the prompt has nothing to copy. Same conclusion as Buffalo's own n-gram study and 0B:
+           on gpt-oss, n-gram drafting stays OFF. Dense and MoE now behave as the physics said: 3.29x vs 0.58-0.90x.
 
 ## (pre-registered)  speed LADDER  speed vs quality frontier, and time to a VERIFIED answer (Wick's idea, 2026-11-21)
 Idea:      on tasks with a checker, a lossy setting is a verifiable bet: keep the answer if the tests pass, else escalate
