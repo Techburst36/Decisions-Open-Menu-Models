@@ -1010,6 +1010,14 @@ Config:    one decode step evaluated at K = 1, 2, 4, 8, 16, 32, 64 positions (ve
 Metric:    time(K) / time(1); K* = largest K with ratio <= 1.25. Descriptive, no pass/fail.
 Prediction: NOT flat: the 57-token prefill took ~6x one sweep, so K* ~ 8, set by CPU compute. If K* < 4, moving the
            streamed layers' compute to the 3080 is a prerequisite for any dense drafting.
+Result (2026-11-22, post-BIOS; prefill of K tokens used as the verify-shaped pass; --dense-stream --dense-cache-mb 5120
+           --gpu-layers 12; one run each; real token counts incl. template):
+           K = 2: 12.54 s | 5: 12.27 | 9: 12.39 | 17: 12.61 | 33: 15.03 (1.21x) | 65: 21.24 s (1.71x)
+Verdict:   Prediction WRONG, in the good direction: the curve is flat to ~17 tokens and K* (ratio <= 1.25) = 33. The old
+           57-token prefill (65.7 s) was pre-BIOS and is superseded. One sweep can check ~16-32 drafted tokens for the price
+           of one, so dense speedup is limited by ACCEPTANCE, not by verification cost: x accepted tokens per sweep ~ x-fold
+           speedup up to ~16. P1 (dense drafter shootout) is worth building; cap draft length at 16-32.
+           Caveats: single runs; prefill is a proxy for a verify pass (same batch shape, may differ in cache admission).
 
 ## (pre-registered)  speed 0B  expert-union capping (gpt-oss-120b, then Qwen3-30B-A3B)
 Step 1:    trace replay (free): record routing for 256 decode tokens; for blocks of K = 4/8/16 consecutive tokens,
