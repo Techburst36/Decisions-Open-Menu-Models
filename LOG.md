@@ -1198,6 +1198,13 @@ Idea:      distill one big MoE into small dense specialists (code / math / prose
            novelty: task-specific MoE pruning (Chen et al. 2022) and "Less is MoE: Trimming Experts in Domain-Specialist
            Language Models" (2026).
 Pilot seen (7 prompts, layer 13 only, prefill mass): within-domain top-8 sets share 4-6 experts, across domains 0.
+Pilot 2 (same 7 prompts, all 36 layers, prefill ~300-430 words each; Wick/Gemini script; NOT the verdict: 2 per domain):
+           routing-mass cosine within domain 0.79 (code) / 0.91 (math) / 0.86 (prose) vs across 0.04-0.15, in EVERY band
+           (early, middle, late), not just the middle. J@8 across domains ~0.00-0.03 vs within 0.46-0.68.
+           Mass held by the domain's top-4 experts/layer: code 28.5%, math 35.7%, prose 41.6%; top-16: 65-77%.
+           "math_plain" (math in words) vs notation-heavy math: cosine 0.46, vs prose 0.20: routing follows FORM
+           (notation, code tokens) at least as much as topic, so a specialist calibrated on one form of a domain may not
+           cover the other (the spec's hybrid-task cliff, seen at Phase 0). Layer 35 rows are a trace artifact (1 step).
 Phase 0:   gpt-oss-120b route traces, PREFILL only (steps >= 8), >= 10 prompts per domain of >= 200 tokens each,
            public sources (code: HumanEval/MBPP-style functions; math: GSM8K/MATH problems with worked solutions;
            prose: encyclopedia or news paragraphs). Tool: experiments/speed/domain_overlap.py.
