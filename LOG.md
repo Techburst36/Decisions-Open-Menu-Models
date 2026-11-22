@@ -988,6 +988,15 @@ Config:    CPU-only, --cache-mb 6144 (and 7168 if peak RSS stays < 10 GiB), othe
 Metric:    s/tok median of 3 at 256 tokens; byte-identical text to CPU 3 GiB expected (same path, only cache size).
 Line:      PASS if >= 1.5x the ORIGINAL 4e72850 baseline (<= 0.689 s/tok) AND >= 1.1x today's CPU 3 GiB (<= 0.530 s/tok).
 Prediction: ~0.50 s/tok (flash ~0.31 + compute 0.136 + mgmt ~0.06): passes both; ~2.0x over the original baseline.
+Result:    CPU-only, cache 6 GiB, 256 tokens: 0.536 / 0.513 / 0.499 s/tok, median 0.513 (1.95 tok/s). 800.8 MiB/tok
+           (-28% vs 3 GiB), 53.6% hit, compute 0.133, mgmt 0.061, flash 0.318 @ ~2,500 MiB/s. Peak RSS 9.55 GiB, 0 swaps.
+           Runs got faster in order (warming), so the median is mildly optimistic for a cold start.
+           BIOS confirmation at the original protocol (cache 3 GiB, 64 tokens): 0.600 s/tok vs 1.034 at 4e72850, with
+           IDENTICAL bytes (1,153.80 MiB/tok) and flash 2,745 vs 1,379 MiB/s: same work, read twice as fast. Confirmed.
+           Text identity vs the 3 GiB arm was not checked (only the summary lines were captured).
+Verdict:   PASS on both lines: 2.02x the original baseline (line 1.5x) and 1.14x today's CPU 3 GiB (line 1.1x). Prediction
+           correct. Of the 2.02x, ~1.72x is the BIOS change and ~1.17x the bigger cache. Best known config for gpt-oss-120b
+           on this desktop: CPU-only, --cache-mb 6144. Next: 7168 (RSS headroom ~2.4 GiB under WSL's 12 GB cap).
 
 ## (pre-registered)  speed L0b  MoE read path at the disk's ceiling
 Config:    run tools/bmoe-iobench IMMEDIATELY after a gpt-oss decode (same thermal state), 4 MiB and 1 MiB reads, 1-8 lanes.
