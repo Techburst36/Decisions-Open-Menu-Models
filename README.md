@@ -1,5 +1,9 @@
 # Decisions
 
+> **Current work (since 2026-11-21): the speed wall in Buffalo.** Start with [SPEED_WALL.md](SPEED_WALL.md):
+> status, best configs, what was learned, what is in progress, and the queue. The original decision-model / FPGA
+> research below is shelved; its results stay in LOG.md.
+
 Can a tiny decision model, picking from runtime menus instead of a fixed
 vocabulary, produce LLM-like output — and does running it on an FPGA turn
 decisions per second into capability?
