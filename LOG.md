@@ -1020,6 +1020,18 @@ Line:      kill-switch: if B <= 1.5k loses > 3 points pass@1 or fails the lossy 
            dropped (back to non-speculative MoE levers).
 Prediction: uncapped K = 8 blocks touch >= 3x the unique experts per layer of one token; B = 1.5k keeps quality on
            code; capped blocks beat AR on bytes per accepted token only if acceptance >= ~3.
+Variant P (parallel attempts; Wick's expert-batching idea, added 2026-11-22 before any trace exists): B independent
+           attempts at the SAME prompt (temp 0.8, seeds 1-8, 128 decode tokens, gpt-oss-120b top-4 and one code prompt),
+           decoded side by side, read each shared expert once. Replay with experiments/speed/route_overlap.py streams.
+           Metric: unique experts per layer at B = 1, 2, 4, 8 vs no-sharing (B x 4) and random (128(1-(1-4/128)^B)).
+           Line: parallel attempts are worth building if B = 8 needs <= 3.0x the expert bytes of one attempt (no cache).
+           Prediction: ~4-5x at B = 8 (same-prompt streams overlap more than random, ~7.0x, but not 3x).
+Prior from archived traces (descriptive, 2026-07-15 phone runs, ONE stream, consecutive-token blocks, no cache):
+           gpt-oss-120b top-2: K = 8 block touches 10.3 unique experts/layer (no-sharing 16, random 15.2) = 5.1x the
+           bytes of one token; K = 16: 8.1x. Qwen3-30B top-6: K = 8 = 4.0x, K = 16 = 5.5x. So an 8-token verify on
+           gpt-oss must accept > ~5 tokens per sweep just to break even on expert bytes (before cache hits), which fits
+           Buffalo's measured n-gram/MTP losses.
+
 
 ## (pre-registered)  speed P1-dense  lossless drafter shootout on Llama-3.3-70B
 Arms:      baseline AR; --ngram / store (m4 rule, prompt + session); Llama-3.2-1B Q4 resident draft model (same
