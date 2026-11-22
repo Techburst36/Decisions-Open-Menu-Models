@@ -1081,7 +1081,10 @@ Gates (2026-11-22, Neon, commits eb2644e..2d1ccba on m4-speed-wall, zero llama.c
            Seen in passing (gate runs, NOT the P1 verdict): edit prompt, 64 tokens: draft-1b 1.293 s/tok and hybrid
               1.305 s/tok vs base 10.772 (~8.3x), 7 sweeps for 64 tokens.
 Amendment 2 (2026-11-22, before the P1 matrix; line unchanged):
-           (a) ALL arms, base included, run at --gpu-layers 11 (G2), so the comparison stays like-for-like.
+           (a) Each arm runs at ITS best fitting placement: base and ngram at --gpu-layers 12 (no drafter in VRAM),
+               draft-1b and hybrid at 11 (G2). Headline speedups are vs base at 12, so the baseline is not handicapped.
+               Base at 11 also runs on 4 prompts (2 code, 2 edit) to report the like-for-like ratio and the cost of
+               the lost layer. (Revised the same day on Gemini's point, still before any matrix run.)
            (b) Near-tie rule: a first divergence with base gap < 0.05 passes automatically; 0.05-0.15 passes only if a
                no-speculation control (base --ubatch 1, or --draft 1/2 with zero rollbacks) reproduces the same flip;
                otherwise, and always above 0.15, it is a bug and the arm's numbers do not count. Reported per prompt.
