@@ -1214,6 +1214,12 @@ Pilot 3 (one C++ sample: first 120 lines of Buffalo's session.cpp, newlines flat
 Known biases in pilots 1-3 (fix before the verdict run): same-form prompt pairs inflate within-domain similarity;
            the gpt-oss chat template (identical system block) is counted after step 8 and inflates every similarity;
            within pairs are single-vs-single but cross pairs merged-vs-merged; layer 35 has 1 step and must be dropped.
+Verdict-run protocol (fixed 2026-11-22, before tracing): experiments/speed/phase0_family.py. 36 prompts from public
+           data, 12 per domain, each domain spread over forms (code: python/js/cpp/java/go/rust from HumanEvalPack; math:
+           GSM8K words, MATH LaTeX; prose: Wikipedia, CNN/DailyMail, TinyStories), >= 250 words each. Template positions
+           (measured from a 1-character prompt) and the last 8 positions excluded; last layer dropped; single-vs-single.
+           "within" in the GO line = mean over ANY two prompts of the same domain (within-form and cross-form averaged);
+           within-form and cross-form also reported separately. Run only when no benchmark is running.
 Phase 0:   gpt-oss-120b route traces, PREFILL only (steps >= 8), >= 10 prompts per domain of >= 200 tokens each,
            public sources (code: HumanEval/MBPP-style functions; math: GSM8K/MATH problems with worked solutions;
            prose: encyclopedia or news paragraphs). Tool: experiments/speed/domain_overlap.py.
