@@ -965,6 +965,29 @@ Amendment (before A's result): B' is replaced by two engineering arms, each its 
            Line for C and D unchanged: >= 1.5x CPU-only at 256 tokens, ppl within 0.5%.
            Prediction: D ~0.65-0.70 s/tok (~1.5x, right at the line); C alone ~0.80-0.85 s/tok; exclusive caching +3-8
            points combined hit rate (from the gpt-oss replay curve).
+Result (2026-11-22, after the BIOS update + DF C-states off + PCIe ASPM off; 256 tokens x 3, medians; 0 swaps):
+           CPU-only (cache 3 GiB)      0.583 s/tok (1.72 tok/s)  compute 0.136  mgmt 0.040  flash 0.404 @ 2,742 MiB/s
+                                       1,107.8 MiB/tok, 37.4% hit, peak RSS 7.0 GiB
+           A  (GPU dense, RAM 6 GiB)   0.631 s/tok (0.92x)       compute 0.258  mgmt 0.063  flash 0.312 @ 2,556 MiB/s
+                                       797.2 MiB/tok, 53.8% hit, peak RSS 8.4 GiB
+           B  (GPU dense, VRAM 5.5 +   0.582 s/tok (1.00x)       compute 0.260  mgmt 0.044  flash 0.276 @ 2,777 MiB/s
+               RAM 6 GiB)              767.2 MiB/tok, RAM hit 15.5% (VRAM hit not captured), peak RSS 8.5 GiB
+           Perplexity check did not run: the 2,973-token text exceeds -c 2048 (script error). Moot for this verdict.
+Verdict:   FAIL (A 0.92x, B 1.00x vs 1.5x). Arm A isolates the cause: with ZERO expert uploads, putting the dense backbone on
+           the GPU still raises compute 0.136 -> 0.258 s/tok (+122 ms). Per-layer CPU<->GPU hand-offs (36 layers, WSL2)
+           cost more than the small dense matmuls they move. On this box the 3080 is a net loss for gpt-oss decode.
+           Big side finding (not pre-registered; needs one confirmation): the SAME CPU-only command went from 1.034 to
+           0.583 s/tok and flash from ~1,380 to ~2,740 MiB/s after the BIOS changes. Different token counts (64 vs 256),
+           but the I/O rate is directly comparable: the MoE read path now runs at the dense path's ~2.9 GB/s. Likely cause:
+           NVMe link power states (ASPM) or DF C-states. This also closes L0b's question (ratio now ~0.93): no ring-slot
+           port needed.
+
+## (pre-registered)  speed L0a-3  CPU-only with the larger RAM cache (the arm L0a-2 left out)
+Config:    CPU-only, --cache-mb 6144 (and 7168 if peak RSS stays < 10 GiB), otherwise identical to L0a-2's CPU arm.
+           Also re-run the CPU 3 GiB arm once with -n 64 to confirm the BIOS effect against the 4e72850 baseline (1.034).
+Metric:    s/tok median of 3 at 256 tokens; byte-identical text to CPU 3 GiB expected (same path, only cache size).
+Line:      PASS if >= 1.5x the ORIGINAL 4e72850 baseline (<= 0.689 s/tok) AND >= 1.1x today's CPU 3 GiB (<= 0.530 s/tok).
+Prediction: ~0.50 s/tok (flash ~0.31 + compute 0.136 + mgmt ~0.06): passes both; ~2.0x over the original baseline.
 
 ## (pre-registered)  speed L0b  MoE read path at the disk's ceiling
 Config:    run tools/bmoe-iobench IMMEDIATELY after a gpt-oss decode (same thermal state), 4 MiB and 1 MiB reads, 1-8 lanes.
