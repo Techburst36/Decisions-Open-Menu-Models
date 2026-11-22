@@ -1104,6 +1104,10 @@ Verdict:   Every width is SLOWER. Prediction right on direction and on 16/32, to
            cache (hit 47.7 -> 37.9%). Only ~23 tokens ever got accepted: gpt-oss spent most of the 128 tokens in its
            reasoning channel, where the prompt has nothing to copy. Same conclusion as Buffalo's own n-gram study and 0B:
            on gpt-oss, n-gram drafting stays OFF. Dense and MoE now behave as the physics said: 3.29x vs 0.58-0.90x.
+Closure run (256 tokens, --ngram-min-match 5; my prediction before it: draft 4 ~0.95-1.05x, draft 8 slightly < 1):
+           base 0.512 s/tok (867.7 MiB/tok, 48.9% hit); draft 4: 0.569 (0.90x), 37/78 accepted (47%), drafted 20/219 steps,
+           973.1 MiB/tok; draft 8: 0.635 (0.81x), 40/136 (29%), 1,105.3 MiB/tok. Prediction too optimistic again. Even
+           the strict gate stays below the ~45-60% break-even acceptance on this model. MoE n-gram drafting: CLOSED.
 
 ## (pre-registered)  speed LADDER  speed vs quality frontier, and time to a VERIFIED answer (Wick's idea, 2026-11-21)
 Idea:      on tasks with a checker, a lossy setting is a verifiable bet: keep the answer if the tests pass, else escalate
