@@ -1033,9 +1033,8 @@ Testbed:   exp 03's typed list DSL (16 list ops, 7 reducers), programs of <= 5 o
            END/PAD), 5 visible examples = checker, 10 hidden tests = judge (never used at selection). Same train/test split.
 Baselines (already measured, 4.8M AR): greedy 54.3%; repair <= 100 on visible tests 74.2% (median 16 decodes);
            visible-check N = 64 73.5%; hidden-test ceiling at N = 64 85.2%.
-Model:     ~4.8M bidirectional transformer over [encoded examples ; current draft of all slots ; per-slot checker
-           features (which visible examples fail, and the first op whose intermediate value differs from... nothing:
-           only pass/fail per example, since the checker does not know the true program)]. One forward pass outputs a
+Model:     ~4.8M bidirectional transformer over [encoded examples ; current draft of all slots ; checker features
+           (pass/fail per visible example; the checker knows only the examples, never the true program)]. One forward pass outputs a
            distribution for EVERY slot; slots are sampled in parallel (temperature 0.7). Start draft = all MASK.
 Training:  equal data and steps to the AR model. Drafts = noised references and (after warm-up) the model's own drafts.
            Target arms:
