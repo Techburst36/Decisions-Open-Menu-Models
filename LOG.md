@@ -1190,49 +1190,6 @@ Next if L1 passes: 08b measure DSL coverage on real tasks (what share of MBPP/Hu
            the Buffalo hybrid (giant writes the skeleton, refiner fills slots), scored by the LADDER's time to a verified
            answer and its quality rule.
 
-## (pre-registered)  side: MoE->dense family, Phase 0 (Wick's idea; spec written with Gemini, 2026-11-22)
-Idea:      distill one big MoE into small dense specialists (code / math / prose), each the size of the MoE's active
-           parameters, calibrated and distilled on its own domain. Reference: Kim et al., "Pruning and Distilling
-           Mixture-of-Experts into Dense Language Models", arXiv 2605.28207 (NeurIPS 2026 oral; verified): the dense FFN
-           is a concatenation of k selected experts per layer, then distillation. Prior art to check before claiming
-           novelty: task-specific MoE pruning (Chen et al. 2022) and "Less is MoE: Trimming Experts in Domain-Specialist
-           Language Models" (2026).
-Pilot seen (7 prompts, layer 13 only, prefill mass): within-domain top-8 sets share 4-6 experts, across domains 0.
-Pilot 2 (same 7 prompts, all 36 layers, prefill ~300-430 words each; Wick/Gemini script; NOT the verdict: 2 per domain):
-           routing-mass cosine within domain 0.79 (code) / 0.91 (math) / 0.86 (prose) vs across 0.04-0.15, in EVERY band
-           (early, middle, late), not just the middle. J@8 across domains ~0.00-0.03 vs within 0.46-0.68.
-           Mass held by the domain's top-4 experts/layer: code 28.5%, math 35.7%, prose 41.6%; top-16: 65-77%.
-           "math_plain" (math in words) vs notation-heavy math: cosine 0.46, vs prose 0.20: routing follows FORM
-           (notation, code tokens) at least as much as topic, so a specialist calibrated on one form of a domain may not
-           cover the other (the spec's hybrid-task cliff, seen at Phase 0). Layer 35 rows are a trace artifact (1 step).
-Pilot 3 (one C++ sample: first 120 lines of Buffalo's session.cpp, newlines flattened by tr, so form is doubly odd):
-           cosine vs the two typed-Python prompts 0.42 / 0.53, vs math 0.13, vs prose 0.17 (mid layers similar).
-           Reading: a shared "code" region exists across languages (3-4x closer to code than to math/prose), but
-           language/form splits it roughly in half, the same size of split as math_plain vs notation math (0.46).
-           So a specialist needs calibration data spanning languages and forms. Caveats: one sample, header-heavy,
-           newlines removed; the planned run keeps newlines and uses function bodies.
-Known biases in pilots 1-3 (fix before the verdict run): same-form prompt pairs inflate within-domain similarity;
-           the gpt-oss chat template (identical system block) is counted after step 8 and inflates every similarity;
-           within pairs are single-vs-single but cross pairs merged-vs-merged; layer 35 has 1 step and must be dropped.
-Verdict-run protocol (fixed 2026-11-22, before tracing): experiments/speed/phase0_family.py. 36 prompts from public
-           data, 12 per domain, each domain spread over forms (code: python/js/cpp/java/go/rust from HumanEvalPack; math:
-           GSM8K words, MATH LaTeX; prose: Wikipedia, CNN/DailyMail, TinyStories), >= 250 words each. Template positions
-           (measured from a 1-character prompt) and the last 8 positions excluded; last layer dropped; single-vs-single.
-           "within" in the GO line = mean over ANY two prompts of the same domain (within-form and cross-form averaged);
-           within-form and cross-form also reported separately. Run only when no benchmark is running.
-Phase 0:   gpt-oss-120b route traces, PREFILL only (steps >= 8), >= 10 prompts per domain of >= 200 tokens each,
-           public sources (code: HumanEval/MBPP-style functions; math: GSM8K/MATH problems with worked solutions;
-           prose: encyclopedia or news paragraphs). Tool: experiments/speed/domain_overlap.py.
-Metrics:   per layer: within- vs across-domain routing-mass overlap; cov_dom vs cov_gen = share of a held-out prompt's
-           routing mass covered by the top-k (k = 4, what an active-size dense student keeps) experts picked from its
-           own domain's other prompts vs from all other prompts. gain = cov_dom - cov_gen prices the structural value
-           of domain calibration (the spec's Phase 1 ablation) for free. Report early / middle / late thirds.
-Lines:     GO if in the middle third: across <= within - 0.20 AND gain >= +0.10.
-           NO-GO for domain calibration if gain < +0.05 in both middle and late thirds (then any specialist benefit would
-           come from distillation alone, which the spec's ablation arm would then test).
-Prediction: GO in the middle layers (gain +0.10 to +0.20), weaker early and late; but cov_dom at k = 4 only ~0.3-0.45,
-           so even a domain-calibrated 4-expert student starts with less than half the routing mass: distillation
-           carries most of the recovery either way.
-Note on scale (amends my 2026-11-22 toy-MoE suggestion): Gemini's spec is right that a toy MoE trained from scratch
-           may route by syntax, not domain. A small REAL pretrained MoE (OLMoE-1B-7B, open data, ~4 GB at 4 bits) could
-           make Phase 1 runnable on the 3080 without the cloud; to be sized after Phase 0.
+## Note  2026-11-22  MoE->dense family moved to its own repo
+The MoE->dense specialist-family project (Phase 0 pre-registration, pilots 1-3, verdict-run protocol, scripts) now
+lives in github.com/Techburst36/Moe-dense (LOG.md there). Nothing about it is tracked here any more.
