@@ -1065,6 +1065,14 @@ Metric:    accepted tokens per sweep and wall-clock tok/s, per slice.
 Line:      PASS if the best arm >= 2.0x baseline wall-clock on the code slices. Store vs fault-localized store
            (no copying inside traceback-flagged lines) reported on the repair slice: worth keeping if >= +10% tok/s.
 Prediction: store ~1.3-1.8x on cold code, ~2-3x on repair; 1B drafter ~2-2.5x on code, ~1.5x on prose; hybrid best.
+Pilot (2026-11-22, NOT the full P1: one code-EDIT prompt, 109-token prompt, 64 greedy tokens, one run each):
+           baseline 10.190 s/tok (0.098 tok/s); --ngram --draft 8: 3.839 s/tok (0.260 tok/s) = 2.65x.
+           2.67 tokens per verify sweep (24 sweeps for 64 tokens); drafted on 7 of 24 steps (29%), 40/51 drafts accepted
+           (78%), i.e. ~6.7 tokens per drafted sweep; the other 17 sweeps decoded plainly. Drafting cost ~0 s/token.
+           Reading: on dense streaming the copy rule works exactly as 0A predicted; the limit is COVERAGE (71% of sweeps had
+           no match), not acceptance or verify cost. Levers: a lower --ngram-min-match, a draft cap above 8 (0A is flat to
+           ~17-33; the cap of 8 is a code limit, "an evidence boundary"), and a resident drafter for unmatched steps.
+           Output identity vs baseline not yet checked.
 
 ## (pre-registered)  speed LADDER  speed vs quality frontier, and time to a VERIFIED answer (Wick's idea, 2026-11-21)
 Idea:      on tasks with a checker, a lossy setting is a verifiable bet: keep the answer if the tests pass, else escalate
