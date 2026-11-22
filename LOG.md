@@ -1076,7 +1076,8 @@ Pilot (2026-11-22, NOT the full P1: one code-EDIT prompt, 109-token prompt, 64 g
            --ngram-min-match 2 (same prompt, one run): 3.441 s/tok = 2.96x baseline; 3.05 tokens/sweep; 43/52 accepted
            (83%); still 7 of 21 steps drafted. 52 drafts over 7 drafted steps = ~7.4 per step, i.e. drafts mostly hit the
            cap of 8: the --draft cap is binding on copy steps. Raising it (0A flat to ~17-33) is the next cheap lever.
-           --draft 32 is ACCEPTED by this build (the docs' max of 8 is stale). Same prompt, 64 tokens, one run each:
+           CORRECTION: --draft 32 runs only because Wick patched draft_max_limit 8 -> 64 in core/include/bmoe/config.h
+           (local, uncommitted at the time). This IS a code change. Same prompt, 64 tokens, one run each:
              draft 32, min-match 3: 3.530 s/tok = 2.89x; 3.05 tok/sweep; 43/78 accepted (55%); drafted 4 of 21 steps
              draft 32, min-match 2: 3.096 s/tok = 3.29x; 3.56 tok/sweep; 46/79 accepted (58%); drafted 4 of 18 steps
            Best lossless so far: 3.29x (0.098 -> 0.323 tok/s). Longer drafts take bigger bites on copy stretches (~11.5
@@ -1084,6 +1085,14 @@ Pilot (2026-11-22, NOT the full P1: one code-EDIT prompt, 109-token prompt, 64 g
            Now 14 of 18 sweeps are plain single-token steps (the NEW text: the type hints): the remaining ceiling on this
            prompt is set by steps the store cannot draft. That is the resident drafter's job (1B, same tokenizer).
            Caveat: -n 64 likely truncates the function; a 128-token run would include more copy-heavy body.
+
+## (pre-registered)  speed P1-moe-pilot  --ngram draft width on gpt-oss-120b (same edit prompt; Gemini's sweep)
+Config:    CPU-only, cache 6 GiB, greedy, -n 128; --ngram --ngram-min-match 2 at --draft 4 / 8 / 16 / 32 vs no drafting.
+Metric:    s/tok, MiB/tok, tokens per sweep. Descriptive pilot; one run each.
+Prediction (from 0B: an 8-token block reads ~5x the expert bytes of one token): drafting helps only where acceptance is
+           very high (verbatim copy) and short drafts win: draft 4 ~1.0-1.3x, draft 8 ~1.0x, 16 and 32 SLOWER than
+           baseline (MiB/tok rises with width). gpt-oss may spend tokens in its reasoning channel before copying, which
+           would shrink every gain.
 
 ## (pre-registered)  speed LADDER  speed vs quality frontier, and time to a VERIFIED answer (Wick's idea, 2026-11-21)
 Idea:      on tasks with a checker, a lossy setting is a verifiable bet: keep the answer if the tests pass, else escalate
