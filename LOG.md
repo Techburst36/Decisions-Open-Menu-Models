@@ -1071,6 +1071,20 @@ Amendment 1 (2026-11-22, before any P1 code; line unchanged; full spec in experi
            (first 8), 4 edits + 4 repairs, 6 prose. Exactness gate: identical to base at temp 0, or first divergence on
            a near-tie (target top-2 logit gap < 0.05), else the arm's numbers do not count. Fault-localized store moved
            to a later follow-up.
+Gates (2026-11-22, Neon, commits eb2644e..2d1ccba on m4-speed-wall, zero llama.cpp diffs):
+           G1 tokenizer parity PASS (vocab 128256, bos/eos/eot match; mismatch refused at load).
+           G2 VRAM: FAIL at --gpu-layers 12 (256 MiB headroom, +72 MiB Windows shared spill); PASS at 11 (726-737 MiB
+              headroom, no spill). G4 ctest 43/43 PASS incl. hybrid lazy catch-up test (matches full prefill, max diff 0).
+           G3 identity (-n 64, gl 11): edit prompt IDENTICAL for draft-1b and hybrid (min base gap 1.51). Prose: both
+              diverge at step 5 on a 0.066 gap (just above 0.05). Controls show it is batch-width FP drift, not a bug:
+              base --ubatch 1 (no drafter at all) flips the same token; --draft 1/2 shift the gap by -0.005/-0.025.
+           Seen in passing (gate runs, NOT the P1 verdict): edit prompt, 64 tokens: draft-1b 1.293 s/tok and hybrid
+              1.305 s/tok vs base 10.772 (~8.3x), 7 sweeps for 64 tokens.
+Amendment 2 (2026-11-22, before the P1 matrix; line unchanged):
+           (a) ALL arms, base included, run at --gpu-layers 11 (G2), so the comparison stays like-for-like.
+           (b) Near-tie rule: a first divergence with base gap < 0.05 passes automatically; 0.05-0.15 passes only if a
+               no-speculation control (base --ubatch 1, or --draft 1/2 with zero rollbacks) reproduces the same flip;
+               otherwise, and always above 0.15, it is a bug and the arm's numbers do not count. Reported per prompt.
 Pilot (2026-11-22, NOT the full P1: one code-EDIT prompt, 109-token prompt, 64 greedy tokens, one run each):
            baseline 10.190 s/tok (0.098 tok/s); --ngram --draft 8: 3.839 s/tok (0.260 tok/s) = 2.65x.
            2.67 tokens per verify sweep (24 sweeps for 64 tokens); drafted on 7 of 24 steps (29%), 40/51 drafts accepted
