@@ -1,4 +1,4 @@
-# Speed wall: handoff (state as of 2026-11-22)
+# Speed wall: handoff (state as of 2026-11-23)
 
 Start here if you are picking up the Buffalo speed work. Every number below comes from `LOG.md`, where each
 experiment's pre-registration, result and verdict are written, newest at the bottom. The search terms in
@@ -23,7 +23,7 @@ The rules:
 | --- | --- | --- | --- | --- |
 | gpt-oss-120b MXFP4 (MoE) | 1.034 s/tok | **0.513 s/tok (2.02x)** | BIOS fix (1.72x) + `--cache-mb 6144`, CPU-only | yes |
 | Llama-3.3-70B Q4_K_M (dense) | 10.19 s/tok | **3.10 s/tok (3.29x)** on a code edit | `--ngram --draft 32 --ngram-min-match 2` (draft cap patched 8 -> 64) | yes |
-| Llama-3.3-70B + 1B drafter | 10.77 s/tok | ~1.29 s/tok (~8.3x), gate run only | Llama-3.2-1B Q8_0 resident drafter, gl 11 | yes (gated) |
+| Llama-3.3-70B + 1B drafter | 10.92 s/tok wall | **1.50 s/tok wall (7.27x)** on 16 code prompts [P1 batch 1] | `--draft-model` Llama-3.2-1B Q8_0, `--draft 32 --draft-tau 0.10`, gl 11 | yes (gated) |
 
 ## What has been learned
 
