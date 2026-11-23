@@ -1112,6 +1112,13 @@ Verdict:   PASS by a wide margin. On the 14 prompts that pass every gate: draft-
            "hybrid best" WRONG: at --ngram-min-match 2 the store preempts the 1B with short drafts (e.g. 3-token copies,
            or stale buggy lines on repairs), so hybrid < draft-1b on both slices. The store adds nothing over the 1B here.
            Best lossless result so far: Llama-3.3-70B from 10.9 to 1.50 s/tok wall on code (0.09 -> 0.67 tok/s).
+Amendment 3 (2026-11-23, after batch 1, BEFORE batch 2; batch-1 classifications stay as recorded):
+           (a) Batch 2 (6 prose) runs base (gl 12) and draft-1b (gl 11) only: hybrid lost to draft-1b on every code slice
+               and ngram barely fires on prose; this saves ~2.5 h and does not bias the two arms that remain.
+           (b) Gate 3 for batch 2 onward: the 0.15 hard cap is replaced by "any first divergence with base gap >= 0.05
+               passes only if a no-speculation control (wide-batch prefill probe of the exact base prefix, or --ubatch 1)
+               reproduces the same flip". Reason: batch 1 measured 0.175 max drift between base gl 11 and gl 12 with no
+               drafter, so a fixed 0.15 cap flags this model's own noise. Divergences not reproduced remain bugs.
 Pilot (2026-11-22, NOT the full P1: one code-EDIT prompt, 109-token prompt, 64 greedy tokens, one run each):
            baseline 10.190 s/tok (0.098 tok/s); --ngram --draft 8: 3.839 s/tok (0.260 tok/s) = 2.65x.
            2.67 tokens per verify sweep (24 sweeps for 64 tokens); drafted on 7 of 24 steps (29%), 40/51 drafts accepted
