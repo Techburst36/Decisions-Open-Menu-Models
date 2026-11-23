@@ -1088,6 +1088,30 @@ Amendment 2 (2026-11-22, before the P1 matrix; line unchanged):
            (b) Near-tie rule: a first divergence with base gap < 0.05 passes automatically; 0.05-0.15 passes only if a
                no-speculation control (base --ubatch 1, or --draft 1/2 with zero rollbacks) reproduces the same flip;
                otherwise, and always above 0.15, it is a bug and the arm's numbers do not count. Reported per prompt.
+Result, batch 1 (2026-11-23, Neon; 16 code prompts = 8 HumanEval generation + 4 edits + 4 repairs; -n 128, greedy;
+           base and ngram at gl 12, draft-1b and hybrid at gl 11 + Llama-3.2-1B Q8_0; one run each):
+           Pooled (wall-clock incl. prefill / decode only, vs base at gl 12; base 10.916 s/tok wall, 10.608 decode):
+             ngram     1.98x / 2.04x   2.08 tok/sweep
+             draft-1b  7.27x / 8.83x   9.71 tok/sweep   1B acceptance 62%
+             hybrid    6.27x / 7.37x   8.17 tok/sweep
+           By slice (decode): code generation: ngram 1.31x, draft-1b 7.08x, hybrid 5.63x;
+             edit/repair: ngram 4.29x, draft-1b 11.44x, hybrid 10.30x (repairs alone: draft-1b 12.9x, up to 15.2x).
+           base at gl 11 vs gl 12 (4 prompts): +0.78% s/tok, identical outputs. Like-for-like ratios differ by < 1%.
+           Gates: ngram 16/16 pass. draft-1b and hybrid: 14/16 pass (incl. two near-ties: auto and control-reproduced).
+             code_07: first divergence on a 0.1635 gap: above the 0.15 cap, so by amendment 2 a FAIL and its numbers do not
+               count, although a no-speculation wide-batch probe of the base prefix reproduces the flip (gl 12 and gl 11).
+             repair_00: identical for 113 tokens; base stops on EOG there and the arms continue; base's EOG gap was not
+               emitted, so the case is unmeasured and excluded. (The no-speculation probe reproduces it too.)
+             Measured drift with NO drafter: base gl 11 vs gl 12 p95 0.137, max 0.175: the 0.15 cap sits inside this
+               model's own batch/placement noise. Not changed retroactively.
+           VRAM: hybrid zero spill. draft-1b: min free 191 MiB and +70 MiB shared during a Windows desktop spike
+             (16:43-17:02); this breaches the 300 MiB gate transiently. It can only slow the arm, so speeds are not inflated.
+Verdict:   PASS by a wide margin. On the 14 prompts that pass every gate: draft-1b 7.27x wall / 8.84x decode (line 2.0x);
+           ngram 2.01x wall. Predictions: ngram on cold code 1.3x correct; ngram on repair 2-3x predicted, got ~4x;
+           1B drafter 2-2.5x predicted, got ~7x on generation and ~11x on edit/repair (WRONG, far too pessimistic);
+           "hybrid best" WRONG: at --ngram-min-match 2 the store preempts the 1B with short drafts (e.g. 3-token copies,
+           or stale buggy lines on repairs), so hybrid < draft-1b on both slices. The store adds nothing over the 1B here.
+           Best lossless result so far: Llama-3.3-70B from 10.9 to 1.50 s/tok wall on code (0.09 -> 0.67 tok/s).
 Pilot (2026-11-22, NOT the full P1: one code-EDIT prompt, 109-token prompt, 64 greedy tokens, one run each):
            baseline 10.190 s/tok (0.098 tok/s); --ngram --draft 8: 3.839 s/tok (0.260 tok/s) = 2.65x.
            2.67 tokens per verify sweep (24 sweeps for 64 tokens); drafted on 7 of 24 steps (29%), 40/51 drafts accepted
