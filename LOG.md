@@ -2188,3 +2188,71 @@ Verdict:   PARTIAL PASS (2/4 strict pre-registered gates: M1 PASS, M2 PASS 3/3, 
               geometry with anchored b(q_t) avoids partition-function scale-gaming completely. Next clean step (when ready):
               broad multi-domain S2 conversion + token-level/contrastive projector training for high-accuracy arbitrary
               multi-token menu calibration.
+
+## (pre-registered)  12b_biencoder_ceiling  frozen-encoder capacity (B1) vs. symmetric late-interaction S2 (B2) on Qwen2.5-0.5B (2026-11-27)
+Question:  Are 11b P2's tail-corruption wall (0.70-0.74 AUC at L=4/8/16), low Case A valid pick rate (8.1%), and
+           HellaSwag flatline (29.0%, -0.2 pp blind drop) caused by frozen-encoder capacity (fixed by Arm B1:
+           trainable Option-LoRA on layers 18..23 + 1-layer bidirectional option block + 3x denser training), OR by
+           single-vector bi-encoder compression (fixed by Arm B2: symmetric M=8 context queries x L option token keys
+           with length-invariant O->Q soft-min tail veto)?
+Backbone:  Exact 11b cached Qwen/Qwen2.5-0.5B (rev 060db6499f32faf8b98477b0a26969ef7d8b9987, 494.03M BF16, d=896,
+           V=151,936, frozen W_vocab: max |grad W_vocab| == 0.0).
+           - Context trunk warm-start: load context LoRA (r=16, alpha=32, dropout=0.05 on all 7 projections; 8.798M
+             params) and linear b(q_t) (897 params) from 11b runs/p1_s2_convert/model.pt (seed 0, WT103 val norm NLL
+             2.7257, E[sum p]=0.9976). Keep exact ChunkedS2BCELoss L_tok active throughout (total_loss = L_tok + 1.0*L_opt).
+           - Shared upgraded option encoder (E_opt_shared, identical across B1 and B2):
+             1. Frozen layers 0..17 (adapter_mode="none", torch.no_grad(), BF16; zero activation memory, zero ctx-LoRA
+                leakage).
+             2. Trainable layers 18..23 with disjoint Option-LoRA (r=8, alpha=16, dropout=0.05 on all 7 projections,
+                grad-checkpointed across layers 18..23 to keep peak VRAM <= 7.5 GB) + frozen final RMSNorm.
+             3. Frozen-base per-dim standardization (h_mean, h_std from 128 WT103 train batches) -> Linear(896->256) +
+                learned relative-position embedding (pos / max(L_true - 1, 1) via 2-layer MLP 1->64->256) -> 1-layer
+                Pre-LN bidirectional self-attention + MLP block (d=256, 4 heads, dropout=0.1, padding-masked).
+Datasets:  Exact 11b wikitext-103-raw-v1 train/val splits, WikiSpanIndex (train-only for training, val-only for eval),
+           and 100% zero-shot HellaSwag-500 & ARC-Easy-500 (NEVER used in training).
+Training:  3,000 optimizer steps on wikitext-103 train only (seq_len=256, B=4, grad_accum=2 -> 2,048 tok/step; AdamW
+           cosine with 5% warmup, wd=0.01 on >=2D matrices excl. b_head, wd=0.0 on all 1D/0D/bias/scalar params;
+           trunk LoRA + b_head lr=5e-5, Option-LoRA + E_opt bidir block + scoring head lr=1.5e-4; seed=0).
+           - 3x denser unpadded span menus: P=8 cuts/seq (32 cuts/micro-batch, 64 cuts/step -> 192,000 cuts / 768,000
+             cut-length pairs over 3,000 steps). At each cut and L in {2,4,8,16}: encode 7 explicit spans (1 true +
+             3 same-first-token real train spans + 3 right-prefix/wrong-tail spans; 6,720 unpadded option tok/micro-batch)
+             + 9 free in-batch random real negatives from distinct cuts of the same L (exact-string deduplicated vs
+             truth; exact 1:15 prior, b_opt init -log(15)).
+Arms:      Two strictly controlled arms (identical backbone warm-start, Option-LoRA, bidir block, data, and seeds):
+           - Arm B1 (b1_single_vec_optlora — Capacity & Bidirectionality Control): masked learned attention pooling
+             over d=256 bidirectional option states -> 2-layer residual MLP (256 -> 896) -> RMSNorm (gain init to
+             W_vocab RMS); single-vector S2 logit s_m = q_t · e_m + b_opt, p_m = sigmoid(s_m).
+           - Arm B2 (b2_late_inter_s2 — Symmetric Bidirectional Late-Interaction S2): context 2-layer residual MLP
+             (896 -> 896 -> 8*128) + per-query RMSNorm -> Q_t in R^{8x128}; precomputable option Linear(256->128) +
+             per-token RMSNorm -> K_m in R^{Lx128}; A = (Q_t K_m^T)/sqrt(128), u_i = max_r A_{r,i}, v_r = max_i A_{r,i};
+             c_cov = mean_r(v_r), c_end = mean_i(u_i), c_veto = -(1/4)*(logsumexp_i(-4*u_i) - log L_true);
+             s_m = alpha_q*c_cov + alpha_k*c_end + alpha_min*c_veto + b_opt, p_m = sigmoid(s_m).
+Config:    experiments/12b_biencoder_ceiling/: model.py, train.py, eval.py.
+Metrics & Pass/Fail Lines (fixed before running; prereg committed before training):
+           1. Metric 1 — Hardened S2 Zero-Tax Guardrail (wikitext-103 full val 261,120 pos + 11b M2 n=10,000 cuts):
+              - PASS if norm S2 NLL <= 1.01 x P1 (2.7530) AND E[sum p] in [0.95, 1.05] AND Uniform variable-K drift
+                <= 2.0 pp AND Hard-Ban (P_P0 >= 0.50) AUROC >= 0.98.
+           2. Metric 2 — Breaking the Tail-Coherence & Mixed-Menu Wall (exact 11b M3 cuts & val-only decoys, n=2,000):
+              - Trained L in {2,4,8,16}: PASS if mean Top-1 >= 60.0% AND mean Overall AUROC >= 0.92 AND Tail-Corruption
+                AUROC >= 0.85 at ALL THREE of L=4, 8, 16 AND prefix-blind drop >= 45.0 pp.
+              - Zero-Shot Unseen L in {3,6,12,24}: PASS if mean Overall AUROC >= 0.90 AND mean Tail-Corruption AUROC
+                >= 0.82 (report L=24 explicitly).
+              - 24-Span Mixed Menu (L in {2,4,8,16}, Cases A/B/C, 500 dev / 2,000 test): PASS if Case A valid pick
+                >= 50.0% AND Case B corrupted-L=16 rejection >= 90.0% AND Case C all-decoy NULL >= 85.0%.
+           3. Metric 3 — Zero-Shot Arbitrary Decision Transfer (HellaSwag-500 & ARC-Easy-500, assert order_diff == 0):
+              - HellaSwag-500: PASS if Top-1 >= 36.0% AND prefix-blind drop >= 7.0 pp AND NULL deletion AUROC
+                (1 - sum p primary; also log 1 - max p) >= 0.72.
+              - ARC-Easy-500: PASS if Top-1 >= 42.0% AND prefix-blind drop >= 12.0 pp.
+           4. Metric 4 — Capacity vs. Representation Decision Gate (B2 vs. B1, Architectural Selection for 12a):
+              - Decision Rule: If B2 beats B1 by >= +3.0 pp on mean Tail-Corruption AUROC across L in {4,8,16,24} OR
+                >= +3.0 pp on HellaSwag-500 Top-1 while passing M1, B2 (symmetric late-interaction S2) wins for 12a;
+                otherwise B1 (single-vector Option-LoRA) wins on simplicity.
+Prediction: Both B1 and B2 pass Metric 1 cleanly (norm NLL ~2.72-2.73, E[sum p] ~0.998, Uniform drift ~0.6 pp, Hard-Ban
+           AUC ~0.986) and jump dramatically over 11b P2 on Metric 2 thanks to trainable Option-LoRA + bidirectional
+           self-attention + 3x denser training. B2 should beat B1 cleanly (>= +3-6 pp) on Tail-Corruption AUROC
+           (L=4,8,16,24) and HellaSwag-500 because explicit O->Q soft-min tail veto (c_veto) catches localized semantic
+           breaks in long spans that single-vector pooling blurs out. Mixed-24 Case A >= 50% and HellaSwag >= 36%
+           (zero-shot from WikiText-only training) are genuinely ambitious stretch targets where B2 has a real shot
+           while B1 may fall short on tail coherence or HellaSwag.
+Result:
+Verdict:
