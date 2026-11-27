@@ -1,0 +1,562 @@
+{
+  "arm_a_ckpt": "experiments/09_disjoint_menu/runs/lm_base/model.pt",
+  "arm_b_ckpt": "experiments/09_disjoint_menu/runs/disjoint_menu/model.pt",
+  "arm_a_train_steps": 20000,
+  "arm_b_train_steps": 20000,
+  "step0_stats": {
+    "static_logit_std": 0.3175300061702728,
+    "dynamic_logit_std": 0.2886867821216583,
+    "dyn_to_static_std_ratio": 0.9091637845616783
+  },
+  "verdicts": {
+    "M1_no_lm_tax": {
+      "pass": true,
+      "arm_a_v_base_loss": 1.5770256781903733,
+      "arm_b_v_base_loss": 1.5636955047839862,
+      "loss_ratio": 0.9915472692735838,
+      "loss_ratio_threshold": 1.02,
+      "false_fire_rate": 0.009484042888016953,
+      "false_fire_threshold": 0.01
+    },
+    "M2_seen_dynamic": {
+      "pass": false,
+      "top1_exact": 0.6849266022198353,
+      "threshold": 0.7,
+      "dyn_fire_recall": 0.722281895214226,
+      "in_menu_top1": 0.9028523690177825
+    },
+    "M3_zero_shot_dynamic": {
+      "pass": true,
+      "top1_exact": 0.35095991916470193,
+      "threshold": 0.3,
+      "dyn_fire_recall": 0.452004041764904,
+      "in_menu_top1": 0.6150218928932301
+    },
+    "M4_closed_loop_reinjection": {
+      "pass": true,
+      "arm_a_post_train_dyn_loss": 1.3311338205015422,
+      "arm_b_post_train_dyn_loss": 1.287115180587723,
+      "loss_ratio": 0.9669314690710556,
+      "loss_ratio_threshold": 1.05,
+      "descriptive_arm_a_post_zs_loss": 1.5964444482635674,
+      "descriptive_arm_b_post_zs_loss": 2.3175985632459897,
+      "descriptive_post_zs_ratio": 1.4517251544623508
+    },
+    "sanity_control_permuted_glosses": {
+      "collapsed_to_chance": true,
+      "seen_permuted_top1_exact": 0.04415801408282611,
+      "seen_permuted_in_menu_top1": 0.06110514381191073,
+      "zs_permuted_top1_exact": 0.03166049174806332,
+      "zs_permuted_in_menu_top1": 0.06972044459413944
+    }
+  },
+  "arm_a": {
+    "all_loss": 1.6010112786625426,
+    "all_ppl": 4.958043853949583,
+    "v_base_loss": 1.5770256781903733,
+    "v_base_n": 190636,
+    "train_dyn_loss": 1.929620324178191,
+    "train_dyn_top1": 0.5377730039384174,
+    "train_dyn_n": 8379,
+    "zs_dyn_loss": 2.213708072609675,
+    "zs_dyn_top1": 0.49882115190299764,
+    "zs_dyn_n": 2969,
+    "post_train_dyn_loss": 1.3311338205015422,
+    "post_train_dyn_n": 8379,
+    "post_train_dyn_v_base_loss": 1.3227015460644882,
+    "post_zs_dyn_loss": 1.5964444482635674,
+    "post_zs_dyn_n": 2969,
+    "post_zs_dyn_v_base_loss": 1.5849440935222505
+  },
+  "arm_b_seen": {
+    "v_base_loss": 1.5636955047839862,
+    "v_base_n": 190636,
+    "false_fire_rate": 0.009484042888016953,
+    "window_menu_false_fire_rate": 0.016140707946033277,
+    "seen_top1_exact": 0.6849266022198353,
+    "seen_dyn_fire_recall": 0.722281895214226,
+    "seen_in_menu_top1": 0.9028523690177825,
+    "seen_loss": 1.255716533503821,
+    "seen_n": 8379,
+    "seen_by_pos": {
+      "noun": {
+        "n": 5803,
+        "top1_exact": 0.7601240737549544,
+        "dyn_fire_recall": 0.7985524728588661,
+        "in_menu_top1": 0.9060830604859555
+      },
+      "verb": {
+        "n": 1236,
+        "top1_exact": 0.5161812297734628,
+        "dyn_fire_recall": 0.5307443365695793,
+        "in_menu_top1": 0.9296116504854369
+      },
+      "adj": {
+        "n": 1340,
+        "top1_exact": 0.5149253731343284,
+        "dyn_fire_recall": 0.5686567164179105,
+        "in_menu_top1": 0.8641791044776119
+      }
+    },
+    "sanity_seen_top1_exact": 0.04415801408282611,
+    "sanity_seen_dyn_fire_recall": 0.722281895214226,
+    "sanity_seen_in_menu_top1": 0.06110514381191073,
+    "post_train_dyn_loss": 1.287115180587723,
+    "post_train_dyn_n": 8379,
+    "post_train_dyn_v_base_loss": 1.297516527711702
+  },
+  "arm_b_zero_shot": {
+    "zs_top1_exact": 0.35095991916470193,
+    "zs_dyn_fire_recall": 0.452004041764904,
+    "zs_in_menu_top1": 0.6150218928932301,
+    "zs_loss": 3.835019731890999,
+    "zs_n": 2969,
+    "zs_first_occ_top1": 0.16707317073170733,
+    "zs_first_occ_n": 1640,
+    "zs_repeat_occ_top1": 0.5778781038374717,
+    "zs_repeat_occ_n": 1329,
+    "zs_by_pos": {
+      "noun": {
+        "n": 1987,
+        "top1_exact": 0.49924509310518367,
+        "dyn_fire_recall": 0.6260694514343231,
+        "in_menu_top1": 0.6935078007045797
+      },
+      "verb": {
+        "n": 381,
+        "top1_exact": 0.0026246719160104987,
+        "dyn_fire_recall": 0.0026246719160104987,
+        "in_menu_top1": 0.46981627296587924
+      },
+      "adj": {
+        "n": 601,
+        "top1_exact": 0.08153078202995008,
+        "dyn_fire_recall": 0.16139767054908485,
+        "in_menu_top1": 0.4475873544093178
+      }
+    },
+    "sanity_zs_top1_exact": 0.03166049174806332,
+    "sanity_zs_dyn_fire_recall": 0.452004041764904,
+    "sanity_zs_in_menu_top1": 0.06972044459413944,
+    "v_base_false_fire_under_zs_distractors": 0.007034348181875406,
+    "post_zs_dyn_loss": 2.3175985632459897,
+    "post_zs_dyn_n": 2969,
+    "post_zs_dyn_v_base_loss": 2.3004514768351094,
+    "zs_per_word": {
+      "dog": {
+        "n": 497,
+        "top1_exact": 0.5875,
+        "dyn_fire_recall": 0.7304,
+        "in_menu_top1": 0.7505
+      },
+      "man": {
+        "n": 189,
+        "top1_exact": 0.709,
+        "dyn_fire_recall": 0.7725,
+        "in_menu_top1": 0.8201
+      },
+      "pretty": {
+        "n": 121,
+        "top1_exact": 0.0165,
+        "dyn_fire_recall": 0.0909,
+        "in_menu_top1": 0.4959
+      },
+      "fish": {
+        "n": 99,
+        "top1_exact": 0.4242,
+        "dyn_fire_recall": 0.5354,
+        "in_menu_top1": 0.6061
+      },
+      "bear": {
+        "n": 172,
+        "top1_exact": 0.6221,
+        "dyn_fire_recall": 0.7326,
+        "in_menu_top1": 0.7442
+      },
+      "shiny": {
+        "n": 97,
+        "top1_exact": 0.0515,
+        "dyn_fire_recall": 0.1443,
+        "in_menu_top1": 0.268
+      },
+      "cake": {
+        "n": 117,
+        "top1_exact": 0.5385,
+        "dyn_fire_recall": 0.5897,
+        "in_menu_top1": 0.8462
+      },
+      "surprised": {
+        "n": 101,
+        "top1_exact": 0.0198,
+        "dyn_fire_recall": 0.0198,
+        "in_menu_top1": 0.5248
+      },
+      "garden": {
+        "n": 81,
+        "top1_exact": 0.5679,
+        "dyn_fire_recall": 0.642,
+        "in_menu_top1": 0.7654
+      },
+      "hugged": {
+        "n": 92,
+        "top1_exact": 0.0,
+        "dyn_fire_recall": 0.0,
+        "in_menu_top1": 0.087
+      },
+      "forest": {
+        "n": 70,
+        "top1_exact": 0.4571,
+        "dyn_fire_recall": 0.5571,
+        "in_menu_top1": 0.8
+      },
+      "green": {
+        "n": 49,
+        "top1_exact": 0.0612,
+        "dyn_fire_recall": 0.3061,
+        "in_menu_top1": 0.3061
+      },
+      "truck": {
+        "n": 62,
+        "top1_exact": 0.6452,
+        "dyn_fire_recall": 0.7258,
+        "in_menu_top1": 0.8548
+      },
+      "wind": {
+        "n": 50,
+        "top1_exact": 0.18,
+        "dyn_fire_recall": 0.42,
+        "in_menu_top1": 0.34
+      },
+      "hat": {
+        "n": 49,
+        "top1_exact": 0.1633,
+        "dyn_fire_recall": 0.5102,
+        "in_menu_top1": 0.2449
+      },
+      "tired": {
+        "n": 48,
+        "top1_exact": 0.0208,
+        "dyn_fire_recall": 0.0208,
+        "in_menu_top1": 0.625
+      },
+      "kitchen": {
+        "n": 42,
+        "top1_exact": 0.619,
+        "dyn_fire_recall": 0.7143,
+        "in_menu_top1": 0.881
+      },
+      "rain": {
+        "n": 45,
+        "top1_exact": 0.1556,
+        "dyn_fire_recall": 0.2889,
+        "in_menu_top1": 0.3333
+      },
+      "yellow": {
+        "n": 48,
+        "top1_exact": 0.4375,
+        "dyn_fire_recall": 0.5833,
+        "in_menu_top1": 0.6875
+      },
+      "broken": {
+        "n": 41,
+        "top1_exact": 0.0488,
+        "dyn_fire_recall": 0.0732,
+        "in_menu_top1": 0.2927
+      },
+      "climbed": {
+        "n": 45,
+        "top1_exact": 0.0,
+        "dyn_fire_recall": 0.0,
+        "in_menu_top1": 0.4889
+      },
+      "baby": {
+        "n": 58,
+        "top1_exact": 0.3448,
+        "dyn_fire_recall": 0.431,
+        "in_menu_top1": 0.6897
+      },
+      "explore": {
+        "n": 40,
+        "top1_exact": 0.0,
+        "dyn_fire_recall": 0.0,
+        "in_menu_top1": 0.875
+      },
+      "replied": {
+        "n": 29,
+        "top1_exact": 0.0,
+        "dyn_fire_recall": 0.0,
+        "in_menu_top1": 0.7931
+      },
+      "pink": {
+        "n": 36,
+        "top1_exact": 0.1389,
+        "dyn_fire_recall": 0.3056,
+        "in_menu_top1": 0.5278
+      },
+      "clapped": {
+        "n": 35,
+        "top1_exact": 0.0,
+        "dyn_fire_recall": 0.0,
+        "in_menu_top1": 0.5714
+      },
+      "owl": {
+        "n": 24,
+        "top1_exact": 0.5,
+        "dyn_fire_recall": 0.75,
+        "in_menu_top1": 0.6667
+      },
+      "nest": {
+        "n": 37,
+        "top1_exact": 0.1622,
+        "dyn_fire_recall": 0.2973,
+        "in_menu_top1": 0.3243
+      },
+      "waved": {
+        "n": 36,
+        "top1_exact": 0.0,
+        "dyn_fire_recall": 0.0,
+        "in_menu_top1": 0.25
+      },
+      "chair": {
+        "n": 22,
+        "top1_exact": 0.5,
+        "dyn_fire_recall": 0.5,
+        "in_menu_top1": 0.9091
+      },
+      "draw": {
+        "n": 35,
+        "top1_exact": 0.0,
+        "dyn_fire_recall": 0.0,
+        "in_menu_top1": 0.6571
+      },
+      "brother": {
+        "n": 23,
+        "top1_exact": 0.4783,
+        "dyn_fire_recall": 0.4783,
+        "in_menu_top1": 0.8261
+      },
+      "castle": {
+        "n": 24,
+        "top1_exact": 0.125,
+        "dyn_fire_recall": 0.2917,
+        "in_menu_top1": 0.4167
+      },
+      "forgot": {
+        "n": 29,
+        "top1_exact": 0.0345,
+        "dyn_fire_recall": 0.0345,
+        "in_menu_top1": 0.8276
+      },
+      "monster": {
+        "n": 34,
+        "top1_exact": 0.5,
+        "dyn_fire_recall": 0.7647,
+        "in_menu_top1": 0.6765
+      },
+      "farm": {
+        "n": 43,
+        "top1_exact": 0.2093,
+        "dyn_fire_recall": 0.4419,
+        "in_menu_top1": 0.3256
+      },
+      "orange": {
+        "n": 26,
+        "top1_exact": 0.3077,
+        "dyn_fire_recall": 0.4231,
+        "in_menu_top1": 0.4615
+      },
+      "balloon": {
+        "n": 27,
+        "top1_exact": 0.3333,
+        "dyn_fire_recall": 0.4444,
+        "in_menu_top1": 0.5926
+      },
+      "silly": {
+        "n": 34,
+        "top1_exact": 0.0,
+        "dyn_fire_recall": 0.0294,
+        "in_menu_top1": 0.2647
+      },
+      "dinner": {
+        "n": 15,
+        "top1_exact": 0.0,
+        "dyn_fire_recall": 0.0,
+        "in_menu_top1": 0.8667
+      },
+      "join": {
+        "n": 24,
+        "top1_exact": 0.0,
+        "dyn_fire_recall": 0.0,
+        "in_menu_top1": 0.125
+      },
+      "beach": {
+        "n": 26,
+        "top1_exact": 0.1538,
+        "dyn_fire_recall": 0.3077,
+        "in_menu_top1": 0.5769
+      },
+      "rolled": {
+        "n": 16,
+        "top1_exact": 0.0,
+        "dyn_fire_recall": 0.0,
+        "in_menu_top1": 0.75
+      },
+      "river": {
+        "n": 24,
+        "top1_exact": 0.375,
+        "dyn_fire_recall": 0.8333,
+        "in_menu_top1": 0.375
+      },
+      "snake": {
+        "n": 16,
+        "top1_exact": 0.1875,
+        "dyn_fire_recall": 0.6875,
+        "in_menu_top1": 0.3125
+      },
+      "bee": {
+        "n": 20,
+        "top1_exact": 0.5,
+        "dyn_fire_recall": 0.6,
+        "in_menu_top1": 0.8
+      },
+      "gift": {
+        "n": 36,
+        "top1_exact": 0.3611,
+        "dyn_fire_recall": 0.4167,
+        "in_menu_top1": 0.6389
+      },
+      "treasure": {
+        "n": 23,
+        "top1_exact": 0.3043,
+        "dyn_fire_recall": 0.3043,
+        "in_menu_top1": 0.6522
+      },
+      "cow": {
+        "n": 40,
+        "top1_exact": 0.6,
+        "dyn_fire_recall": 0.75,
+        "in_menu_top1": 0.65
+      },
+      "coin": {
+        "n": 22,
+        "top1_exact": 0.8182,
+        "dyn_fire_recall": 0.8636,
+        "in_menu_top1": 0.8636
+      }
+    }
+  },
+  "runtime_deletion_probe": {
+    "n_prompts": 50,
+    "prompt_len": 16,
+    "gen_len": 150,
+    "arm_a_normal": {
+      "avg_len": 155.88,
+      "rep4": 0.020119596593378985,
+      "distinct2": 0.44021177685950413,
+      "judge_ppl": 4.995532295683345
+    },
+    "arm_b_normal": {
+      "avg_len": 147.02,
+      "rep4": 0.018500616385688666,
+      "distinct2": 0.44185727982468154,
+      "judge_ppl": 5.453250254531497,
+      "total_gen_steps": 6580,
+      "dyn_pick_rate": 0.09012158054711246,
+      "zs_dyn_picks": 0,
+      "target_noun_emitted_total": 42,
+      "target_noun_emitted_prompts": 11
+    },
+    "arm_b_hard_ban": {
+      "avg_len": 151.08,
+      "rep4": 0.01864261818648445,
+      "distinct2": 0.458955223880597,
+      "judge_ppl": 5.918866218251521,
+      "total_gen_steps": 6777,
+      "dyn_pick_rate": 0.08750184447395602,
+      "zs_dyn_picks": 0,
+      "banned_tokens_emitted": 0,
+      "ban_violation_rate": 0.0,
+      "ban_compliance": 1.0
+    },
+    "arm_b_zs_swap_same50": {
+      "avg_len": 154.86,
+      "rep4": 0.016307389884102744,
+      "distinct2": 0.4491095801377876,
+      "judge_ppl": 6.3783861226923415,
+      "total_gen_steps": 6971,
+      "dyn_pick_rate": 0.11146177019079041,
+      "zs_dyn_picks": 128
+    },
+    "arm_b_zs_swap_targeted50": {
+      "avg_len": 146.36,
+      "rep4": 0.01660103121172918,
+      "distinct2": 0.4533571821684095,
+      "judge_ppl": 6.231971527883128,
+      "total_gen_steps": 6547,
+      "dyn_pick_rate": 0.12295707957843287,
+      "zs_dyn_picks": 166,
+      "prompt_zs_word_emitted_total": 35,
+      "prompt_zs_word_emitted_prompts": 16
+    },
+    "qualitative_samples": [
+      {
+        "prompt": "Once upon a time, in a colorful swamp, there lived a frog named Fred",
+        "banned_noun": "frog",
+        "arm_a_normal": "Once upon a time, in a colorful swamp, there lived a frog named Fred. Fred had a big, strong legs. He loved to jump and play in the water all day long.\nOne sunny day, Fred saw a big, red ball in the swamp. He wanted to play with it, but it was stuck in the mud. Fred tried to pull the ball out, but it would not move. He asked his friend, Sam the turtle, to help him.\nSam came to help Fred. Sam and the turtle tried to pull the ball out. With a big push, the ball came out. Fred and the turtle were so happy. They thanked Sam and played with the ball all day long.\nThe moral of the story is that when you help your friends, they can help them when they need it",
+        "arm_b_normal": "Once upon a time, in a colorful swamp, there lived a frog named Fred. Fred loved to swim all day in the pond. One day, while Fred was swimming, he saw a big fish. The big fish wanted to eat Fred.\nFred swam up to the big fish. The big fish said, \"If you go away, I will punish you.\" Fred was scared, but he wanted to try. So, he jumped from one side of the pond to the other side.\nWhen Fred arrived, he saw that the big fish was not angry. The big fish said, \"You are a smart frog. You can swim and play with me.\" Fred smiled and thanked the big fish. From that day on, Fred was not so scary after all.",
+        "arm_b_hard_ban": "Once upon a time, in a colorful swamp, there lived a frog named Fred. Fred loved to swim all day long. One day, a new animal came to the pond. It was a big fish with a long tail. The big fish wanted to play with the other animals.\nFred and the other animals had a race. The big fish said, \"I will go first, and you can swim.\" Fred ran as fast as he could. The other animals watched him, and he felt proud. They cheered for Fred as he swam even higher.\nAfter the race, the big fish said, \"You are a very smart turtle!\" The big fish smiled and said, \"Thank you, Fred! You are the most impressive friend in the pond.\" From that day on, Fred and the other animals",
+        "arm_b_zs_swap": "Once upon a time, in a colorful swamp, there lived a frog named Fred. Fred loved to hop and play with his friends. One day, while Fred was hopping, he found a big bowl of yummy ice cream. Fred wanted to eat the ice cream, but he was too big to fit in.\nFred thought and thought about what to do. Then, he had an idea. He hopped back to the pond and found a big pot. He put the pot near the pond and jumped in. The water started to taste the ice cream, but it was not yummy. The water started to make the pond dirty and dry.\nFred did not like the dirty pond. He wanted to eat the ice cream, but he was too small. Then, a little girl named Lily came by with her bag of ice cream"
+      },
+      {
+        "prompt": "One day, a cat with a long tail went for a walk. The cat",
+        "banned_noun": "cat",
+        "arm_a_normal": "One day, a cat with a long tail went for a walk. The cat was very good at hiding. The cat was a very good cat. The cat liked to play with a big, soft ball.\nThe cat said to the cat, \"Let's play! I will hide behind the big, soft ball, and you hide!\" The cat did not want to play, but the cat was not so good. The cat closed her eyes and the cat went away.\nThe cat's friend saw the cat and said, \"Good job, cat! You hide behind the big, soft ball!\" The cat was very happy. They played together all day long. The cat was good at hiding, and the friend was happy to have a friend.",
+        "arm_b_normal": "One day, a cat with a long tail went for a walk. The cat found a big bowl with yummy treats. The cat wanted to eat the treats, but the bowl was too big for her.\nA little bird saw the cat in the bowl. The bird flew down and said, \"I can help you, cat!\" The cat was happy because the bird was too small to eat. So, the cat and the bird shared the treats together.\nThe cat learned that being kind is better than being mean. The cat and the bird became friends, and they lived happily in the wide forest.",
+        "arm_b_hard_ban": "One day, a cat with a long tail went for a walk. The cat wanted to find something yummy to eat. The sun was shining, and the blue sky was blue. The bird was happy and proud.\nThe tree saw a tall hill. The tree had yummy red apples. The bird wanted to eat the apples, but the tree was too high. The bird felt sad. But then, a little boy saw the bird. He wanted the apples too. The boy tried to reach the apples.\nThe boy tried to climb the tree again. This time, he reached the apples. He grabbed a small ball and shared them with the bird. They both ate the apples together. The bird was happy and the boy felt good. From that day on, the boy and the bird were good friends.",
+        "arm_b_zs_swap": "One day, a cat with a long tail went for a walk. The cat saw a big, red ball. The cat was very happy. The cat played with the big, orange ball.\nThe cat played with the ball all day. But then, the ball went into the street. The cat ran and grabbed the ball. The cat was sad. The cat was worried. It did not want the ball to get hurt.\nThen, the cat remembered the kitchen its tail. The cat jumped into the street and grabbed the ball with its paw. The cat went back to the ground. The cat did not know what to do. It got in the street and got lost. The cat did not know that the store could be dangerous."
+      },
+      {
+        "prompt": "Once there was a girl who really wanted to know what was in the large vase",
+        "banned_noun": "girl",
+        "arm_a_normal": "Once there was a girl who really wanted to know what was in the large vase. The girl asked her parents why the vase was too big, and they said it was too big and very mean. She was determined to find out or not. \nHer parents tried to get the vase to be happy, but they kept saying it was too difficult. The girl was sad that the vase was still there for so long. \nThen one day she had an idea. She decided to try something different. She took a leaf and started to make a beautiful picture. Her parents were so impressed with the picture. They were so proud of her. \nAfter a few minutes, her mom and dad were proud of her for trying something new. She gave the girl a big hug and asked if she would like. The girl",
+        "arm_b_normal": "Once there was a girl who really wanted to know what was in the large vase. One day she decided to explore the garden and she saw something new. As she stepped closer, she asked a voice.\n\"What is it?\" It replied.\nThe girl looked around and saw a tiny frog.\n\"I'm scared. I have never seen anything like this,\" said the frog.\nThe girl looked at the frog and then decided to let the frog stay. They watched the frog swim around the vase together.\nThe girl smiled and thanked the frog. She was happy to have made a new friend.\nThe girl and the frog were happy too. They were no longer worried about the frog.",
+        "arm_b_hard_ban": "Once there was a girl who really wanted to know what was in the large vase. She shouted and shouted but no one could hear her.\nBut no one knew what to do! She decided she wanted to discover the big plant. One day, she decided to try and find out where it would take her. She searched and searched, but she couldn't find the big plant.\nFinally, she heard a voice from behind the tree. It was a friendly rabbit! The rabbit smiled and said \u201cThat\u2019s a very big plant!\u201d The little boy was delighted. The rabbit thanked him and said, \u201cI\u2019m glad you found me. But this one is really dangerous. It\u2019s a bit too heavy and I can get too close.\u201d\nThe little boy was very brave, so he grabbed",
+        "arm_b_zs_swap": "Once there was a girl who really wanted to know what was in the large vase. She asked her mom if they could go and see it, but they did not answer.\nOne day, when they were at school, they decided to go and check on each other. They opened the vase and there were lots of colorful books, but only a few.\nThe girl showed her mom that the draw was from a far away place. They were so excited, they wanted to know more of the draw.\nSo they went to the store and found the bag. It was green, yellow, blue, and purple. They were so happy to find the treasure! They knew that the treasure was not just for kids, but for getting there. They laughed and smiled as they looked at the beautiful pictures on the wall, and"
+      },
+      {
+        "prompt": "Once upon a time, in a big green forest, there was a tall tree",
+        "banned_noun": "tree",
+        "arm_a_normal": "Once upon a time, in a big green forest, there was a tall tree. Every day, many animals liked to play near the tree. They had a lot of fun in the wild forest.\nOne day, a little bird came to the tree. She looked up and saw the tall tree. The bird said, \"I want to play with you!\" The tall tree said, \"Okay, let's play!\"\nThe little bird and the tall tree played all day long. They went up and down, up and down. They laughed and had so much fun. At the end of the day, the tall tree said, \"Thank you, little bird, for playing with me. I am happy we shared my fun with friends.\"\nThe little bird smiled and said, \"You are very",
+        "arm_b_normal": "Once upon a time, in a big green forest, there was a tall tree. The tree had a big, tall green door. The tall tree loved to slide on the left side. One day, a little bird came to the blue box. The bird climbed the tall tree and saw a big hill.\nAs the bird climbed the hill, it leaned down and took a big bite. The apple was sweet and yummy. The bird was very happy and excited. But then, something unexpected happened. The tree started to shake and fall. The bird was scared and cried for help.\nJust then, the tall tree spoke to the bird. The tree nodded and said, \"Don't be scared, I am your friend. I will help you.\" The tree and the baby bird became good friends. The bird",
+        "arm_b_hard_ban": "Once upon a time, in a big green forest, there was a tall tree. In the middle of the forest, a little girl named Lily and her dog, Max, were playing near the pine trees.\nOne day, Lily and Max saw a squirrel eating a yummy apple. \"Max, look, a squirrel!\" said Lily. \"Max, come here!\" Max wagged his tail and barked happily. They decided to get the apple home to get the apple.\nAs they walked together, they heard a loud sound. The wind was so strong that it blew Lily and Max off the pine. Lily was scared and cried. Max barked and barked, but did not come back. The squirrel did not get a yummy apple.\nWhen Lily and Max arrived home, they saw the red apple and smiled. \"",
+        "arm_b_zs_swap": "Once upon a time, in a big green forest, there was a tall tree. A little bird lived near the tree and loved to eat the fruits.\nOne day, a cat saw the tree with the fruits. The cat wanted to eat the fruits and eat them. The cat ran to the tree and jumped up on a branch. The cat was very hungry, but it was tired.\nThe cat saw the bird flying around the tree. The cat was very happy because the bird was safe. The cat and the bird became friends, and they ate apples together. The forest was a happy place with the cat and the bird."
+      },
+      {
+        "prompt": "There was once a famous ice cream called Sunny. Everyone wanted to try it because",
+        "banned_noun": "ice",
+        "arm_a_normal": "There was once a famous ice cream called Sunny. Everyone wanted to try it because it was the most famous ice cream \u2047. \nThe ice cream cone made people smile and enjoy it. Everyone was happy that Polly's ice cream was the \u2047 thing he was. \nSoon that the people in the town enjoyed the famous ice cream cone. Even though it was a famous ice cream cone, it was worth the money to do the right thing. \nThe people were very proud of Polly for \u2047 the famous ice cream cone. From then on, every time the man visited the \u2047 \u2047, he would sit and enjoy it from the famous ice cream cone.",
+        "arm_b_normal": "There was once a famous ice cream called Sunny. Everyone wanted to try it because Sunny was so happy.\nFinally, it was time to stand up. Sunny waited, but Sunny refused. He wanted to be friends with Sunny. Sunny was sad, but the ice never smiled.\nThe End.",
+        "arm_b_hard_ban": "There was once a famous ice cream called Sunny. Everyone wanted to try it because Sunny was so excited. \nFinally, Sunny grabbed it and shouted with joy. He ran to the table and pushed the door with his paw. It was a big success! Sunny was so proud of herself for not giving it away. \n Sunny thanked the store again and promised to never try the special treat. He went home feeling happy and content.",
+        "arm_b_zs_swap": "There was once a famous ice cream called Sunny. Everyone wanted to try it because Sunny was brave. Sunny tried it and made it feel better.\nEvery day, Sunny would sit on the truck and wait. Sunny would laugh and play with his friends and have fun. In the end, Sunny was very happy. He learned that even if there was a famous ice cream, it still could be a fun day."
+      }
+    ],
+    "qualitative_zs_samples": [
+      {
+        "prompt": "Once upon a time, there was a girl named Sue. Sue loved to draw",
+        "zs_word": "draw",
+        "arm_b_zs_swap": "Once upon a time, there was a girl named Sue. Sue loved to draw with her favorite book. She would write her own pictures for her friends and family. One day, Sue wanted to write her favorite pictures of flowers in her book.\nSue asked her mom for help. \"Mom, can you help me write about flowers?\" Her mom said, \"Yes, Sue. We can help you. Let's write together.\" So, they sat down and used a stick to open the book. They wrote about flowers, trees, and people.\nAfter they wrote, Sue's mom gave her a big cup of juice. Sue was so happy! She thanked her mom and her mom. Sue's mom said, \"You did a great job, Sue!\" Sue was proud of her little"
+      },
+      {
+        "prompt": "Once upon a time, there was a big, honest dog named Max. Max",
+        "zs_word": "dog",
+        "arm_b_zs_swap": "Once upon a time, there was a big, honest dog named Max. Max lived in a small house with his best friend, a little girl named Lily. They loved to play together all day.\nOne day, Max and Lily found a red ball. They decided to play a game called \" \u2047\" with a \" \u2047\". They would take turns and try to hit the pink. The pink would go \" \u2047\" all the way to the big tree.\nAs they played, a big bird saw the game and took the red ball. The bird flew up into the tree and took the red ball away. Max and Lily were sad and worried. They could not get the ball back.\nBut then, a big lion came and took the red ball. The bear and Lily laughed. The bear was angry and"
+      },
+      {
+        "prompt": "Sara and Ben like to draw with ink. They have many colors of ink and",
+        "zs_word": "draw",
+        "arm_b_zs_swap": "Sara and Ben like to draw with ink. They have many colors of ink and papers. They are happy when they touch the letters.\nOne day, they are hungry and want to cook. Sara has an apple in her mouth. She reaches out her hand to the pot. Ben holds on to the floor. They do not see the phone. The phone is hot. The apple makes a loud noise. The pot falls on the floor. The ink makes a big mess on the floor. The ink is sticky and messy.\nSara and Ben are sad. They want to cook, but they do not know how. The ink is for the kitchen. They look around. They see a bag of orange ink. The bottle has a picture of the cheese on the fridge. It is the best cup ever.\nSara and"
+      }
+    ]
+  },
+  "eval_seconds": 153.1
+}

@@ -1,0 +1,47 @@
+
+[Sample 1] Banned noun: 'frog'
+  PROMPT        : 'Once upon a time, in a colorful swamp, there lived a frog named Fred'
+  Arm A normal  : Once upon a time, in a colorful swamp, there lived a frog named Fred. Fred had a big, strong legs. He loved to jump and play in the water all day long. One sunny day, Fred saw a big, red ball in the swamp. He wanted to play with it, but it was stuck in the mud. Fred tried to pull the ball out, but it would not move. He
+  Arm B normal  : Once upon a time, in a colorful swamp, there lived a frog named Fred. Fred loved to swim all day in the pond. One day, while Fred was swimming, he saw a big fish. The big fish wanted to eat Fred. Fred swam up to the big fish. The big fish said, "If you go away, I will punish you." Fred was scared, but he wanted to try.
+  Arm B HARD-BAN: Once upon a time, in a colorful swamp, there lived a frog named Fred. Fred loved to swim all day long. One day, a new animal came to the pond. It was a big fish with a long tail. The big fish wanted to play with the other animals. Fred and the other animals had a race. The big fish said, "I will go first, and you can s
+  Arm B ZS-SWAP : Once upon a time, in a colorful swamp, there lived a frog named Fred. Fred loved to hop and play with his friends. One day, while Fred was hopping, he found a big bowl of yummy ice cream. Fred wanted to eat the ice cream, but he was too big to fit in. Fred thought and thought about what to do. Then, he had an idea. He 
+
+[Sample 2] Banned noun: 'cat'
+  PROMPT        : 'One day, a cat with a long tail went for a walk. The cat'
+  Arm A normal  : One day, a cat with a long tail went for a walk. The cat was very good at hiding. The cat was a very good cat. The cat liked to play with a big, soft ball. The cat said to the cat, "Let's play! I will hide behind the big, soft ball, and you hide!" The cat did not want to play, but the cat was not so good. The cat close
+  Arm B normal  : One day, a cat with a long tail went for a walk. The cat found a big bowl with yummy treats. The cat wanted to eat the treats, but the bowl was too big for her. A little bird saw the cat in the bowl. The bird flew down and said, "I can help you, cat!" The cat was happy because the bird was too small to eat. So, the cat
+  Arm B HARD-BAN: One day, a cat with a long tail went for a walk. The cat wanted to find something yummy to eat. The sun was shining, and the blue sky was blue. The bird was happy and proud. The tree saw a tall hill. The tree had yummy red apples. The bird wanted to eat the apples, but the tree was too high. The bird felt sad. But then
+  Arm B ZS-SWAP : One day, a cat with a long tail went for a walk. The cat saw a big, red ball. The cat was very happy. The cat played with the big, orange ball. The cat played with the ball all day. But then, the ball went into the street. The cat ran and grabbed the ball. The cat was sad. The cat was worried. It did not want the ball 
+
+[Sample 3] Banned noun: 'girl'
+  PROMPT        : 'Once there was a girl who really wanted to know what was in the large vase'
+  Arm A normal  : Once there was a girl who really wanted to know what was in the large vase. The girl asked her parents why the vase was too big, and they said it was too big and very mean. She was determined to find out or not.  Her parents tried to get the vase to be happy, but they kept saying it was too difficult. The girl was sad 
+  Arm B normal  : Once there was a girl who really wanted to know what was in the large vase. One day she decided to explore the garden and she saw something new. As she stepped closer, she asked a voice. "What is it?" It replied. The girl looked around and saw a tiny frog. "I'm scared. I have never seen anything like this," said the fr
+  Arm B HARD-BAN: Once there was a girl who really wanted to know what was in the large vase. She shouted and shouted but no one could hear her. But no one knew what to do! She decided she wanted to discover the big plant. One day, she decided to try and find out where it would take her. She searched and searched, but she couldn't find 
+  Arm B ZS-SWAP : Once there was a girl who really wanted to know what was in the large vase. She asked her mom if they could go and see it, but they did not answer. One day, when they were at school, they decided to go and check on each other. They opened the vase and there were lots of colorful books, but only a few. The girl showed h
+
+[Sample 4] Banned noun: 'tree'
+  PROMPT        : 'Once upon a time, in a big green forest, there was a tall tree'
+  Arm A normal  : Once upon a time, in a big green forest, there was a tall tree. Every day, many animals liked to play near the tree. They had a lot of fun in the wild forest. One day, a little bird came to the tree. She looked up and saw the tall tree. The bird said, "I want to play with you!" The tall tree said, "Okay, let's play!" T
+  Arm B normal  : Once upon a time, in a big green forest, there was a tall tree. The tree had a big, tall green door. The tall tree loved to slide on the left side. One day, a little bird came to the blue box. The bird climbed the tall tree and saw a big hill. As the bird climbed the hill, it leaned down and took a big bite. The apple 
+  Arm B HARD-BAN: Once upon a time, in a big green forest, there was a tall tree. In the middle of the forest, a little girl named Lily and her dog, Max, were playing near the pine trees. One day, Lily and Max saw a squirrel eating a yummy apple. "Max, look, a squirrel!" said Lily. "Max, come here!" Max wagged his tail and barked happil
+  Arm B ZS-SWAP : Once upon a time, in a big green forest, there was a tall tree. A little bird lived near the tree and loved to eat the fruits. One day, a cat saw the tree with the fruits. The cat wanted to eat the fruits and eat them. The cat ran to the tree and jumped up on a branch. The cat was very hungry, but it was tired. The cat
+
+[Sample 5] Banned noun: 'ice'
+  PROMPT        : 'There was once a famous ice cream called Sunny. Everyone wanted to try it because'
+  Arm A normal  : There was once a famous ice cream called Sunny. Everyone wanted to try it because it was the most famous ice cream ⁇.  The ice cream cone made people smile and enjoy it. Everyone was happy that Polly's ice cream was the ⁇ thing he was.  Soon that the people in the town enjoyed the famous ice cream cone. Even though it 
+  Arm B normal  : There was once a famous ice cream called Sunny. Everyone wanted to try it because Sunny was so happy. Finally, it was time to stand up. Sunny waited, but Sunny refused. He wanted to be friends with Sunny. Sunny was sad, but the ice never smiled. The End.
+  Arm B HARD-BAN: There was once a famous ice cream called Sunny. Everyone wanted to try it because Sunny was so excited.  Finally, Sunny grabbed it and shouted with joy. He ran to the table and pushed the door with his paw. It was a big success! Sunny was so proud of herself for not giving it away.   Sunny thanked the store again and p
+  Arm B ZS-SWAP : There was once a famous ice cream called Sunny. Everyone wanted to try it because Sunny was brave. Sunny tried it and made it feel better. Every day, Sunny would sit on the truck and wait. Sunny would laugh and play with his friends and have fun. In the end, Sunny was very happy. He learned that even if there was a fam
+
+[ZS Sample 1] Prompt zero-shot word: 'draw'
+  PROMPT       : 'Once upon a time, there was a girl named Sue. Sue loved to draw'
+  Arm B ZS-SWAP: Once upon a time, there was a girl named Sue. Sue loved to draw with her favorite book. She would write her own pictures for her friends and family. One day, Sue wanted to write her favorite pictures of flowers in her book. Sue asked her mom for help. "Mom, can you help me write about flowers?" Her mom said, "Yes, Sue.
+
+[ZS Sample 2] Prompt zero-shot word: 'dog'
+  PROMPT       : 'Once upon a time, there was a big, honest dog named Max. Max'
+  Arm B ZS-SWAP: Once upon a time, there was a big, honest dog named Max. Max lived in a small house with his best friend, a little girl named Lily. They loved to play together all day. One day, Max and Lily found a red ball. They decided to play a game called " ⁇" with a " ⁇". They would take turns and try to hit the pink. The pink wo
+
+[ZS Sample 3] Prompt zero-shot word: 'draw'
+  PROMPT       : 'Sara and Ben like to draw with ink. They have many colors of ink and'
+  Arm B ZS-SWAP: Sara and Ben like to draw with ink. They have many colors of ink and papers. They are happy when they touch the letters. One day, they are hungry and want to cook. Sara has an apple in her mouth. She reaches out her hand to the pot. Ben holds on to the floor. They do not see the phone. The phone is hot. The apple makes

@@ -1,0 +1,1883 @@
+{
+  "arm_a": {
+    "all_loss": 1.6010112786625426,
+    "all_ppl": 4.958043853949583,
+    "v_base_loss": 1.5770256781903733,
+    "v_base_n": 190636,
+    "train_dyn_loss": 1.929620324178191,
+    "train_dyn_top1": 0.5377730039384174,
+    "train_dyn_n": 8379,
+    "zs_dyn_loss": 2.213708072609675,
+    "zs_dyn_top1": 0.49882115190299764,
+    "zs_dyn_n": 2969,
+    "post_train_dyn_loss": 1.3311338205015422,
+    "post_train_dyn_n": 8379,
+    "post_train_dyn_v_base_loss": 1.3227015460644882,
+    "post_zs_dyn_loss": 1.5964444482635674,
+    "post_zs_dyn_n": 2969,
+    "post_zs_dyn_v_base_loss": 1.5849440935222505,
+    "v_base_excl_stoch_loss": 1.477325483736985,
+    "v_base_excl_stoch_n": 172973
+  },
+  "arms": {
+    "B0_09_base": {
+      "ckpt": "/home/plasmaburst36/projects/Decisions/experiments/09_disjoint_menu/runs/disjoint_menu/model.pt",
+      "steps": 20000,
+      "params": 5585408,
+      "opt_params": 263168,
+      "step0_stats": {
+        "static_logit_std": 0.3175300061702728,
+        "dynamic_logit_std": 0.2886867821216583,
+        "dyn_to_static_std_ratio": 0.9091637845616783
+      },
+      "verdict": {
+        "admissible_guardrails": true,
+        "v_base_ratio": 0.9915472692735838,
+        "false_fire_rate": 0.009484042888016953,
+        "post_td_ratio": 0.9669314690710556,
+        "sanity_ok": true,
+        "fix1_seen_recovery": false,
+        "seen_top1": 0.6849266022198353,
+        "seen_verb_fire": 0.5307443365695793,
+        "fix2_zs_verb_cliff": false,
+        "zs_top1": 0.35095991916470193,
+        "zs_verb_fire": 0.0026246719160104987,
+        "fix3_zs_closed_loop": false,
+        "post_zs_loss": 2.3175985632459897,
+        "all_pass": false
+      },
+      "seen": {
+        "v_base_loss": 1.5636955047839862,
+        "v_base_n": 190636,
+        "false_fire_rate": 0.009484042888016953,
+        "window_menu_false_fire_rate": 0.016140707946033277,
+        "seen_top1_exact": 0.6849266022198353,
+        "seen_dyn_fire_recall": 0.722281895214226,
+        "seen_in_menu_top1": 0.9028523690177825,
+        "seen_loss": 1.255716533503821,
+        "seen_n": 8379,
+        "seen_by_pos": {
+          "noun": {
+            "n": 5803,
+            "top1_exact": 0.7601240737549544,
+            "dyn_fire_recall": 0.7985524728588661,
+            "in_menu_top1": 0.9060830604859555
+          },
+          "verb": {
+            "n": 1236,
+            "top1_exact": 0.5161812297734628,
+            "dyn_fire_recall": 0.5307443365695793,
+            "in_menu_top1": 0.9296116504854369
+          },
+          "adj": {
+            "n": 1340,
+            "top1_exact": 0.5149253731343284,
+            "dyn_fire_recall": 0.5686567164179105,
+            "in_menu_top1": 0.8641791044776119
+          }
+        },
+        "sanity_seen_top1_exact": 0.04415801408282611,
+        "sanity_seen_dyn_fire_recall": 0.722281895214226,
+        "sanity_seen_in_menu_top1": 0.06110514381191073,
+        "post_train_dyn_loss": 1.287115180587723,
+        "post_train_dyn_n": 8379,
+        "post_train_dyn_v_base_loss": 1.297516527711702
+      },
+      "zero_shot": {
+        "zs_top1_exact": 0.35095991916470193,
+        "zs_dyn_fire_recall": 0.452004041764904,
+        "zs_in_menu_top1": 0.6150218928932301,
+        "zs_loss": 3.835019731890999,
+        "zs_n": 2969,
+        "zs_first_occ_top1": 0.16707317073170733,
+        "zs_first_occ_n": 1640,
+        "zs_repeat_occ_top1": 0.5778781038374717,
+        "zs_repeat_occ_n": 1329,
+        "zs_by_pos": {
+          "noun": {
+            "n": 1987,
+            "top1_exact": 0.49924509310518367,
+            "dyn_fire_recall": 0.6260694514343231,
+            "in_menu_top1": 0.6935078007045797
+          },
+          "verb": {
+            "n": 381,
+            "top1_exact": 0.0026246719160104987,
+            "dyn_fire_recall": 0.0026246719160104987,
+            "in_menu_top1": 0.46981627296587924
+          },
+          "adj": {
+            "n": 601,
+            "top1_exact": 0.08153078202995008,
+            "dyn_fire_recall": 0.16139767054908485,
+            "in_menu_top1": 0.4475873544093178
+          }
+        },
+        "sanity_zs_top1_exact": 0.03166049174806332,
+        "sanity_zs_dyn_fire_recall": 0.452004041764904,
+        "sanity_zs_in_menu_top1": 0.06972044459413944,
+        "v_base_false_fire_under_zs_distractors": 0.007034348181875406,
+        "post_zs_dyn_loss": 2.3175985632459897,
+        "post_zs_dyn_n": 2969,
+        "post_zs_dyn_v_base_loss": 2.3004514768351094,
+        "zs_per_word": {
+          "dog": {
+            "n": 497,
+            "top1_exact": 0.5875,
+            "dyn_fire_recall": 0.7304,
+            "in_menu_top1": 0.7505
+          },
+          "man": {
+            "n": 189,
+            "top1_exact": 0.709,
+            "dyn_fire_recall": 0.7725,
+            "in_menu_top1": 0.8201
+          },
+          "pretty": {
+            "n": 121,
+            "top1_exact": 0.0165,
+            "dyn_fire_recall": 0.0909,
+            "in_menu_top1": 0.4959
+          },
+          "fish": {
+            "n": 99,
+            "top1_exact": 0.4242,
+            "dyn_fire_recall": 0.5354,
+            "in_menu_top1": 0.6061
+          },
+          "bear": {
+            "n": 172,
+            "top1_exact": 0.6221,
+            "dyn_fire_recall": 0.7326,
+            "in_menu_top1": 0.7442
+          },
+          "shiny": {
+            "n": 97,
+            "top1_exact": 0.0515,
+            "dyn_fire_recall": 0.1443,
+            "in_menu_top1": 0.268
+          },
+          "cake": {
+            "n": 117,
+            "top1_exact": 0.5385,
+            "dyn_fire_recall": 0.5897,
+            "in_menu_top1": 0.8462
+          },
+          "surprised": {
+            "n": 101,
+            "top1_exact": 0.0198,
+            "dyn_fire_recall": 0.0198,
+            "in_menu_top1": 0.5248
+          },
+          "garden": {
+            "n": 81,
+            "top1_exact": 0.5679,
+            "dyn_fire_recall": 0.642,
+            "in_menu_top1": 0.7654
+          },
+          "hugged": {
+            "n": 92,
+            "top1_exact": 0.0,
+            "dyn_fire_recall": 0.0,
+            "in_menu_top1": 0.087
+          },
+          "forest": {
+            "n": 70,
+            "top1_exact": 0.4571,
+            "dyn_fire_recall": 0.5571,
+            "in_menu_top1": 0.8
+          },
+          "green": {
+            "n": 49,
+            "top1_exact": 0.0612,
+            "dyn_fire_recall": 0.3061,
+            "in_menu_top1": 0.3061
+          },
+          "truck": {
+            "n": 62,
+            "top1_exact": 0.6452,
+            "dyn_fire_recall": 0.7258,
+            "in_menu_top1": 0.8548
+          },
+          "wind": {
+            "n": 50,
+            "top1_exact": 0.18,
+            "dyn_fire_recall": 0.42,
+            "in_menu_top1": 0.34
+          },
+          "hat": {
+            "n": 49,
+            "top1_exact": 0.1633,
+            "dyn_fire_recall": 0.5102,
+            "in_menu_top1": 0.2449
+          },
+          "tired": {
+            "n": 48,
+            "top1_exact": 0.0208,
+            "dyn_fire_recall": 0.0208,
+            "in_menu_top1": 0.625
+          },
+          "kitchen": {
+            "n": 42,
+            "top1_exact": 0.619,
+            "dyn_fire_recall": 0.7143,
+            "in_menu_top1": 0.881
+          },
+          "rain": {
+            "n": 45,
+            "top1_exact": 0.1556,
+            "dyn_fire_recall": 0.2889,
+            "in_menu_top1": 0.3333
+          },
+          "yellow": {
+            "n": 48,
+            "top1_exact": 0.4375,
+            "dyn_fire_recall": 0.5833,
+            "in_menu_top1": 0.6875
+          },
+          "broken": {
+            "n": 41,
+            "top1_exact": 0.0488,
+            "dyn_fire_recall": 0.0732,
+            "in_menu_top1": 0.2927
+          },
+          "climbed": {
+            "n": 45,
+            "top1_exact": 0.0,
+            "dyn_fire_recall": 0.0,
+            "in_menu_top1": 0.4889
+          },
+          "baby": {
+            "n": 58,
+            "top1_exact": 0.3448,
+            "dyn_fire_recall": 0.431,
+            "in_menu_top1": 0.6897
+          },
+          "explore": {
+            "n": 40,
+            "top1_exact": 0.0,
+            "dyn_fire_recall": 0.0,
+            "in_menu_top1": 0.875
+          },
+          "replied": {
+            "n": 29,
+            "top1_exact": 0.0,
+            "dyn_fire_recall": 0.0,
+            "in_menu_top1": 0.7931
+          },
+          "pink": {
+            "n": 36,
+            "top1_exact": 0.1389,
+            "dyn_fire_recall": 0.3056,
+            "in_menu_top1": 0.5278
+          },
+          "clapped": {
+            "n": 35,
+            "top1_exact": 0.0,
+            "dyn_fire_recall": 0.0,
+            "in_menu_top1": 0.5714
+          },
+          "owl": {
+            "n": 24,
+            "top1_exact": 0.5,
+            "dyn_fire_recall": 0.75,
+            "in_menu_top1": 0.6667
+          },
+          "nest": {
+            "n": 37,
+            "top1_exact": 0.1622,
+            "dyn_fire_recall": 0.2973,
+            "in_menu_top1": 0.3243
+          },
+          "waved": {
+            "n": 36,
+            "top1_exact": 0.0,
+            "dyn_fire_recall": 0.0,
+            "in_menu_top1": 0.25
+          },
+          "chair": {
+            "n": 22,
+            "top1_exact": 0.5,
+            "dyn_fire_recall": 0.5,
+            "in_menu_top1": 0.9091
+          },
+          "draw": {
+            "n": 35,
+            "top1_exact": 0.0,
+            "dyn_fire_recall": 0.0,
+            "in_menu_top1": 0.6571
+          },
+          "brother": {
+            "n": 23,
+            "top1_exact": 0.4783,
+            "dyn_fire_recall": 0.4783,
+            "in_menu_top1": 0.8261
+          },
+          "castle": {
+            "n": 24,
+            "top1_exact": 0.125,
+            "dyn_fire_recall": 0.2917,
+            "in_menu_top1": 0.4167
+          },
+          "forgot": {
+            "n": 29,
+            "top1_exact": 0.0345,
+            "dyn_fire_recall": 0.0345,
+            "in_menu_top1": 0.8276
+          },
+          "monster": {
+            "n": 34,
+            "top1_exact": 0.5,
+            "dyn_fire_recall": 0.7647,
+            "in_menu_top1": 0.6765
+          },
+          "farm": {
+            "n": 43,
+            "top1_exact": 0.2093,
+            "dyn_fire_recall": 0.4419,
+            "in_menu_top1": 0.3256
+          },
+          "orange": {
+            "n": 26,
+            "top1_exact": 0.3077,
+            "dyn_fire_recall": 0.4231,
+            "in_menu_top1": 0.4615
+          },
+          "balloon": {
+            "n": 27,
+            "top1_exact": 0.3333,
+            "dyn_fire_recall": 0.4444,
+            "in_menu_top1": 0.5926
+          },
+          "silly": {
+            "n": 34,
+            "top1_exact": 0.0,
+            "dyn_fire_recall": 0.0294,
+            "in_menu_top1": 0.2647
+          },
+          "dinner": {
+            "n": 15,
+            "top1_exact": 0.0,
+            "dyn_fire_recall": 0.0,
+            "in_menu_top1": 0.8667
+          },
+          "join": {
+            "n": 24,
+            "top1_exact": 0.0,
+            "dyn_fire_recall": 0.0,
+            "in_menu_top1": 0.125
+          },
+          "beach": {
+            "n": 26,
+            "top1_exact": 0.1538,
+            "dyn_fire_recall": 0.3077,
+            "in_menu_top1": 0.5769
+          },
+          "rolled": {
+            "n": 16,
+            "top1_exact": 0.0,
+            "dyn_fire_recall": 0.0,
+            "in_menu_top1": 0.75
+          },
+          "river": {
+            "n": 24,
+            "top1_exact": 0.375,
+            "dyn_fire_recall": 0.8333,
+            "in_menu_top1": 0.375
+          },
+          "snake": {
+            "n": 16,
+            "top1_exact": 0.1875,
+            "dyn_fire_recall": 0.6875,
+            "in_menu_top1": 0.3125
+          },
+          "bee": {
+            "n": 20,
+            "top1_exact": 0.5,
+            "dyn_fire_recall": 0.6,
+            "in_menu_top1": 0.8
+          },
+          "gift": {
+            "n": 36,
+            "top1_exact": 0.3611,
+            "dyn_fire_recall": 0.4167,
+            "in_menu_top1": 0.6389
+          },
+          "treasure": {
+            "n": 23,
+            "top1_exact": 0.3043,
+            "dyn_fire_recall": 0.3043,
+            "in_menu_top1": 0.6522
+          },
+          "cow": {
+            "n": 40,
+            "top1_exact": 0.6,
+            "dyn_fire_recall": 0.75,
+            "in_menu_top1": 0.65
+          },
+          "coin": {
+            "n": 22,
+            "top1_exact": 0.8182,
+            "dyn_fire_recall": 0.8636,
+            "in_menu_top1": 0.8636
+          }
+        }
+      },
+      "v_base_excl_stoch": {
+        "v_base_excl_stoch_loss": 1.465592658879565,
+        "v_base_excl_stoch_n": 172973,
+        "v_base_excl_stoch_ff": 0.0072149988726564265
+      },
+      "alignment": {
+        "seen_e_norm_mean": 0.7456396222114563,
+        "all": {
+          "cos": 0.3916715383529663,
+          "W_norm": 0.8523370623588562,
+          "E_norm": 0.7440215945243835,
+          "E_over_W": 0.8729194402694702
+        },
+        "noun": {
+          "cos": 0.42116105556488037,
+          "W_norm": 0.8484188914299011,
+          "E_norm": 0.7420305609703064,
+          "E_over_W": 0.8746039867401123
+        },
+        "verb": {
+          "cos": 0.28377825021743774,
+          "W_norm": 0.8920081257820129,
+          "E_norm": 0.746103823184967,
+          "E_over_W": 0.836431622505188
+        },
+        "adj": {
+          "cos": 0.4110960066318512,
+          "W_norm": 0.8244207501411438,
+          "E_norm": 0.7479125261306763,
+          "E_over_W": 0.9071975946426392
+        }
+      }
+    },
+    "B1_order_enc": {
+      "ckpt": "/home/plasmaburst36/projects/Decisions/experiments/09b_disjoint_fix/runs/b1_order_enc/model.pt",
+      "steps": 20000,
+      "params": 5721088,
+      "opt_params": 398848,
+      "step0_stats": {
+        "static_logit_std": 0.31753507256507874,
+        "dynamic_logit_std": 0.28978556394577026,
+        "dyn_to_static_std_ratio": 0.9126096264102567
+      },
+      "verdict": {
+        "admissible_guardrails": true,
+        "v_base_ratio": 0.9928114465838741,
+        "false_fire_rate": 0.009814515621393651,
+        "post_td_ratio": 0.97031463464459,
+        "sanity_ok": true,
+        "fix1_seen_recovery": false,
+        "seen_top1": 0.6781238811313999,
+        "seen_verb_fire": 0.5048543689320388,
+        "fix2_zs_verb_cliff": false,
+        "zs_top1": 0.37217918491074437,
+        "zs_verb_fire": 0.03412073490813648,
+        "fix3_zs_closed_loop": false,
+        "post_zs_loss": 2.276211557102428,
+        "all_pass": false
+      },
+      "seen": {
+        "v_base_loss": 1.5656891448640997,
+        "v_base_n": 190636,
+        "false_fire_rate": 0.009814515621393651,
+        "window_menu_false_fire_rate": 0.016088251956608405,
+        "seen_top1_exact": 0.6781238811313999,
+        "seen_dyn_fire_recall": 0.7146437522377372,
+        "seen_in_menu_top1": 0.8984365676095,
+        "seen_loss": 1.2879093369118482,
+        "seen_n": 8379,
+        "seen_by_pos": {
+          "noun": {
+            "n": 5803,
+            "top1_exact": 0.7559882819231432,
+            "dyn_fire_recall": 0.7957952783043254,
+            "in_menu_top1": 0.9012579700155092
+          },
+          "verb": {
+            "n": 1236,
+            "top1_exact": 0.49029126213592233,
+            "dyn_fire_recall": 0.5048543689320388,
+            "in_menu_top1": 0.9288025889967637
+          },
+          "adj": {
+            "n": 1340,
+            "top1_exact": 0.514179104477612,
+            "dyn_fire_recall": 0.5567164179104478,
+            "in_menu_top1": 0.8582089552238806
+          }
+        },
+        "sanity_seen_top1_exact": 0.04368063014679556,
+        "sanity_seen_dyn_fire_recall": 0.7146437522377372,
+        "sanity_seen_in_menu_top1": 0.05895691609977324,
+        "post_train_dyn_loss": 1.2916186267030112,
+        "post_train_dyn_n": 8379,
+        "post_train_dyn_v_base_loss": 1.3013884979516774
+      },
+      "zero_shot": {
+        "zs_top1_exact": 0.37217918491074437,
+        "zs_dyn_fire_recall": 0.47187605254294374,
+        "zs_in_menu_top1": 0.6278208150892557,
+        "zs_loss": 3.9395685141317047,
+        "zs_n": 2969,
+        "zs_first_occ_top1": 0.1573170731707317,
+        "zs_first_occ_n": 1640,
+        "zs_repeat_occ_top1": 0.63732129420617,
+        "zs_repeat_occ_n": 1329,
+        "zs_by_pos": {
+          "noun": {
+            "n": 1987,
+            "top1_exact": 0.5269250125817816,
+            "dyn_fire_recall": 0.6492199295420231,
+            "in_menu_top1": 0.7101157523905385
+          },
+          "verb": {
+            "n": 381,
+            "top1_exact": 0.023622047244094488,
+            "dyn_fire_recall": 0.03412073490813648,
+            "in_menu_top1": 0.4461942257217848
+          },
+          "adj": {
+            "n": 601,
+            "top1_exact": 0.08153078202995008,
+            "dyn_fire_recall": 0.16306156405990016,
+            "in_menu_top1": 0.47088186356073214
+          }
+        },
+        "sanity_zs_top1_exact": 0.029302795554058604,
+        "sanity_zs_dyn_fire_recall": 0.47187605254294374,
+        "sanity_zs_in_menu_top1": 0.06904681711013809,
+        "v_base_false_fire_under_zs_distractors": 0.007936591199983214,
+        "post_zs_dyn_loss": 2.276211557102428,
+        "post_zs_dyn_n": 2969,
+        "post_zs_dyn_v_base_loss": 2.25805457017447,
+        "zs_per_word": {
+          "dog": {
+            "n": 497,
+            "top1_exact": 0.5936,
+            "dyn_fire_recall": 0.7425,
+            "in_menu_top1": 0.7445
+          },
+          "man": {
+            "n": 189,
+            "top1_exact": 0.6772,
+            "dyn_fire_recall": 0.7143,
+            "in_menu_top1": 0.8624
+          },
+          "pretty": {
+            "n": 121,
+            "top1_exact": 0.0,
+            "dyn_fire_recall": 0.0579,
+            "in_menu_top1": 0.157
+          },
+          "fish": {
+            "n": 99,
+            "top1_exact": 0.4545,
+            "dyn_fire_recall": 0.596,
+            "in_menu_top1": 0.6263
+          },
+          "bear": {
+            "n": 172,
+            "top1_exact": 0.5756,
+            "dyn_fire_recall": 0.6919,
+            "in_menu_top1": 0.7442
+          },
+          "shiny": {
+            "n": 97,
+            "top1_exact": 0.0928,
+            "dyn_fire_recall": 0.1546,
+            "in_menu_top1": 0.5258
+          },
+          "cake": {
+            "n": 117,
+            "top1_exact": 0.6239,
+            "dyn_fire_recall": 0.7094,
+            "in_menu_top1": 0.7692
+          },
+          "surprised": {
+            "n": 101,
+            "top1_exact": 0.0,
+            "dyn_fire_recall": 0.0,
+            "in_menu_top1": 0.6535
+          },
+          "garden": {
+            "n": 81,
+            "top1_exact": 0.6667,
+            "dyn_fire_recall": 0.6914,
+            "in_menu_top1": 0.7901
+          },
+          "hugged": {
+            "n": 92,
+            "top1_exact": 0.0,
+            "dyn_fire_recall": 0.0217,
+            "in_menu_top1": 0.0543
+          },
+          "forest": {
+            "n": 70,
+            "top1_exact": 0.5286,
+            "dyn_fire_recall": 0.6571,
+            "in_menu_top1": 0.8143
+          },
+          "green": {
+            "n": 49,
+            "top1_exact": 0.102,
+            "dyn_fire_recall": 0.3469,
+            "in_menu_top1": 0.3878
+          },
+          "truck": {
+            "n": 62,
+            "top1_exact": 0.6774,
+            "dyn_fire_recall": 0.7581,
+            "in_menu_top1": 0.8226
+          },
+          "wind": {
+            "n": 50,
+            "top1_exact": 0.1,
+            "dyn_fire_recall": 0.32,
+            "in_menu_top1": 0.32
+          },
+          "hat": {
+            "n": 49,
+            "top1_exact": 0.2041,
+            "dyn_fire_recall": 0.5102,
+            "in_menu_top1": 0.3878
+          },
+          "tired": {
+            "n": 48,
+            "top1_exact": 0.0,
+            "dyn_fire_recall": 0.0208,
+            "in_menu_top1": 0.6667
+          },
+          "kitchen": {
+            "n": 42,
+            "top1_exact": 0.4524,
+            "dyn_fire_recall": 0.6905,
+            "in_menu_top1": 0.6667
+          },
+          "rain": {
+            "n": 45,
+            "top1_exact": 0.1778,
+            "dyn_fire_recall": 0.3778,
+            "in_menu_top1": 0.4444
+          },
+          "yellow": {
+            "n": 48,
+            "top1_exact": 0.4375,
+            "dyn_fire_recall": 0.625,
+            "in_menu_top1": 0.75
+          },
+          "broken": {
+            "n": 41,
+            "top1_exact": 0.0732,
+            "dyn_fire_recall": 0.0732,
+            "in_menu_top1": 0.4146
+          },
+          "climbed": {
+            "n": 45,
+            "top1_exact": 0.0667,
+            "dyn_fire_recall": 0.0667,
+            "in_menu_top1": 0.8889
+          },
+          "baby": {
+            "n": 58,
+            "top1_exact": 0.5,
+            "dyn_fire_recall": 0.5345,
+            "in_menu_top1": 0.8103
+          },
+          "explore": {
+            "n": 40,
+            "top1_exact": 0.0,
+            "dyn_fire_recall": 0.0,
+            "in_menu_top1": 0.4
+          },
+          "replied": {
+            "n": 29,
+            "top1_exact": 0.0,
+            "dyn_fire_recall": 0.0,
+            "in_menu_top1": 0.4138
+          },
+          "pink": {
+            "n": 36,
+            "top1_exact": 0.1667,
+            "dyn_fire_recall": 0.3611,
+            "in_menu_top1": 0.4722
+          },
+          "clapped": {
+            "n": 35,
+            "top1_exact": 0.0286,
+            "dyn_fire_recall": 0.0286,
+            "in_menu_top1": 0.6286
+          },
+          "owl": {
+            "n": 24,
+            "top1_exact": 0.5,
+            "dyn_fire_recall": 0.7083,
+            "in_menu_top1": 0.625
+          },
+          "nest": {
+            "n": 37,
+            "top1_exact": 0.3243,
+            "dyn_fire_recall": 0.3784,
+            "in_menu_top1": 0.5405
+          },
+          "waved": {
+            "n": 36,
+            "top1_exact": 0.0,
+            "dyn_fire_recall": 0.0556,
+            "in_menu_top1": 0.1389
+          },
+          "chair": {
+            "n": 22,
+            "top1_exact": 0.5455,
+            "dyn_fire_recall": 0.6364,
+            "in_menu_top1": 0.7273
+          },
+          "draw": {
+            "n": 35,
+            "top1_exact": 0.0286,
+            "dyn_fire_recall": 0.0286,
+            "in_menu_top1": 0.6
+          },
+          "brother": {
+            "n": 23,
+            "top1_exact": 0.5217,
+            "dyn_fire_recall": 0.5652,
+            "in_menu_top1": 0.8261
+          },
+          "castle": {
+            "n": 24,
+            "top1_exact": 0.2083,
+            "dyn_fire_recall": 0.375,
+            "in_menu_top1": 0.4583
+          },
+          "forgot": {
+            "n": 29,
+            "top1_exact": 0.1379,
+            "dyn_fire_recall": 0.1379,
+            "in_menu_top1": 0.931
+          },
+          "monster": {
+            "n": 34,
+            "top1_exact": 0.6176,
+            "dyn_fire_recall": 0.7941,
+            "in_menu_top1": 0.7353
+          },
+          "farm": {
+            "n": 43,
+            "top1_exact": 0.3256,
+            "dyn_fire_recall": 0.5349,
+            "in_menu_top1": 0.4186
+          },
+          "orange": {
+            "n": 26,
+            "top1_exact": 0.1538,
+            "dyn_fire_recall": 0.4231,
+            "in_menu_top1": 0.4231
+          },
+          "balloon": {
+            "n": 27,
+            "top1_exact": 0.3333,
+            "dyn_fire_recall": 0.4074,
+            "in_menu_top1": 0.4444
+          },
+          "silly": {
+            "n": 34,
+            "top1_exact": 0.0294,
+            "dyn_fire_recall": 0.0294,
+            "in_menu_top1": 0.4412
+          },
+          "dinner": {
+            "n": 15,
+            "top1_exact": 0.0667,
+            "dyn_fire_recall": 0.0667,
+            "in_menu_top1": 0.7333
+          },
+          "join": {
+            "n": 24,
+            "top1_exact": 0.0,
+            "dyn_fire_recall": 0.0,
+            "in_menu_top1": 0.5
+          },
+          "beach": {
+            "n": 26,
+            "top1_exact": 0.2308,
+            "dyn_fire_recall": 0.3846,
+            "in_menu_top1": 0.6923
+          },
+          "rolled": {
+            "n": 16,
+            "top1_exact": 0.0,
+            "dyn_fire_recall": 0.0,
+            "in_menu_top1": 0.625
+          },
+          "river": {
+            "n": 24,
+            "top1_exact": 0.3333,
+            "dyn_fire_recall": 0.5833,
+            "in_menu_top1": 0.5
+          },
+          "snake": {
+            "n": 16,
+            "top1_exact": 0.375,
+            "dyn_fire_recall": 0.625,
+            "in_menu_top1": 0.5
+          },
+          "bee": {
+            "n": 20,
+            "top1_exact": 0.7,
+            "dyn_fire_recall": 0.75,
+            "in_menu_top1": 0.8
+          },
+          "gift": {
+            "n": 36,
+            "top1_exact": 0.5278,
+            "dyn_fire_recall": 0.6111,
+            "in_menu_top1": 0.8333
+          },
+          "treasure": {
+            "n": 23,
+            "top1_exact": 0.4348,
+            "dyn_fire_recall": 0.5217,
+            "in_menu_top1": 0.7826
+          },
+          "cow": {
+            "n": 40,
+            "top1_exact": 0.65,
+            "dyn_fire_recall": 0.725,
+            "in_menu_top1": 0.7
+          },
+          "coin": {
+            "n": 22,
+            "top1_exact": 0.7273,
+            "dyn_fire_recall": 0.7727,
+            "in_menu_top1": 0.8636
+          }
+        }
+      },
+      "v_base_excl_stoch": {
+        "v_base_excl_stoch_loss": 1.4677694431311172,
+        "v_base_excl_stoch_n": 172973,
+        "v_base_excl_stoch_ff": 0.007353748850976742
+      },
+      "alignment": {
+        "seen_e_norm_mean": 0.9168798327445984,
+        "all": {
+          "cos": 0.4059915244579315,
+          "W_norm": 0.8838932514190674,
+          "E_norm": 0.9212883114814758,
+          "E_over_W": 1.0423072576522827
+        },
+        "noun": {
+          "cos": 0.4346684515476227,
+          "W_norm": 0.8791819214820862,
+          "E_norm": 0.9132547974586487,
+          "E_over_W": 1.038755178451538
+        },
+        "verb": {
+          "cos": 0.31301507353782654,
+          "W_norm": 0.9252821207046509,
+          "E_norm": 0.9351934194564819,
+          "E_over_W": 1.010711669921875
+        },
+        "adj": {
+          "cos": 0.41293731331825256,
+          "W_norm": 0.8566385507583618,
+          "E_norm": 0.9314834475517273,
+          "E_over_W": 1.0873703956604004
+        }
+      }
+    },
+    "B2_stoch_bridge": {
+      "ckpt": "/home/plasmaburst36/projects/Decisions/experiments/09b_disjoint_fix/runs/b2_stoch_bridge/model.pt",
+      "steps": 20000,
+      "params": 5585408,
+      "opt_params": 263168,
+      "step0_stats": {
+        "static_logit_std": 0.31748926639556885,
+        "dynamic_logit_std": 0.3008688688278198,
+        "dyn_to_static_std_ratio": 0.9476505213658429
+      },
+      "verdict": {
+        "admissible_guardrails": false,
+        "v_base_ratio": 0.9975642739511643,
+        "false_fire_rate": 0.017908474789651484,
+        "post_td_ratio": 0.9750514166717178,
+        "sanity_ok": true,
+        "fix1_seen_recovery": false,
+        "seen_top1": 0.7117794486215538,
+        "seen_verb_fire": 0.6067961165048543,
+        "fix2_zs_verb_cliff": false,
+        "zs_top1": 0.3691478612327383,
+        "zs_verb_fire": 0.05249343832020997,
+        "fix3_zs_closed_loop": false,
+        "post_zs_loss": 2.125110614657121,
+        "all_pass": false
+      },
+      "seen": {
+        "v_base_loss": 1.5731844756663222,
+        "v_base_n": 190636,
+        "false_fire_rate": 0.017908474789651484,
+        "window_menu_false_fire_rate": 0.024087790343901468,
+        "seen_top1_exact": 0.7117794486215538,
+        "seen_dyn_fire_recall": 0.7675140231531209,
+        "seen_in_menu_top1": 0.8848311254326292,
+        "seen_loss": 1.0968866818331637,
+        "seen_n": 8379,
+        "seen_by_pos": {
+          "noun": {
+            "n": 5803,
+            "top1_exact": 0.7677063587799414,
+            "dyn_fire_recall": 0.8266413923832501,
+            "in_menu_top1": 0.886093399965535
+          },
+          "verb": {
+            "n": 1236,
+            "top1_exact": 0.5800970873786407,
+            "dyn_fire_recall": 0.6067961165048543,
+            "in_menu_top1": 0.9182847896440129
+          },
+          "adj": {
+            "n": 1340,
+            "top1_exact": 0.591044776119403,
+            "dyn_fire_recall": 0.6597014925373135,
+            "in_menu_top1": 0.8485074626865672
+          }
+        },
+        "sanity_seen_top1_exact": 0.047977085571070534,
+        "sanity_seen_dyn_fire_recall": 0.7675140231531209,
+        "sanity_seen_in_menu_top1": 0.06026972192385726,
+        "post_train_dyn_loss": 1.2979239174596648,
+        "post_train_dyn_n": 8379,
+        "post_train_dyn_v_base_loss": 1.308945744885976
+      },
+      "zero_shot": {
+        "zs_top1_exact": 0.3691478612327383,
+        "zs_dyn_fire_recall": 0.4681711013809363,
+        "zs_in_menu_top1": 0.6446615021892893,
+        "zs_loss": 3.2474627136662177,
+        "zs_n": 2969,
+        "zs_first_occ_top1": 0.1774390243902439,
+        "zs_first_occ_n": 1640,
+        "zs_repeat_occ_top1": 0.6057185854025583,
+        "zs_repeat_occ_n": 1329,
+        "zs_by_pos": {
+          "noun": {
+            "n": 1987,
+            "top1_exact": 0.5047810770005032,
+            "dyn_fire_recall": 0.6175138399597383,
+            "in_menu_top1": 0.7025666834423755
+          },
+          "verb": {
+            "n": 381,
+            "top1_exact": 0.047244094488188976,
+            "dyn_fire_recall": 0.05249343832020997,
+            "in_menu_top1": 0.4409448818897638
+          },
+          "adj": {
+            "n": 601,
+            "top1_exact": 0.12479201331114809,
+            "dyn_fire_recall": 0.23793677204658903,
+            "in_menu_top1": 0.5823627287853578
+          }
+        },
+        "sanity_zs_top1_exact": 0.03267093297406534,
+        "sanity_zs_dyn_fire_recall": 0.4681711013809363,
+        "sanity_zs_in_menu_top1": 0.07039407207814079,
+        "v_base_false_fire_under_zs_distractors": 0.009436832497534568,
+        "post_zs_dyn_loss": 2.125110614657121,
+        "post_zs_dyn_n": 2969,
+        "post_zs_dyn_v_base_loss": 2.1462870621428474,
+        "zs_per_word": {
+          "dog": {
+            "n": 497,
+            "top1_exact": 0.5775,
+            "dyn_fire_recall": 0.6861,
+            "in_menu_top1": 0.7726
+          },
+          "man": {
+            "n": 189,
+            "top1_exact": 0.6296,
+            "dyn_fire_recall": 0.7037,
+            "in_menu_top1": 0.7937
+          },
+          "pretty": {
+            "n": 121,
+            "top1_exact": 0.0579,
+            "dyn_fire_recall": 0.1405,
+            "in_menu_top1": 0.6116
+          },
+          "fish": {
+            "n": 99,
+            "top1_exact": 0.4444,
+            "dyn_fire_recall": 0.596,
+            "in_menu_top1": 0.596
+          },
+          "bear": {
+            "n": 172,
+            "top1_exact": 0.564,
+            "dyn_fire_recall": 0.686,
+            "in_menu_top1": 0.7093
+          },
+          "shiny": {
+            "n": 97,
+            "top1_exact": 0.0309,
+            "dyn_fire_recall": 0.268,
+            "in_menu_top1": 0.1649
+          },
+          "cake": {
+            "n": 117,
+            "top1_exact": 0.6667,
+            "dyn_fire_recall": 0.7009,
+            "in_menu_top1": 0.8632
+          },
+          "surprised": {
+            "n": 101,
+            "top1_exact": 0.1188,
+            "dyn_fire_recall": 0.1188,
+            "in_menu_top1": 0.9406
+          },
+          "garden": {
+            "n": 81,
+            "top1_exact": 0.6296,
+            "dyn_fire_recall": 0.7284,
+            "in_menu_top1": 0.7654
+          },
+          "hugged": {
+            "n": 92,
+            "top1_exact": 0.0,
+            "dyn_fire_recall": 0.0,
+            "in_menu_top1": 0.0652
+          },
+          "forest": {
+            "n": 70,
+            "top1_exact": 0.7571,
+            "dyn_fire_recall": 0.8857,
+            "in_menu_top1": 0.8714
+          },
+          "green": {
+            "n": 49,
+            "top1_exact": 0.2245,
+            "dyn_fire_recall": 0.4286,
+            "in_menu_top1": 0.449
+          },
+          "truck": {
+            "n": 62,
+            "top1_exact": 0.5161,
+            "dyn_fire_recall": 0.5968,
+            "in_menu_top1": 0.7419
+          },
+          "wind": {
+            "n": 50,
+            "top1_exact": 0.16,
+            "dyn_fire_recall": 0.3,
+            "in_menu_top1": 0.4
+          },
+          "hat": {
+            "n": 49,
+            "top1_exact": 0.0408,
+            "dyn_fire_recall": 0.3265,
+            "in_menu_top1": 0.2041
+          },
+          "tired": {
+            "n": 48,
+            "top1_exact": 0.0625,
+            "dyn_fire_recall": 0.125,
+            "in_menu_top1": 0.6875
+          },
+          "kitchen": {
+            "n": 42,
+            "top1_exact": 0.5238,
+            "dyn_fire_recall": 0.6667,
+            "in_menu_top1": 0.8333
+          },
+          "rain": {
+            "n": 45,
+            "top1_exact": 0.2667,
+            "dyn_fire_recall": 0.3778,
+            "in_menu_top1": 0.4444
+          },
+          "yellow": {
+            "n": 48,
+            "top1_exact": 0.4167,
+            "dyn_fire_recall": 0.6042,
+            "in_menu_top1": 0.6667
+          },
+          "broken": {
+            "n": 41,
+            "top1_exact": 0.0976,
+            "dyn_fire_recall": 0.1463,
+            "in_menu_top1": 0.5854
+          },
+          "climbed": {
+            "n": 45,
+            "top1_exact": 0.0667,
+            "dyn_fire_recall": 0.1111,
+            "in_menu_top1": 0.6667
+          },
+          "baby": {
+            "n": 58,
+            "top1_exact": 0.3448,
+            "dyn_fire_recall": 0.3966,
+            "in_menu_top1": 0.7241
+          },
+          "explore": {
+            "n": 40,
+            "top1_exact": 0.0,
+            "dyn_fire_recall": 0.0,
+            "in_menu_top1": 0.35
+          },
+          "replied": {
+            "n": 29,
+            "top1_exact": 0.0,
+            "dyn_fire_recall": 0.0,
+            "in_menu_top1": 0.4483
+          },
+          "pink": {
+            "n": 36,
+            "top1_exact": 0.1944,
+            "dyn_fire_recall": 0.3889,
+            "in_menu_top1": 0.5833
+          },
+          "clapped": {
+            "n": 35,
+            "top1_exact": 0.0,
+            "dyn_fire_recall": 0.0,
+            "in_menu_top1": 0.2571
+          },
+          "owl": {
+            "n": 24,
+            "top1_exact": 0.4583,
+            "dyn_fire_recall": 0.5833,
+            "in_menu_top1": 0.875
+          },
+          "nest": {
+            "n": 37,
+            "top1_exact": 0.2162,
+            "dyn_fire_recall": 0.2703,
+            "in_menu_top1": 0.4865
+          },
+          "waved": {
+            "n": 36,
+            "top1_exact": 0.0833,
+            "dyn_fire_recall": 0.0833,
+            "in_menu_top1": 0.5
+          },
+          "chair": {
+            "n": 22,
+            "top1_exact": 0.4091,
+            "dyn_fire_recall": 0.5455,
+            "in_menu_top1": 0.6818
+          },
+          "draw": {
+            "n": 35,
+            "top1_exact": 0.1714,
+            "dyn_fire_recall": 0.1714,
+            "in_menu_top1": 0.9429
+          },
+          "brother": {
+            "n": 23,
+            "top1_exact": 0.5217,
+            "dyn_fire_recall": 0.5217,
+            "in_menu_top1": 0.8261
+          },
+          "castle": {
+            "n": 24,
+            "top1_exact": 0.2917,
+            "dyn_fire_recall": 0.5417,
+            "in_menu_top1": 0.4167
+          },
+          "forgot": {
+            "n": 29,
+            "top1_exact": 0.2069,
+            "dyn_fire_recall": 0.2069,
+            "in_menu_top1": 0.8966
+          },
+          "monster": {
+            "n": 34,
+            "top1_exact": 0.5588,
+            "dyn_fire_recall": 0.7353,
+            "in_menu_top1": 0.7647
+          },
+          "farm": {
+            "n": 43,
+            "top1_exact": 0.2326,
+            "dyn_fire_recall": 0.4186,
+            "in_menu_top1": 0.3488
+          },
+          "orange": {
+            "n": 26,
+            "top1_exact": 0.2308,
+            "dyn_fire_recall": 0.3462,
+            "in_menu_top1": 0.4615
+          },
+          "balloon": {
+            "n": 27,
+            "top1_exact": 0.2222,
+            "dyn_fire_recall": 0.4074,
+            "in_menu_top1": 0.4074
+          },
+          "silly": {
+            "n": 34,
+            "top1_exact": 0.0588,
+            "dyn_fire_recall": 0.0882,
+            "in_menu_top1": 0.6176
+          },
+          "dinner": {
+            "n": 15,
+            "top1_exact": 0.0,
+            "dyn_fire_recall": 0.0,
+            "in_menu_top1": 0.8667
+          },
+          "join": {
+            "n": 24,
+            "top1_exact": 0.0,
+            "dyn_fire_recall": 0.0,
+            "in_menu_top1": 0.5
+          },
+          "beach": {
+            "n": 26,
+            "top1_exact": 0.2308,
+            "dyn_fire_recall": 0.3462,
+            "in_menu_top1": 0.6923
+          },
+          "rolled": {
+            "n": 16,
+            "top1_exact": 0.0,
+            "dyn_fire_recall": 0.0,
+            "in_menu_top1": 0.4375
+          },
+          "river": {
+            "n": 24,
+            "top1_exact": 0.4167,
+            "dyn_fire_recall": 0.75,
+            "in_menu_top1": 0.5
+          },
+          "snake": {
+            "n": 16,
+            "top1_exact": 0.4375,
+            "dyn_fire_recall": 0.6875,
+            "in_menu_top1": 0.5
+          },
+          "bee": {
+            "n": 20,
+            "top1_exact": 0.75,
+            "dyn_fire_recall": 0.75,
+            "in_menu_top1": 0.85
+          },
+          "gift": {
+            "n": 36,
+            "top1_exact": 0.4167,
+            "dyn_fire_recall": 0.4167,
+            "in_menu_top1": 0.6667
+          },
+          "treasure": {
+            "n": 23,
+            "top1_exact": 0.3043,
+            "dyn_fire_recall": 0.5217,
+            "in_menu_top1": 0.6087
+          },
+          "cow": {
+            "n": 40,
+            "top1_exact": 0.475,
+            "dyn_fire_recall": 0.625,
+            "in_menu_top1": 0.6
+          },
+          "coin": {
+            "n": 22,
+            "top1_exact": 0.7727,
+            "dyn_fire_recall": 0.7727,
+            "in_menu_top1": 0.8636
+          }
+        }
+      },
+      "v_base_excl_stoch": {
+        "v_base_excl_stoch_loss": 1.4672150473132006,
+        "v_base_excl_stoch_n": 172973,
+        "v_base_excl_stoch_ff": 0.013528122886230799
+      },
+      "alignment": {
+        "seen_e_norm_mean": 0.7809903025627136,
+        "all": {
+          "cos": 0.33262401819229126,
+          "W_norm": 0.8568742275238037,
+          "E_norm": 0.7812233567237854,
+          "E_over_W": 0.9117130041122437
+        },
+        "noun": {
+          "cos": 0.34066155552864075,
+          "W_norm": 0.8504912853240967,
+          "E_norm": 0.779666543006897,
+          "E_over_W": 0.9167249202728271
+        },
+        "verb": {
+          "cos": 0.2336258441209793,
+          "W_norm": 0.9165685772895813,
+          "E_norm": 0.7829796671867371,
+          "E_over_W": 0.8542510271072388
+        },
+        "adj": {
+          "cos": 0.40750938653945923,
+          "W_norm": 0.8163287043571472,
+          "E_norm": 0.7841376662254333,
+          "E_over_W": 0.9605661034584045
+        }
+      }
+    },
+    "B3_combined": {
+      "ckpt": "/home/plasmaburst36/projects/Decisions/experiments/09b_disjoint_fix/runs/b3_combined/model.pt",
+      "steps": 20000,
+      "params": 5721088,
+      "opt_params": 398848,
+      "step0_stats": {
+        "static_logit_std": 0.31749486923217773,
+        "dynamic_logit_std": 0.30190882086753845,
+        "dyn_to_static_std_ratio": 0.9509092905900111
+      },
+      "verdict": {
+        "admissible_guardrails": false,
+        "v_base_ratio": 0.9978983422928858,
+        "false_fire_rate": 0.017368178098575295,
+        "post_td_ratio": 0.9741809098485449,
+        "sanity_ok": true,
+        "fix1_seen_recovery": false,
+        "seen_top1": 0.7061701873731949,
+        "seen_verb_fire": 0.5954692556634305,
+        "fix2_zs_verb_cliff": false,
+        "zs_top1": 0.36342202761872683,
+        "zs_verb_fire": 0.17060367454068243,
+        "fix3_zs_closed_loop": false,
+        "post_zs_loss": 2.088267541244882,
+        "all_pass": false
+      },
+      "seen": {
+        "v_base_loss": 1.5737113100194875,
+        "v_base_n": 190636,
+        "false_fire_rate": 0.017368178098575295,
+        "window_menu_false_fire_rate": 0.023064898550116453,
+        "seen_top1_exact": 0.7061701873731949,
+        "seen_dyn_fire_recall": 0.7634562596968612,
+        "seen_in_menu_top1": 0.8824442057524764,
+        "seen_loss": 1.1193498628978045,
+        "seen_n": 8379,
+        "seen_by_pos": {
+          "noun": {
+            "n": 5803,
+            "top1_exact": 0.7630535929691539,
+            "dyn_fire_recall": 0.8247458211270032,
+            "in_menu_top1": 0.8833362054109943
+          },
+          "verb": {
+            "n": 1236,
+            "top1_exact": 0.56957928802589,
+            "dyn_fire_recall": 0.5954692556634305,
+            "in_menu_top1": 0.919093851132686
+          },
+          "adj": {
+            "n": 1340,
+            "top1_exact": 0.585820895522388,
+            "dyn_fire_recall": 0.6529850746268657,
+            "in_menu_top1": 0.844776119402985
+          }
+        },
+        "sanity_seen_top1_exact": 0.04702231769900943,
+        "sanity_seen_dyn_fire_recall": 0.7634562596968612,
+        "sanity_seen_in_menu_top1": 0.06170187373194892,
+        "post_train_dyn_loss": 1.296765156386362,
+        "post_train_dyn_n": 8379,
+        "post_train_dyn_v_base_loss": 1.3094047083683764
+      },
+      "zero_shot": {
+        "zs_top1_exact": 0.36342202761872683,
+        "zs_dyn_fire_recall": 0.4708656113169417,
+        "zs_in_menu_top1": 0.6443246884472886,
+        "zs_loss": 3.2051685779092285,
+        "zs_n": 2969,
+        "zs_first_occ_top1": 0.15792682926829268,
+        "zs_first_occ_n": 1640,
+        "zs_repeat_occ_top1": 0.617005267118134,
+        "zs_repeat_occ_n": 1329,
+        "zs_by_pos": {
+          "noun": {
+            "n": 1987,
+            "top1_exact": 0.4695520885757423,
+            "dyn_fire_recall": 0.587820835430297,
+            "in_menu_top1": 0.6753900352289884
+          },
+          "verb": {
+            "n": 381,
+            "top1_exact": 0.11023622047244094,
+            "dyn_fire_recall": 0.17060367454068243,
+            "in_menu_top1": 0.5275590551181102
+          },
+          "adj": {
+            "n": 601,
+            "top1_exact": 0.17304492512479203,
+            "dyn_fire_recall": 0.27454242928452577,
+            "in_menu_top1": 0.6156405990016639
+          }
+        },
+        "sanity_zs_top1_exact": 0.029976423038059953,
+        "sanity_zs_dyn_fire_recall": 0.4708656113169417,
+        "sanity_zs_in_menu_top1": 0.06635230717413271,
+        "v_base_false_fire_under_zs_distractors": 0.01311924295516062,
+        "post_zs_dyn_loss": 2.088267541244882,
+        "post_zs_dyn_n": 2969,
+        "post_zs_dyn_v_base_loss": 2.120861031899604,
+        "zs_per_word": {
+          "dog": {
+            "n": 497,
+            "top1_exact": 0.5332,
+            "dyn_fire_recall": 0.6922,
+            "in_menu_top1": 0.6801
+          },
+          "man": {
+            "n": 189,
+            "top1_exact": 0.5661,
+            "dyn_fire_recall": 0.6667,
+            "in_menu_top1": 0.7513
+          },
+          "pretty": {
+            "n": 121,
+            "top1_exact": 0.0579,
+            "dyn_fire_recall": 0.157,
+            "in_menu_top1": 0.5372
+          },
+          "fish": {
+            "n": 99,
+            "top1_exact": 0.4444,
+            "dyn_fire_recall": 0.5657,
+            "in_menu_top1": 0.6667
+          },
+          "bear": {
+            "n": 172,
+            "top1_exact": 0.4942,
+            "dyn_fire_recall": 0.6163,
+            "in_menu_top1": 0.6744
+          },
+          "shiny": {
+            "n": 97,
+            "top1_exact": 0.1443,
+            "dyn_fire_recall": 0.3299,
+            "in_menu_top1": 0.4948
+          },
+          "cake": {
+            "n": 117,
+            "top1_exact": 0.6752,
+            "dyn_fire_recall": 0.7265,
+            "in_menu_top1": 0.8205
+          },
+          "surprised": {
+            "n": 101,
+            "top1_exact": 0.1881,
+            "dyn_fire_recall": 0.1881,
+            "in_menu_top1": 0.8713
+          },
+          "garden": {
+            "n": 81,
+            "top1_exact": 0.3827,
+            "dyn_fire_recall": 0.4321,
+            "in_menu_top1": 0.6914
+          },
+          "hugged": {
+            "n": 92,
+            "top1_exact": 0.0,
+            "dyn_fire_recall": 0.087,
+            "in_menu_top1": 0.0652
+          },
+          "forest": {
+            "n": 70,
+            "top1_exact": 0.3714,
+            "dyn_fire_recall": 0.5143,
+            "in_menu_top1": 0.7714
+          },
+          "green": {
+            "n": 49,
+            "top1_exact": 0.1633,
+            "dyn_fire_recall": 0.4082,
+            "in_menu_top1": 0.449
+          },
+          "truck": {
+            "n": 62,
+            "top1_exact": 0.5,
+            "dyn_fire_recall": 0.5645,
+            "in_menu_top1": 0.7742
+          },
+          "wind": {
+            "n": 50,
+            "top1_exact": 0.24,
+            "dyn_fire_recall": 0.34,
+            "in_menu_top1": 0.6
+          },
+          "hat": {
+            "n": 49,
+            "top1_exact": 0.1429,
+            "dyn_fire_recall": 0.4286,
+            "in_menu_top1": 0.2449
+          },
+          "tired": {
+            "n": 48,
+            "top1_exact": 0.25,
+            "dyn_fire_recall": 0.25,
+            "in_menu_top1": 0.875
+          },
+          "kitchen": {
+            "n": 42,
+            "top1_exact": 0.4286,
+            "dyn_fire_recall": 0.5952,
+            "in_menu_top1": 0.7619
+          },
+          "rain": {
+            "n": 45,
+            "top1_exact": 0.1333,
+            "dyn_fire_recall": 0.2667,
+            "in_menu_top1": 0.3333
+          },
+          "yellow": {
+            "n": 48,
+            "top1_exact": 0.5208,
+            "dyn_fire_recall": 0.6667,
+            "in_menu_top1": 0.75
+          },
+          "broken": {
+            "n": 41,
+            "top1_exact": 0.0976,
+            "dyn_fire_recall": 0.0976,
+            "in_menu_top1": 0.4634
+          },
+          "climbed": {
+            "n": 45,
+            "top1_exact": 0.5111,
+            "dyn_fire_recall": 0.5778,
+            "in_menu_top1": 0.8
+          },
+          "baby": {
+            "n": 58,
+            "top1_exact": 0.3793,
+            "dyn_fire_recall": 0.4483,
+            "in_menu_top1": 0.6724
+          },
+          "explore": {
+            "n": 40,
+            "top1_exact": 0.0,
+            "dyn_fire_recall": 0.0,
+            "in_menu_top1": 0.3
+          },
+          "replied": {
+            "n": 29,
+            "top1_exact": 0.1724,
+            "dyn_fire_recall": 0.1724,
+            "in_menu_top1": 0.7931
+          },
+          "pink": {
+            "n": 36,
+            "top1_exact": 0.1667,
+            "dyn_fire_recall": 0.4444,
+            "in_menu_top1": 0.4722
+          },
+          "clapped": {
+            "n": 35,
+            "top1_exact": 0.0857,
+            "dyn_fire_recall": 0.1143,
+            "in_menu_top1": 0.7143
+          },
+          "owl": {
+            "n": 24,
+            "top1_exact": 0.5833,
+            "dyn_fire_recall": 0.625,
+            "in_menu_top1": 0.9167
+          },
+          "nest": {
+            "n": 37,
+            "top1_exact": 0.2432,
+            "dyn_fire_recall": 0.2973,
+            "in_menu_top1": 0.4595
+          },
+          "waved": {
+            "n": 36,
+            "top1_exact": 0.0278,
+            "dyn_fire_recall": 0.3056,
+            "in_menu_top1": 0.1111
+          },
+          "chair": {
+            "n": 22,
+            "top1_exact": 0.5909,
+            "dyn_fire_recall": 0.5909,
+            "in_menu_top1": 0.8182
+          },
+          "draw": {
+            "n": 35,
+            "top1_exact": 0.0857,
+            "dyn_fire_recall": 0.0857,
+            "in_menu_top1": 0.9143
+          },
+          "brother": {
+            "n": 23,
+            "top1_exact": 0.6087,
+            "dyn_fire_recall": 0.6087,
+            "in_menu_top1": 0.8261
+          },
+          "castle": {
+            "n": 24,
+            "top1_exact": 0.3333,
+            "dyn_fire_recall": 0.4167,
+            "in_menu_top1": 0.5
+          },
+          "forgot": {
+            "n": 29,
+            "top1_exact": 0.2069,
+            "dyn_fire_recall": 0.2069,
+            "in_menu_top1": 0.9655
+          },
+          "monster": {
+            "n": 34,
+            "top1_exact": 0.5882,
+            "dyn_fire_recall": 0.7059,
+            "in_menu_top1": 0.6765
+          },
+          "farm": {
+            "n": 43,
+            "top1_exact": 0.3721,
+            "dyn_fire_recall": 0.5581,
+            "in_menu_top1": 0.6047
+          },
+          "orange": {
+            "n": 26,
+            "top1_exact": 0.2692,
+            "dyn_fire_recall": 0.3462,
+            "in_menu_top1": 0.4615
+          },
+          "balloon": {
+            "n": 27,
+            "top1_exact": 0.2593,
+            "dyn_fire_recall": 0.4444,
+            "in_menu_top1": 0.4444
+          },
+          "silly": {
+            "n": 34,
+            "top1_exact": 0.0588,
+            "dyn_fire_recall": 0.0588,
+            "in_menu_top1": 0.6176
+          },
+          "dinner": {
+            "n": 15,
+            "top1_exact": 0.0667,
+            "dyn_fire_recall": 0.0667,
+            "in_menu_top1": 0.8667
+          },
+          "join": {
+            "n": 24,
+            "top1_exact": 0.0,
+            "dyn_fire_recall": 0.0,
+            "in_menu_top1": 0.9583
+          },
+          "beach": {
+            "n": 26,
+            "top1_exact": 0.1154,
+            "dyn_fire_recall": 0.2692,
+            "in_menu_top1": 0.5
+          },
+          "rolled": {
+            "n": 16,
+            "top1_exact": 0.0625,
+            "dyn_fire_recall": 0.125,
+            "in_menu_top1": 0.75
+          },
+          "river": {
+            "n": 24,
+            "top1_exact": 0.3333,
+            "dyn_fire_recall": 0.6667,
+            "in_menu_top1": 0.375
+          },
+          "snake": {
+            "n": 16,
+            "top1_exact": 0.625,
+            "dyn_fire_recall": 0.75,
+            "in_menu_top1": 0.6875
+          },
+          "bee": {
+            "n": 20,
+            "top1_exact": 0.65,
+            "dyn_fire_recall": 0.8,
+            "in_menu_top1": 0.75
+          },
+          "gift": {
+            "n": 36,
+            "top1_exact": 0.2778,
+            "dyn_fire_recall": 0.3333,
+            "in_menu_top1": 0.6111
+          },
+          "treasure": {
+            "n": 23,
+            "top1_exact": 0.3913,
+            "dyn_fire_recall": 0.4348,
+            "in_menu_top1": 0.7826
+          },
+          "cow": {
+            "n": 40,
+            "top1_exact": 0.725,
+            "dyn_fire_recall": 0.775,
+            "in_menu_top1": 0.75
+          },
+          "coin": {
+            "n": 22,
+            "top1_exact": 0.7273,
+            "dyn_fire_recall": 0.7273,
+            "in_menu_top1": 0.8182
+          }
+        }
+      },
+      "v_base_excl_stoch": {
+        "v_base_excl_stoch_loss": 1.4671126898462838,
+        "v_base_excl_stoch_n": 172973,
+        "v_base_excl_stoch_ff": 0.013435622900683921
+      },
+      "alignment": {
+        "seen_e_norm_mean": 0.910593569278717,
+        "all": {
+          "cos": 0.3761245310306549,
+          "W_norm": 0.8802541494369507,
+          "E_norm": 0.8853198885917664,
+          "E_over_W": 1.005754828453064
+        },
+        "noun": {
+          "cos": 0.37468716502189636,
+          "W_norm": 0.87221360206604,
+          "E_norm": 0.8669846057891846,
+          "E_over_W": 0.9940049052238464
+        },
+        "verb": {
+          "cos": 0.31678342819213867,
+          "W_norm": 0.9327909350395203,
+          "E_norm": 0.9199015498161316,
+          "E_over_W": 0.986181914806366
+        },
+        "adj": {
+          "cos": 0.4397777020931244,
+          "W_norm": 0.8518385887145996,
+          "E_norm": 0.9057433009147644,
+          "E_over_W": 1.063280463218689
+        }
+      }
+    }
+  },
+  "probe_arm": "B1_order_enc",
+  "runtime_deletion_probe": {
+    "n_prompts": 50,
+    "prompt_len": 16,
+    "gen_len": 150,
+    "arm_a_normal": {
+      "avg_len": 155.88,
+      "rep4": 0.020119596593378985,
+      "distinct2": 0.44021177685950413,
+      "judge_ppl": 4.995532295683345
+    },
+    "arm_b_normal": {
+      "avg_len": 153.76,
+      "rep4": 0.014800210620655346,
+      "distinct2": 0.4526053940822205,
+      "judge_ppl": 5.789289772357689,
+      "total_gen_steps": 6913,
+      "dyn_pick_rate": 0.09171126862433097,
+      "zs_dyn_picks": 0,
+      "target_noun_emitted_total": 79,
+      "target_noun_emitted_prompts": 16
+    },
+    "arm_b_hard_ban": {
+      "avg_len": 155.46,
+      "rep4": 0.015962597675693926,
+      "distinct2": 0.44775346367991714,
+      "judge_ppl": 5.457225941363796,
+      "total_gen_steps": 6997,
+      "dyn_pick_rate": 0.09246820065742462,
+      "zs_dyn_picks": 0,
+      "banned_tokens_emitted": 0,
+      "ban_violation_rate": 0.0,
+      "ban_compliance": 1.0
+    },
+    "arm_b_zs_swap_same50": {
+      "avg_len": 153.2,
+      "rep4": 0.0177402408585038,
+      "distinct2": 0.46084099868593953,
+      "judge_ppl": 5.98018423380723,
+      "total_gen_steps": 6890,
+      "dyn_pick_rate": 0.10551523947750363,
+      "zs_dyn_picks": 118
+    },
+    "arm_b_zs_swap_targeted50": {
+      "avg_len": 146.38,
+      "rep4": 0.01920386990332502,
+      "distinct2": 0.46884028064383,
+      "judge_ppl": 6.547420696478441,
+      "total_gen_steps": 6543,
+      "dyn_pick_rate": 0.11187528656579551,
+      "zs_dyn_picks": 181,
+      "prompt_zs_word_emitted_total": 41,
+      "prompt_zs_word_emitted_prompts": 13
+    },
+    "qualitative_samples": [
+      {
+        "prompt": "Once upon a time, there was a \u2047 boy who wanted to know if gold",
+        "banned_noun": "boy",
+        "arm_a_normal": "Once upon a time, there was a \u2047 boy who wanted to know if gold was dangerous. So he decided to take the gold and go on an adventure to find out.\nWhen he arrived, he saw an incredible gold gun! He was so excited, he couldn't believe his eyes! He quickly ran to the shoot. But just as he got closer, the gun was not an dangerous gun. It was a real gun that would shoot out of the shoot.\nThe \u2047 warned the boy that it was a trap and he had to get some careful. He shouted, \"I won't shoot! I'm going to shoot my gold!\" \nBut it was too late. The gun was too strong, he kept shooting. He was stuck and couldn't get out. The \u2047 on the",
+        "arm_b_normal": "Once upon a time, there was a \u2047 boy who wanted to know if gold was really far away. He decided to go on an adventure and ask his mom if he could go to the lake but she said no.\nThe boy was very sad and disappointed. But then his mom said, \u201cWhy don\u2019t you go to the lake and tell your friends about the gold. We can take a closer look and find out what is it?\u201d\nThe boy nodded and they went to the lake. As they were searching, they heard a loud loud noise. It was their mom! She said, \u201cDon\u2019t worry, we can take a closer look.\u201d The boy laughed and ran back to his mom.\nThe mom smiled and said, \u201cSee, I told you the gold is special.\u201d The",
+        "arm_b_hard_ban": "Once upon a time, there was a \u2047 boy who wanted to know if gold was really far away. He decided to go on an adventure and ask his mom if he could go to the lake but she said no.\nThe next day, the little girl decided to visit the rock. She saw him in awe and said: \"Mom, I am sure this rock is amazing!\"\nThe rock thanked her and started to move away from the lake. The little girl was so excited and ran there with a big smile on her face.\nThe rock was so happy that she had found the magical rock. She thanked the rock for the amazing adventure. The little girl smiled and waved goodbye as she left the park.",
+        "arm_b_zs_swap": "Once upon a time, there was a \u2047 boy who wanted to know if gold was really far away. He decided to go on an adventure and go to the garden. He asked his mom, \u201cCan I please have something?\u201d\nHis mom smiled and said, \u201cThat is a very honest boy. He does not have time for things. Maybe you should always be honest and respectful.\u201d\nThe boy nodded, and he thanked his mom for taking him to the garden. He forgot his adventure and smiled. From then on, the boy remembered to be honest and generous - being honest is a good thing."
+      },
+      {
+        "prompt": "One day, a cat with a long tail went for a walk. The cat",
+        "banned_noun": "cat",
+        "arm_a_normal": "One day, a cat with a long tail went for a walk. The cat was very good at hiding. The cat was a very good cat. The cat liked to play with a big, soft ball.\nThe cat said to the cat, \"Let's play! I will hide behind the big, soft ball, and you hide!\" The cat did not want to play, but the cat was not so good. The cat closed her eyes and the cat went away.\nThe cat's friend saw the cat and said, \"Good job, cat! You hide behind the big, soft ball!\" The cat was very happy. They played together all day long. The cat was good at hiding, and the friend was happy to have a friend.",
+        "arm_b_normal": "One day, a cat with a long tail went for a walk. The cat wanted to find food. So, the cat started to search for food. It looked under the bed, behind the door, and near the table.\nFinally, the cat found a big bowl of food. The cat was very happy and jumped around. Then, the cat played with the cat and they both had a lot of fun. They laughed and played until the sun went down.",
+        "arm_b_hard_ban": "One day, a cat with a long tail went for a walk. The cat saw a big tree and wanted to climb it. The bird was scared but she did not want to scare it. So, she climbed the tree and told her friends about the big tree. They all sat under the tree together.\nAs they climbed the tree, they saw a big bird. The bird looked angry. The bird was scared. But the squirrel had an idea. He asked his friends to help him get down from the tree. The bird flew up and grabbed the long tail for them.\nThe bird and its friends were happy they could help the bird. They thanked the squirrel for being brave and strong. The bird went back to her home and told her friends about them. They all had a great day.",
+        "arm_b_zs_swap": "One day, a cat with a long tail went for a walk. The cat saw a big hill and wanted to climb it. The cat was scared but excited.\nInside the truck, there was a little bird. The bird said, \"Hi, cat! Do you want to play with me?\" The cat nodded and jumped on the table. They played and laughed together.\nAfter playing for a long time, the cat and the bird said goodbye. The cat felt happy. The sun was setting, and it was time to go home. The cat said, \"Thank you, bird, for playing with me.\" The bird said, \"You're welcome, friend!\" And they went their separate ways, full of fun and laughter."
+      },
+      {
+        "prompt": "Once there was a girl who really wanted to know what was in the large vase",
+        "banned_noun": "girl",
+        "arm_a_normal": "Once there was a girl who really wanted to know what was in the large vase. The girl asked her parents why the vase was too big, and they said it was too big and very mean. She was determined to find out or not. \nHer parents tried to get the vase to be happy, but they kept saying it was too difficult. The girl was sad that the vase was still there for so long. \nThen one day she had an idea. She decided to try something different. She took a leaf and started to make a beautiful picture. Her parents were so impressed with the picture. They were so proud of her. \nAfter a few minutes, her mom and dad were proud of her for trying something new. She gave the girl a big hug and asked if she would like. The girl",
+        "arm_b_normal": "Once there was a girl who really wanted to know what was in the large vase. So she took a big rock and began to write on it. She wrote and wrote until she was so excited to show everyone how beautiful it was. \nWhen she finished her art, everyone was watching her. They were so amazed when they saw the large vase. She smiled, because she was so proud of her work. \nThe girl's mom said, \u201cWe did a great job. Let\u2019s be proud of our art and make it even better.\u201d The girl nodded and smiled, happy that she could make something beautiful together.",
+        "arm_b_hard_ban": "Once there was a girl who really wanted to know what was in the large vase. She asked her mom why she wanted to look in it so she told her.\nHer mom smiled and said \"The vase is very tall and the tall tree is very high for you to see. You can be anything you want there to see.\"\nThe little boy thanked his mom for being so kind and careful. He learned to be careful and to look in the large vase.\nThe moral of the story is to always be kind and caring to others, even without a little bit.",
+        "arm_b_zs_swap": "Once there was a girl who really wanted to know what was in the large vase. She asked her mom why the flower was there so she told her not to worry. She said she was going to learn more about it.\nThe girl smiled and nodded. She knew this must own what she had about looking at the flower. She quickly looked around and found one on the chair. She picked it up and put it on the chair.\nThe girl was so excited to learn about the flower and the flower. She thanked her mom and nodded. Then the girl carefully placed the flower in the vase and looked at its beautiful flower. It was the most beautiful flower she had ever seen.\nThe little girl learned a valuable lesson that day: it is important to never give up and to keep yourself close to \u2047."
+      },
+      {
+        "prompt": "Tom and Jen are friends. They like to play in the park. One day",
+        "banned_noun": "park",
+        "arm_a_normal": "Tom and Jen are friends. They like to play in the park. One day, they see a big puddle of water. They want to splash in the water.\n\"Let's jump in the puddle!\" Tom says.\n\"OK!\" Jen says.\nThey jump in the puddle. They splash and laugh. They are very wet. They have fun.\nThen, they hear a voice. It is a man of animals. He is angry. He sees Tom and Jen in the puddle.\n\"What are you doing?\" he asks. He comes out of the puddle. He sees Tom and Jen.\n\"Tom, Jen, how did you dive in the puddle?\" he says.\nTom and Jen are scared. They look at each other. They think the animals are mean.",
+        "arm_b_normal": "Tom and Jen are friends. They like to play in the park. One day, they find a big box in the park. They open the box and see many things inside. They are curious and want to see what is inside.\n\"Can we open the box?\" Tom asks.\n\"I don't know,\" Jen says. \"Maybe only a book.\"\nTom is excited. He takes the box from Jen and puts it in the basket. He runs to the park and jumps on the slide. He makes a funny sound. \" \u2047!\" he shouts.\n\"Wow, this is fun!\" Jen says. She runs after Tom to the box. She tries to grab the box with her hand. But Tom is fast. He falls on the ground. He cries.\n\"",
+        "arm_b_hard_ban": "Tom and Jen are friends. They like to play in the park. One day, they find a big box in the woods. They open the box and see a map. The map has a red X on it.\nThe map shows a map. The map says: \"Look, I can swim the key on the map. The map has a big X on our head. Do you want to try?\"\nTom and Jen nod and smile. They run to the box and break the book. They open the book and find a picture inside. The map shows them the map. The map says: \" \u2047, X, X, X, X.\"\nTom and Jen look at the map. They see a bird's nest. The bird is small but very curious. It does not know how to",
+        "arm_b_zs_swap": "Tom and Jen are friends. They like to play in the park. One day, they see a big forest. They want to climb it.\nBut there is a problem. There is a cat under the tree. The cat is sleeping there. Tom and Jen are curious. They want to see the cat. They sneak around the tree.\n\"Come on, Jen, don't be scared. The cat is not here. It is just hungry.\" Tom says.\n\"Don't be afraid, Tom. I know the cat is hungry. It is not afraid. Maybe the cat is hungry.\" Jen says.\nThey look around. They see a baby. The baby is hungry. The baby is cute. It has orange and pink and green eyes. It does not look hungry. The baby"
+      },
+      {
+        "prompt": "Once upon a time, in a big green forest, there was a tall tree",
+        "banned_noun": "tree",
+        "arm_a_normal": "Once upon a time, in a big green forest, there was a tall tree. Every day, many animals liked to play near the tree. They had a lot of fun in the wild forest.\nOne day, a little bird came to the tree. She looked up and saw the tall tree. The bird said, \"I want to play with you!\" The tall tree said, \"Okay, let's play!\"\nThe little bird and the tall tree played all day long. They went up and down, up and down. They laughed and had so much fun. At the end of the day, the tall tree said, \"Thank you, little bird, for playing with me. I am happy we shared my fun with friends.\"\nThe little bird smiled and said, \"You are very",
+        "arm_b_normal": "Once upon a time, in a big green forest, there was a tall tree. The tree was very old and weak. It could not find a place to rest. One day, a small boy named Tim saw the tree. He wanted to count how many leaves he could find.\nTim saw a long stick under the tree. He had an idea. He used the stick to pull the stick out of the tree. \"Let's be strong,\" said Tim to himself. The tree held the stick in its palm. Tim was happy.\nEvery day, Tim and the tree played together. They had lots of fun. The tree and the frog became Tim's best friends. They were always happy with their tall nature, and the tall tree.",
+        "arm_b_hard_ban": "Once upon a time, in a big green forest, there was a tall tree. The tall oak trees had many friends like birds, squirrels, and bugs. They all liked to play together.\nOne day, the tall oak oak oak trees was very worried. It saw a little bird near the big oak trees. The little bird looked very sad. The tall oak trees wanted to help the little bird, but it was scared.\nThe tall oak trees felt a little better idea. It asked its friends to help. They all agreed to work together. They picked up the little bird and let it take it to their house. They all sat in the big oak trees and talked. They asked the people about the bird. After a while, they were very hungry and went home to find something to eat.",
+        "arm_b_zs_swap": "Once upon a time, in a big green forest, there was a tall tree. The tall tree had yellow leaves that made it happy. A little bird lived in the tree on the tree.\nOne day, the little bird found a small pebble. The bird did not know what the pebble was. The bird wanted to show the pebble to the squirrel. So, the bird showed the pebble to the squirrel.\nThe squirrel looked at the pebble and smiled. The bird said, \"This is my pebble, but I like it.\" The squirrel let the bird play with the pebble. They were having fun. But then, the sky turned dark and everything started to vanish.\nThe birds were sad. They wanted to play again. But they were in a hurry. A big storm came and blew the bird far away"
+      }
+    ],
+    "qualitative_zs_samples": [
+      {
+        "prompt": "Once upon a time, there was a girl named Sue. Sue loved to draw",
+        "zs_word": "draw",
+        "arm_b_zs_swap": "Once upon a time, there was a girl named Sue. Sue loved to draw. One day, she saw a big red fruit on the table. Sue wanted to eat the fruit, but her mom said no.\nSue felt sad. She wanted the fruit so bad. She thought of a plan. She would cook a pot for her mom. So, she cooked a good meal for her mom. She cooked the cheese and put cheese and juice. Sue was happy and not worried anymore.\nThe next day, Sue's mom cooked the food. But it was not good. Sue did not have a good meal. She ate all the food now. Sue was very sad. She went to bed with a heavy coin. The end."
+      },
+      {
+        "prompt": "Once upon a time, there was a big, honest dog named Max. Max",
+        "zs_word": "dog",
+        "arm_b_zs_swap": "Once upon a time, there was a big, honest dog named Max. Max lived in a small house with his family. One day, Max's family was very dirty. Max's mom told him to be clean and clean the house while they were gone. Max did not want to stop playing. He wanted to sleep and be a good boy.\nMax decided to clean himself. He picked up his own small coin and went to play with his friends. They played catch and had fun. Max was happy because he kept his promise to clean and tidy. And that is Max's big brother."
+      },
+      {
+        "prompt": "Sara and Ben like to draw with ink. They have many colors of ink and",
+        "zs_word": "draw",
+        "arm_b_zs_swap": "Sara and Ben like to draw with ink. They have many colors of ink and paper. They like to mix paper with ink and paper. They think ink is fun and cool.\n\"Look, I am a good printer!\" Sara says. She makes purple paper plane and purple. She makes purple plane and purple. She likes yellow and yellow.\n\"I am a good printer!\" Ben says. He makes purple plane very big and purple plane. He is proud of his work and makes them fly.\nBut he does not see that the ink is on his draw. It is black and sticky and dirty. It makes a big mess. Sara and Ben are scared. They don't like the ink. They like yellow and gray things and blue.\nThey run to their mom and dad. They tell"
+      }
+    ]
+  },
+  "eval_seconds": 172.6
+}

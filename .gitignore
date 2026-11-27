@@ -1,8 +1,46 @@
-data/
-runs/
-*.npz
+# Heavy weights, checkpoints, optimizer states, and binary datasets
 *.pt
-__pycache__/
+*.pth
+*.bin
+*.safetensors
+*.ckpt
+*.npz
+*.npy
+*.parquet
+*.arrow
+*.tar
+*.tar.gz
+*.gz
 *.txt.gz
+
+# Local data, HF/dataset caches, and virtual environments
+data/
+.cache/
+.hf_cache/
+hf_cache/
+huggingface/
+datasets_cache/
+__pycache__/
+*.py[cod]
 .venv/
 venv/
+
+# Run directories: ignore checkpoints and run artifacts by default
+# while explicitly keeping evaluation result JSONs and probe sample outputs.
+runs/*
+**/runs/*
+runs/*/checkpoints/
+**/runs/*/checkpoints/
+!runs/eval_results.json
+!**/runs/eval_results.json
+!runs/eval_*_results.json
+!**/runs/eval_*_results.json
+!runs/probe_samples.txt
+!**/runs/probe_samples.txt
+!runs/probe_samples_*.txt
+!**/runs/probe_samples_*.txt
+
+# Explicitly keep core source and documentation files
+!*.py
+!LOG.md
+!README.md

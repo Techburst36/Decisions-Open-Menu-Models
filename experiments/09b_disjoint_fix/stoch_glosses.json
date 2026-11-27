@@ -1,0 +1,6903 @@
+{
+  "n_stoch_dynamic": 300,
+  "pos_counts": {
+    "noun": 100,
+    "verb": 100,
+    "adj": 100
+  },
+  "drop_rates": {
+    "noun": 0.1,
+    "verb": 0.16,
+    "adj": 0.28
+  },
+  "entries": [
+    {
+      "word": "bunny",
+      "token": " bunny",
+      "token_id": 385,
+      "pos": "noun",
+      "gloss": "small soft hopping furry pet",
+      "gloss_token_ids": [
+        117,
+        348,
+        1580,
+        1193,
+        927
+      ],
+      "gloss_tokens": [
+        " small",
+        " soft",
+        " hopping",
+        " furry",
+        " pet"
+      ],
+      "train_count": 5587,
+      "val_count": 55
+    },
+    {
+      "word": "bug",
+      "token": " bug",
+      "token_id": 249,
+      "pos": "noun",
+      "gloss": "tiny crawling insect outside",
+      "gloss_token_ids": [
+        566,
+        3411,
+        2289,
+        174
+      ],
+      "gloss_tokens": [
+        " tiny",
+        " crawling",
+        " insect",
+        " outside"
+      ],
+      "train_count": 9357,
+      "val_count": 127
+    },
+    {
+      "word": "ant",
+      "token": " ant",
+      "token_id": 685,
+      "pos": "noun",
+      "gloss": "tiny busy insect in soil",
+      "gloss_token_ids": [
+        566,
+        929,
+        2289,
+        23,
+        2510
+      ],
+      "gloss_tokens": [
+        " tiny",
+        " busy",
+        " insect",
+        " in",
+        " soil"
+      ],
+      "train_count": 2527,
+      "val_count": 2
+    },
+    {
+      "word": "fox",
+      "token": " fox",
+      "token_id": 719,
+      "pos": "noun",
+      "gloss": "clever wild woods animal",
+      "gloss_token_ids": [
+        1093,
+        989,
+        573,
+        843
+      ],
+      "gloss_tokens": [
+        " clever",
+        " wild",
+        " woods",
+        " animal"
+      ],
+      "train_count": 2397,
+      "val_count": 13
+    },
+    {
+      "word": "crab",
+      "token": " crab",
+      "token_id": 839,
+      "pos": "noun",
+      "gloss": "hard sea animal with claws",
+      "gloss_token_ids": [
+        274,
+        638,
+        843,
+        19,
+        2848
+      ],
+      "gloss_tokens": [
+        " hard",
+        " sea",
+        " animal",
+        " with",
+        " claws"
+      ],
+      "train_count": 2006,
+      "val_count": 27
+    },
+    {
+      "word": "dragon",
+      "token": " dragon",
+      "token_id": 833,
+      "pos": "noun",
+      "gloss": "giant flying fire breathing creature",
+      "gloss_token_ids": [
+        1027,
+        694,
+        629,
+        5193,
+        1709
+      ],
+      "gloss_tokens": [
+        " giant",
+        " flying",
+        " fire",
+        " breathing",
+        " creature"
+      ],
+      "train_count": 1946,
+      "val_count": 42
+    },
+    {
+      "word": "fairy",
+      "token": " fairy",
+      "token_id": 779,
+      "pos": "noun",
+      "gloss": "tiny magic person with wings",
+      "gloss_token_ids": [
+        566,
+        328,
+        1184,
+        19,
+        832
+      ],
+      "gloss_tokens": [
+        " tiny",
+        " magic",
+        " person",
+        " with",
+        " wings"
+      ],
+      "train_count": 2035,
+      "val_count": 25
+    },
+    {
+      "word": "puppy",
+      "token": " puppy",
+      "token_id": 878,
+      "pos": "noun",
+      "gloss": "young playful little pet",
+      "gloss_token_ids": [
+        946,
+        1629,
+        41,
+        927
+      ],
+      "gloss_tokens": [
+        " young",
+        " playful",
+        " little",
+        " pet"
+      ],
+      "train_count": 1673,
+      "val_count": 18
+    },
+    {
+      "word": "monkey",
+      "token": " monkey",
+      "token_id": 901,
+      "pos": "noun",
+      "gloss": "playful furry animal liking bananas",
+      "gloss_token_ids": [
+        1629,
+        1193,
+        843,
+        7717,
+        2255
+      ],
+      "gloss_tokens": [
+        " playful",
+        " furry",
+        " animal",
+        " liking",
+        " bananas"
+      ],
+      "train_count": 1619,
+      "val_count": 6
+    },
+    {
+      "word": "kitten",
+      "token": " kitten",
+      "token_id": 972,
+      "pos": "noun",
+      "gloss": "tiny soft young furry pet",
+      "gloss_token_ids": [
+        566,
+        348,
+        946,
+        1193,
+        927
+      ],
+      "gloss_tokens": [
+        " tiny",
+        " soft",
+        " young",
+        " furry",
+        " pet"
+      ],
+      "train_count": 1531,
+      "val_count": 23
+    },
+    {
+      "word": "spider",
+      "token": " spider",
+      "token_id": 1014,
+      "pos": "noun",
+      "gloss": "small bug with eight legs",
+      "gloss_token_ids": [
+        117,
+        249,
+        19,
+        3825,
+        1052
+      ],
+      "gloss_tokens": [
+        " small",
+        " bug",
+        " with",
+        " eight",
+        " legs"
+      ],
+      "train_count": 1380,
+      "val_count": 9
+    },
+    {
+      "word": "horse",
+      "token": " horse",
+      "token_id": 979,
+      "pos": "noun",
+      "gloss": "big fast animal people ride",
+      "gloss_token_ids": [
+        27,
+        213,
+        843,
+        263,
+        667
+      ],
+      "gloss_tokens": [
+        " big",
+        " fast",
+        " animal",
+        " people",
+        " ride"
+      ],
+      "train_count": 1364,
+      "val_count": 12
+    },
+    {
+      "word": "pig",
+      "token": " pig",
+      "token_id": 1073,
+      "pos": "noun",
+      "gloss": "round country animal liking mud",
+      "gloss_token_ids": [
+        669,
+        2752,
+        843,
+        7717,
+        753
+      ],
+      "gloss_tokens": [
+        " round",
+        " country",
+        " animal",
+        " liking",
+        " mud"
+      ],
+      "train_count": 1318,
+      "val_count": 7
+    },
+    {
+      "word": "sheep",
+      "token": " sheep",
+      "token_id": 1097,
+      "pos": "noun",
+      "gloss": "fluffy wool animal in field",
+      "gloss_token_ids": [
+        1713,
+        2074,
+        843,
+        23,
+        795
+      ],
+      "gloss_tokens": [
+        " fluffy",
+        " wool",
+        " animal",
+        " in",
+        " field"
+      ],
+      "train_count": 1106,
+      "val_count": 28
+    },
+    {
+      "word": "worm",
+      "token": " worm",
+      "token_id": 1220,
+      "pos": "noun",
+      "gloss": "long soft creature in soil",
+      "gloss_token_ids": [
+        197,
+        348,
+        1709,
+        23,
+        2510
+      ],
+      "gloss_tokens": [
+        " long",
+        " soft",
+        " creature",
+        " in",
+        " soil"
+      ],
+      "train_count": 1069,
+      "val_count": 0
+    },
+    {
+      "word": "wolf",
+      "token": " wolf",
+      "token_id": 1150,
+      "pos": "noun",
+      "gloss": "wild gray animal in woods",
+      "gloss_token_ids": [
+        989,
+        914,
+        843,
+        23,
+        573
+      ],
+      "gloss_tokens": [
+        " wild",
+        " gray",
+        " animal",
+        " in",
+        " woods"
+      ],
+      "train_count": 1057,
+      "val_count": 15
+    },
+    {
+      "word": "shark",
+      "token": " shark",
+      "token_id": 1288,
+      "pos": "noun",
+      "gloss": "big ocean animal with teeth",
+      "gloss_token_ids": [
+        27,
+        1663,
+        843,
+        19,
+        1187
+      ],
+      "gloss_tokens": [
+        " big",
+        " ocean",
+        " animal",
+        " with",
+        " teeth"
+      ],
+      "train_count": 1011,
+      "val_count": 3
+    },
+    {
+      "word": "deer",
+      "token": " deer",
+      "token_id": 1199,
+      "pos": "noun",
+      "gloss": "calm wild animal with horns",
+      "gloss_token_ids": [
+        1160,
+        989,
+        843,
+        19,
+        3647
+      ],
+      "gloss_tokens": [
+        " calm",
+        " wild",
+        " animal",
+        " with",
+        " horns"
+      ],
+      "train_count": 980,
+      "val_count": 5
+    },
+    {
+      "word": "chicken",
+      "token": " chicken",
+      "token_id": 1338,
+      "pos": "noun",
+      "gloss": "country animal laying fresh eggs",
+      "gloss_token_ids": [
+        2752,
+        843,
+        4450,
+        2687,
+        1387
+      ],
+      "gloss_tokens": [
+        " country",
+        " animal",
+        " laying",
+        " fresh",
+        " eggs"
+      ],
+      "train_count": 943,
+      "val_count": 18
+    },
+    {
+      "word": "mole",
+      "token": " mole",
+      "token_id": 1487,
+      "pos": "noun",
+      "gloss": "small furry animal digging soil",
+      "gloss_token_ids": [
+        117,
+        1193,
+        843,
+        2936,
+        2510
+      ],
+      "gloss_tokens": [
+        " small",
+        " furry",
+        " animal",
+        " digging",
+        " soil"
+      ],
+      "train_count": 935,
+      "val_count": 0
+    },
+    {
+      "word": "friend",
+      "token": " friend",
+      "token_id": 94,
+      "pos": "noun",
+      "gloss": "kind person you play with",
+      "gloss_token_ids": [
+        231,
+        1184,
+        31,
+        40,
+        19
+      ],
+      "gloss_tokens": [
+        " kind",
+        " person",
+        " you",
+        " play",
+        " with"
+      ],
+      "train_count": 36109,
+      "val_count": 373
+    },
+    {
+      "word": "family",
+      "token": " family",
+      "token_id": 289,
+      "pos": "noun",
+      "gloss": "parents and children living together",
+      "gloss_token_ids": [
+        740,
+        6,
+        751,
+        813,
+        64
+      ],
+      "gloss_tokens": [
+        " parents",
+        " and",
+        " children",
+        " living",
+        " together"
+      ],
+      "train_count": 8361,
+      "val_count": 83
+    },
+    {
+      "word": "king",
+      "token": " king",
+      "token_id": 790,
+      "pos": "noun",
+      "gloss": "royal leader wearing gold crown",
+      "gloss_token_ids": [
+        6711,
+        3380,
+        1203,
+        1509,
+        1307
+      ],
+      "gloss_tokens": [
+        " royal",
+        " leader",
+        " wearing",
+        " gold",
+        " crown"
+      ],
+      "train_count": 2173,
+      "val_count": 13
+    },
+    {
+      "word": "queen",
+      "token": " queen",
+      "token_id": 1128,
+      "pos": "noun",
+      "gloss": "royal woman wearing gold crown",
+      "gloss_token_ids": [
+        6711,
+        1237,
+        1203,
+        1509,
+        1307
+      ],
+      "gloss_tokens": [
+        " royal",
+        " woman",
+        " wearing",
+        " gold",
+        " crown"
+      ],
+      "train_count": 1154,
+      "val_count": 13
+    },
+    {
+      "word": "prince",
+      "token": " prince",
+      "token_id": 1229,
+      "pos": "noun",
+      "gloss": "young royal son of king",
+      "gloss_token_ids": [
+        946,
+        6711,
+        2254,
+        34,
+        790
+      ],
+      "gloss_tokens": [
+        " young",
+        " royal",
+        " son",
+        " of",
+        " king"
+      ],
+      "train_count": 1033,
+      "val_count": 2
+    },
+    {
+      "word": "princess",
+      "token": " princess",
+      "token_id": 973,
+      "pos": "noun",
+      "gloss": "young royal daughter of king",
+      "gloss_token_ids": [
+        946,
+        6711,
+        1218,
+        34,
+        790
+      ],
+      "gloss_tokens": [
+        " young",
+        " royal",
+        " daughter",
+        " of",
+        " king"
+      ],
+      "train_count": 1394,
+      "val_count": 6
+    },
+    {
+      "word": "grandma",
+      "token": " grandma",
+      "token_id": 759,
+      "pos": "noun",
+      "gloss": "kind older mother of parent",
+      "gloss_token_ids": [
+        231,
+        2639,
+        835,
+        34,
+        2285
+      ],
+      "gloss_tokens": [
+        " kind",
+        " older",
+        " mother",
+        " of",
+        " parent"
+      ],
+      "train_count": 2133,
+      "val_count": 28
+    },
+    {
+      "word": "doctor",
+      "token": " doctor",
+      "token_id": 807,
+      "pos": "noun",
+      "gloss": "kind helper fixing sick people",
+      "gloss_token_ids": [
+        231,
+        2409,
+        2548,
+        1015,
+        263
+      ],
+      "gloss_tokens": [
+        " kind",
+        " helper",
+        " fixing",
+        " sick",
+        " people"
+      ],
+      "train_count": 2051,
+      "val_count": 33
+    },
+    {
+      "word": "teacher",
+      "token": " teacher",
+      "token_id": 909,
+      "pos": "noun",
+      "gloss": "helpful person showing kids lessons",
+      "gloss_token_ids": [
+        926,
+        1184,
+        1876,
+        306,
+        4812
+      ],
+      "gloss_tokens": [
+        " helpful",
+        " person",
+        " showing",
+        " kids",
+        " lessons"
+      ],
+      "train_count": 1562,
+      "val_count": 6
+    },
+    {
+      "word": "owner",
+      "token": " owner",
+      "token_id": 804,
+      "pos": "noun",
+      "gloss": "person who keeps a pet",
+      "gloss_token_ids": [
+        1184,
+        168,
+        3413,
+        7,
+        927
+      ],
+      "gloss_tokens": [
+        " person",
+        " who",
+        " keeps",
+        " a",
+        " pet"
+      ],
+      "train_count": 2063,
+      "val_count": 38
+    },
+    {
+      "word": "driver",
+      "token": " driver",
+      "token_id": 952,
+      "pos": "noun",
+      "gloss": "person steering a road vehicle",
+      "gloss_token_ids": [
+        1184,
+        5443,
+        7,
+        857,
+        2425
+      ],
+      "gloss_tokens": [
+        " person",
+        " steering",
+        " a",
+        " road",
+        " vehicle"
+      ],
+      "train_count": 1424,
+      "val_count": 15
+    },
+    {
+      "word": "clown",
+      "token": " clown",
+      "token_id": 1206,
+      "pos": "noun",
+      "gloss": "playful person wearing bright paint",
+      "gloss_token_ids": [
+        1629,
+        1184,
+        1203,
+        476,
+        642
+      ],
+      "gloss_tokens": [
+        " playful",
+        " person",
+        " wearing",
+        " bright",
+        " paint"
+      ],
+      "train_count": 1124,
+      "val_count": 22
+    },
+    {
+      "word": "hero",
+      "token": " hero",
+      "token_id": 1319,
+      "pos": "noun",
+      "gloss": "strong good person saving others",
+      "gloss_token_ids": [
+        318,
+        128,
+        1184,
+        2575,
+        399
+      ],
+      "gloss_tokens": [
+        " strong",
+        " good",
+        " person",
+        " saving",
+        " others"
+      ],
+      "train_count": 871,
+      "val_count": 2
+    },
+    {
+      "word": "robot",
+      "token": " robot",
+      "token_id": 928,
+      "pos": "noun",
+      "gloss": "clever metal machine that moves",
+      "gloss_token_ids": [
+        1093,
+        1933,
+        1017,
+        39,
+        2856
+      ],
+      "gloss_tokens": [
+        " clever",
+        " metal",
+        " machine",
+        " that",
+        " moves"
+      ],
+      "train_count": 1398,
+      "val_count": 10
+    },
+    {
+      "word": "soup",
+      "token": " soup",
+      "token_id": 783,
+      "pos": "noun",
+      "gloss": "warm liquid meal in dish",
+      "gloss_token_ids": [
+        340,
+        4805,
+        1500,
+        23,
+        1730
+      ],
+      "gloss_tokens": [
+        " warm",
+        " liquid",
+        " meal",
+        " in",
+        " dish"
+      ],
+      "train_count": 2124,
+      "val_count": 6
+    },
+    {
+      "word": "bread",
+      "token": " bread",
+      "token_id": 887,
+      "pos": "noun",
+      "gloss": "soft baked food people eat",
+      "gloss_token_ids": [
+        348,
+        3135,
+        225,
+        263,
+        203
+      ],
+      "gloss_tokens": [
+        " soft",
+        " baked",
+        " food",
+        " people",
+        " eat"
+      ],
+      "train_count": 1610,
+      "val_count": 14
+    },
+    {
+      "word": "milk",
+      "token": " milk",
+      "token_id": 939,
+      "pos": "noun",
+      "gloss": "white fresh drink from animals",
+      "gloss_token_ids": [
+        648,
+        2687,
+        805,
+        124,
+        223
+      ],
+      "gloss_tokens": [
+        " white",
+        " fresh",
+        " drink",
+        " from",
+        " animals"
+      ],
+      "train_count": 1593,
+      "val_count": 14
+    },
+    {
+      "word": "honey",
+      "token": " honey",
+      "token_id": 936,
+      "pos": "noun",
+      "gloss": "sweet gold food from insects",
+      "gloss_token_ids": [
+        555,
+        1509,
+        225,
+        124,
+        4266
+      ],
+      "gloss_tokens": [
+        " sweet",
+        " gold",
+        " food",
+        " from",
+        " insects"
+      ],
+      "train_count": 1466,
+      "val_count": 13
+    },
+    {
+      "word": "cookie",
+      "token": " cookie",
+      "token_id": 1020,
+      "pos": "noun",
+      "gloss": "small sweet round baked snack",
+      "gloss_token_ids": [
+        117,
+        555,
+        669,
+        3135,
+        959
+      ],
+      "gloss_tokens": [
+        " small",
+        " sweet",
+        " round",
+        " baked",
+        " snack"
+      ],
+      "train_count": 1360,
+      "val_count": 10
+    },
+    {
+      "word": "tea",
+      "token": " tea",
+      "token_id": 1056,
+      "pos": "noun",
+      "gloss": "warm drink inside a mug",
+      "gloss_token_ids": [
+        340,
+        805,
+        193,
+        7,
+        1652
+      ],
+      "gloss_tokens": [
+        " warm",
+        " drink",
+        " inside",
+        " a",
+        " mug"
+      ],
+      "train_count": 1301,
+      "val_count": 13
+    },
+    {
+      "word": "pizza",
+      "token": " pizza",
+      "token_id": 1236,
+      "pos": "noun",
+      "gloss": "round baked pie with sauce",
+      "gloss_token_ids": [
+        669,
+        3135,
+        1245,
+        19,
+        1566
+      ],
+      "gloss_tokens": [
+        " round",
+        " baked",
+        " pie",
+        " with",
+        " sauce"
+      ],
+      "train_count": 1061,
+      "val_count": 23
+    },
+    {
+      "word": "chocolate",
+      "token": " chocolate",
+      "token_id": 1231,
+      "pos": "noun",
+      "gloss": "rich sweet cocoa dessert snack",
+      "gloss_token_ids": [
+        1209,
+        555,
+        1728,
+        2083,
+        959
+      ],
+      "gloss_tokens": [
+        " rich",
+        " sweet",
+        " cocoa",
+        " dessert",
+        " snack"
+      ],
+      "train_count": 1056,
+      "val_count": 5
+    },
+    {
+      "word": "pie",
+      "token": " pie",
+      "token_id": 1245,
+      "pos": "noun",
+      "gloss": "baked crust filled with fruit",
+      "gloss_token_ids": [
+        3135,
+        7270,
+        739,
+        19,
+        644
+      ],
+      "gloss_tokens": [
+        " baked",
+        " crust",
+        " filled",
+        " with",
+        " fruit"
+      ],
+      "train_count": 1055,
+      "val_count": 0
+    },
+    {
+      "word": "sandwich",
+      "token": " sandwich",
+      "token_id": 1221,
+      "pos": "noun",
+      "gloss": "lunch food between two slices",
+      "gloss_token_ids": [
+        915,
+        225,
+        2830,
+        346,
+        4760
+      ],
+      "gloss_tokens": [
+        " lunch",
+        " food",
+        " between",
+        " two",
+        " slices"
+      ],
+      "train_count": 1021,
+      "val_count": 6
+    },
+    {
+      "word": "carrot",
+      "token": " carrot",
+      "token_id": 1185,
+      "pos": "noun",
+      "gloss": "crunchy root vegetable from soil",
+      "gloss_token_ids": [
+        3509,
+        2524,
+        3240,
+        124,
+        2510
+      ],
+      "gloss_tokens": [
+        " crunchy",
+        " root",
+        " vegetable",
+        " from",
+        " soil"
+      ],
+      "train_count": 1019,
+      "val_count": 0
+    },
+    {
+      "word": "lemon",
+      "token": " lemon",
+      "token_id": 1238,
+      "pos": "noun",
+      "gloss": "sour bright fruit on branch",
+      "gloss_token_ids": [
+        1059,
+        476,
+        644,
+        33,
+        693
+      ],
+      "gloss_tokens": [
+        " sour",
+        " bright",
+        " fruit",
+        " on",
+        " branch"
+      ],
+      "train_count": 1009,
+      "val_count": 7
+    },
+    {
+      "word": "egg",
+      "token": " egg",
+      "token_id": 1164,
+      "pos": "noun",
+      "gloss": "oval shell food from hen",
+      "gloss_token_ids": [
+        7302,
+        1130,
+        225,
+        124,
+        3376
+      ],
+      "gloss_tokens": [
+        " oval",
+        " shell",
+        " food",
+        " from",
+        " hen"
+      ],
+      "train_count": 1029,
+      "val_count": 14
+    },
+    {
+      "word": "sugar",
+      "token": " sugar",
+      "token_id": 1315,
+      "pos": "noun",
+      "gloss": "fine sweet white baking powder",
+      "gloss_token_ids": [
+        1365,
+        555,
+        648,
+        2780,
+        1986
+      ],
+      "gloss_tokens": [
+        " fine",
+        " sweet",
+        " white",
+        " baking",
+        " powder"
+      ],
+      "train_count": 873,
+      "val_count": 15
+    },
+    {
+      "word": "sun",
+      "token": " sun",
+      "token_id": 205,
+      "pos": "noun",
+      "gloss": "bright warm star in sky",
+      "gloss_token_ids": [
+        476,
+        340,
+        749,
+        23,
+        220
+      ],
+      "gloss_tokens": [
+        " bright",
+        " warm",
+        " star",
+        " in",
+        " sky"
+      ],
+      "train_count": 13118,
+      "val_count": 92
+    },
+    {
+      "word": "sky",
+      "token": " sky",
+      "token_id": 220,
+      "pos": "noun",
+      "gloss": "high wide space above clouds",
+      "gloss_token_ids": [
+        257,
+        977,
+        1491,
+        2451,
+        1072
+      ],
+      "gloss_tokens": [
+        " high",
+        " wide",
+        " space",
+        " above",
+        " clouds"
+      ],
+      "train_count": 11386,
+      "val_count": 105
+    },
+    {
+      "word": "ground",
+      "token": " ground",
+      "token_id": 262,
+      "pos": "noun",
+      "gloss": "flat earth below our feet",
+      "gloss_token_ids": [
+        3255,
+        2785,
+        2923,
+        407,
+        1263
+      ],
+      "gloss_tokens": [
+        " flat",
+        " earth",
+        " below",
+        " our",
+        " feet"
+      ],
+      "train_count": 9266,
+      "val_count": 96
+    },
+    {
+      "word": "yard",
+      "token": " yard",
+      "token_id": 420,
+      "pos": "noun",
+      "gloss": "open grass space outside home",
+      "gloss_token_ids": [
+        353,
+        462,
+        1491,
+        174,
+        125
+      ],
+      "gloss_tokens": [
+        " open",
+        " grass",
+        " space",
+        " outside",
+        " home"
+      ],
+      "train_count": 4817,
+      "val_count": 40
+    },
+    {
+      "word": "grass",
+      "token": " grass",
+      "token_id": 462,
+      "pos": "noun",
+      "gloss": "soft plant covering a lawn",
+      "gloss_token_ids": [
+        348,
+        818,
+        5177,
+        7,
+        2665
+      ],
+      "gloss_tokens": [
+        " soft",
+        " plant",
+        " covering",
+        " a",
+        " lawn"
+      ],
+      "train_count": 4468,
+      "val_count": 42
+    },
+    {
+      "word": "fire",
+      "token": " fire",
+      "token_id": 629,
+      "pos": "noun",
+      "gloss": "hot bright flame giving warmth",
+      "gloss_token_ids": [
+        505,
+        476,
+        2012,
+        1781,
+        3377
+      ],
+      "gloss_tokens": [
+        " hot",
+        " bright",
+        " flame",
+        " giving",
+        " warmth"
+      ],
+      "train_count": 2983,
+      "val_count": 28
+    },
+    {
+      "word": "sea",
+      "token": " sea",
+      "token_id": 638,
+      "pos": "noun",
+      "gloss": "deep wide salty ocean water",
+      "gloss_token_ids": [
+        697,
+        977,
+        4478,
+        1663,
+        176
+      ],
+      "gloss_tokens": [
+        " deep",
+        " wide",
+        " salty",
+        " ocean",
+        " water"
+      ],
+      "train_count": 2792,
+      "val_count": 25
+    },
+    {
+      "word": "sand",
+      "token": " sand",
+      "token_id": 647,
+      "pos": "noun",
+      "gloss": "tiny warm grains near ocean",
+      "gloss_token_ids": [
+        566,
+        340,
+        8057,
+        239,
+        1663
+      ],
+      "gloss_tokens": [
+        " tiny",
+        " warm",
+        " grains",
+        " near",
+        " ocean"
+      ],
+      "train_count": 2685,
+      "val_count": 15
+    },
+    {
+      "word": "leaf",
+      "token": " leaf",
+      "token_id": 679,
+      "pos": "noun",
+      "gloss": "flat plant piece on branch",
+      "gloss_token_ids": [
+        3255,
+        818,
+        798,
+        33,
+        693
+      ],
+      "gloss_tokens": [
+        " flat",
+        " plant",
+        " piece",
+        " on",
+        " branch"
+      ],
+      "train_count": 2570,
+      "val_count": 16
+    },
+    {
+      "word": "branch",
+      "token": " branch",
+      "token_id": 693,
+      "pos": "noun",
+      "gloss": "long wooden arm on plant",
+      "gloss_token_ids": [
+        197,
+        3471,
+        1143,
+        33,
+        818
+      ],
+      "gloss_tokens": [
+        " long",
+        " wooden",
+        " arm",
+        " on",
+        " plant"
+      ],
+      "train_count": 2464,
+      "val_count": 22
+    },
+    {
+      "word": "star",
+      "token": " star",
+      "token_id": 749,
+      "pos": "noun",
+      "gloss": "bright tiny light in night",
+      "gloss_token_ids": [
+        476,
+        566,
+        631,
+        23,
+        474
+      ],
+      "gloss_tokens": [
+        " bright",
+        " tiny",
+        " light",
+        " in",
+        " night"
+      ],
+      "train_count": 2261,
+      "val_count": 6
+    },
+    {
+      "word": "mud",
+      "token": " mud",
+      "token_id": 753,
+      "pos": "noun",
+      "gloss": "wet soft messy dark soil",
+      "gloss_token_ids": [
+        493,
+        348,
+        1079,
+        472,
+        2510
+      ],
+      "gloss_tokens": [
+        " wet",
+        " soft",
+        " messy",
+        " dark",
+        " soil"
+      ],
+      "train_count": 2203,
+      "val_count": 19
+    },
+    {
+      "word": "field",
+      "token": " field",
+      "token_id": 795,
+      "pos": "noun",
+      "gloss": "wide open flat grass land",
+      "gloss_token_ids": [
+        977,
+        353,
+        3255,
+        462,
+        954
+      ],
+      "gloss_tokens": [
+        " wide",
+        " open",
+        " flat",
+        " grass",
+        " land"
+      ],
+      "train_count": 2158,
+      "val_count": 12
+    },
+    {
+      "word": "cloud",
+      "token": " cloud",
+      "token_id": 817,
+      "pos": "noun",
+      "gloss": "soft white puff in sky",
+      "gloss_token_ids": [
+        348,
+        648,
+        6379,
+        23,
+        220
+      ],
+      "gloss_tokens": [
+        " soft",
+        " white",
+        " puff",
+        " in",
+        " sky"
+      ],
+      "train_count": 1998,
+      "val_count": 16
+    },
+    {
+      "word": "puddle",
+      "token": " puddle",
+      "token_id": 846,
+      "pos": "noun",
+      "gloss": "small shallow pool of water",
+      "gloss_token_ids": [
+        117,
+        5748,
+        1131,
+        34,
+        176
+      ],
+      "gloss_tokens": [
+        " small",
+        " shallow",
+        " pool",
+        " of",
+        " water"
+      ],
+      "train_count": 1961,
+      "val_count": 22
+    },
+    {
+      "word": "bush",
+      "token": " bush",
+      "token_id": 865,
+      "pos": "noun",
+      "gloss": "low wild plant growing outside",
+      "gloss_token_ids": [
+        1660,
+        989,
+        818,
+        2334,
+        174
+      ],
+      "gloss_tokens": [
+        " low",
+        " wild",
+        " plant",
+        " growing",
+        " outside"
+      ],
+      "train_count": 1720,
+      "val_count": 16
+    },
+    {
+      "word": "rainbow",
+      "token": " rainbow",
+      "token_id": 884,
+      "pos": "noun",
+      "gloss": "colorful bridge across the sky",
+      "gloss_token_ids": [
+        590,
+        1314,
+        1061,
+        5,
+        220
+      ],
+      "gloss_tokens": [
+        " colorful",
+        " bridge",
+        " across",
+        " the",
+        " sky"
+      ],
+      "train_count": 1707,
+      "val_count": 11
+    },
+    {
+      "word": "snow",
+      "token": " snow",
+      "token_id": 893,
+      "pos": "noun",
+      "gloss": "cold soft white winter flakes",
+      "gloss_token_ids": [
+        418,
+        348,
+        648,
+        2453,
+        7667
+      ],
+      "gloss_tokens": [
+        " cold",
+        " soft",
+        " white",
+        " winter",
+        " flakes"
+      ],
+      "train_count": 1666,
+      "val_count": 8
+    },
+    {
+      "word": "toy",
+      "token": " toy",
+      "token_id": 98,
+      "pos": "noun",
+      "gloss": "fun play object for kids",
+      "gloss_token_ids": [
+        66,
+        40,
+        2482,
+        42,
+        306
+      ],
+      "gloss_tokens": [
+        " fun",
+        " play",
+        " object",
+        " for",
+        " kids"
+      ],
+      "train_count": 33166,
+      "val_count": 368
+    },
+    {
+      "word": "picture",
+      "token": " picture",
+      "token_id": 463,
+      "pos": "noun",
+      "gloss": "colorful image on flat paper",
+      "gloss_token_ids": [
+        590,
+        2970,
+        33,
+        3255,
+        497
+      ],
+      "gloss_tokens": [
+        " colorful",
+        " image",
+        " on",
+        " flat",
+        " paper"
+      ],
+      "train_count": 4541,
+      "val_count": 76
+    },
+    {
+      "word": "floor",
+      "token": " floor",
+      "token_id": 456,
+      "pos": "noun",
+      "gloss": "flat bottom surface of room",
+      "gloss_token_ids": [
+        3255,
+        1549,
+        4178,
+        34,
+        182
+      ],
+      "gloss_tokens": [
+        " flat",
+        " bottom",
+        " surface",
+        " of",
+        " room"
+      ],
+      "train_count": 4526,
+      "val_count": 44
+    },
+    {
+      "word": "paper",
+      "token": " paper",
+      "token_id": 497,
+      "pos": "noun",
+      "gloss": "thin flat sheet for writing",
+      "gloss_token_ids": [
+        1332,
+        3255,
+        1928,
+        42,
+        2891
+      ],
+      "gloss_tokens": [
+        " thin",
+        " flat",
+        " sheet",
+        " for",
+        " writing"
+      ],
+      "train_count": 4126,
+      "val_count": 52
+    },
+    {
+      "word": "swing",
+      "token": " swing",
+      "token_id": 533,
+      "pos": "noun",
+      "gloss": "hanging playground seat moving back",
+      "gloss_token_ids": [
+        2213,
+        1974,
+        1048,
+        1465,
+        96
+      ],
+      "gloss_tokens": [
+        " hanging",
+        " playground",
+        " seat",
+        " moving",
+        " back"
+      ],
+      "train_count": 3610,
+      "val_count": 34
+    },
+    {
+      "word": "song",
+      "token": " song",
+      "token_id": 594,
+      "pos": "noun",
+      "gloss": "sweet tune people sing together",
+      "gloss_token_ids": [
+        555,
+        3945,
+        263,
+        523,
+        64
+      ],
+      "gloss_tokens": [
+        " sweet",
+        " tune",
+        " people",
+        " sing",
+        " together"
+      ],
+      "train_count": 3123,
+      "val_count": 30
+    },
+    {
+      "word": "wall",
+      "token": " wall",
+      "token_id": 653,
+      "pos": "noun",
+      "gloss": "high flat side of room",
+      "gloss_token_ids": [
+        257,
+        3255,
+        732,
+        34,
+        182
+      ],
+      "gloss_tokens": [
+        " high",
+        " flat",
+        " side",
+        " of",
+        " room"
+      ],
+      "train_count": 2781,
+      "val_count": 29
+    },
+    {
+      "word": "music",
+      "token": " music",
+      "token_id": 721,
+      "pos": "noun",
+      "gloss": "pleasant sound made by instruments",
+      "gloss_token_ids": [
+        6502,
+        562,
+        123,
+        244,
+        4768
+      ],
+      "gloss_tokens": [
+        " pleasant",
+        " sound",
+        " made",
+        " by",
+        " instruments"
+      ],
+      "train_count": 2416,
+      "val_count": 26
+    },
+    {
+      "word": "sign",
+      "token": " sign",
+      "token_id": 771,
+      "pos": "noun",
+      "gloss": "printed board showing clear words",
+      "gloss_token_ids": [
+        3194,
+        1350,
+        1876,
+        1329,
+        773
+      ],
+      "gloss_tokens": [
+        " printed",
+        " board",
+        " showing",
+        " clear",
+        " words"
+      ],
+      "train_count": 2152,
+      "val_count": 26
+    },
+    {
+      "word": "blanket",
+      "token": " blanket",
+      "token_id": 825,
+      "pos": "noun",
+      "gloss": "soft warm cloth for resting",
+      "gloss_token_ids": [
+        348,
+        340,
+        968,
+        42,
+        3238
+      ],
+      "gloss_tokens": [
+        " soft",
+        " warm",
+        " cloth",
+        " for",
+        " resting"
+      ],
+      "train_count": 2033,
+      "val_count": 23
+    },
+    {
+      "word": "jar",
+      "token": " jar",
+      "token_id": 775,
+      "pos": "noun",
+      "gloss": "clear glass mug with lid",
+      "gloss_token_ids": [
+        1329,
+        1346,
+        1652,
+        19,
+        2449
+      ],
+      "gloss_tokens": [
+        " clear",
+        " glass",
+        " mug",
+        " with",
+        " lid"
+      ],
+      "train_count": 1991,
+      "val_count": 30
+    },
+    {
+      "word": "button",
+      "token": " button",
+      "token_id": 819,
+      "pos": "noun",
+      "gloss": "small round piece on clothes",
+      "gloss_token_ids": [
+        117,
+        669,
+        798,
+        33,
+        627
+      ],
+      "gloss_tokens": [
+        " small",
+        " round",
+        " piece",
+        " on",
+        " clothes"
+      ],
+      "train_count": 1964,
+      "val_count": 20
+    },
+    {
+      "word": "kite",
+      "token": " kite",
+      "token_id": 840,
+      "pos": "noun",
+      "gloss": "light flying toy on string",
+      "gloss_token_ids": [
+        631,
+        694,
+        98,
+        33,
+        991
+      ],
+      "gloss_tokens": [
+        " light",
+        " flying",
+        " toy",
+        " on",
+        " string"
+      ],
+      "train_count": 1916,
+      "val_count": 3
+    },
+    {
+      "word": "road",
+      "token": " road",
+      "token_id": 857,
+      "pos": "noun",
+      "gloss": "long smooth path for vehicles",
+      "gloss_token_ids": [
+        197,
+        1103,
+        1067,
+        42,
+        4462
+      ],
+      "gloss_tokens": [
+        " long",
+        " smooth",
+        " path",
+        " for",
+        " vehicles"
+      ],
+      "train_count": 1849,
+      "val_count": 14
+    },
+    {
+      "word": "shop",
+      "token": " shop",
+      "token_id": 896,
+      "pos": "noun",
+      "gloss": "small business selling nice things",
+      "gloss_token_ids": [
+        117,
+        5245,
+        3202,
+        191,
+        144
+      ],
+      "gloss_tokens": [
+        " small",
+        " business",
+        " selling",
+        " nice",
+        " things"
+      ],
+      "train_count": 1727,
+      "val_count": 10
+    },
+    {
+      "word": "bell",
+      "token": " bell",
+      "token_id": 913,
+      "pos": "noun",
+      "gloss": "hollow metal object that rings",
+      "gloss_token_ids": [
+        7164,
+        1933,
+        2482,
+        39,
+        3563
+      ],
+      "gloss_tokens": [
+        " hollow",
+        " metal",
+        " object",
+        " that",
+        " rings"
+      ],
+      "train_count": 1697,
+      "val_count": 12
+    },
+    {
+      "word": "coat",
+      "token": " coat",
+      "token_id": 897,
+      "pos": "noun",
+      "gloss": "warm jacket worn when cold",
+      "gloss_token_ids": [
+        340,
+        1831,
+        4862,
+        150,
+        418
+      ],
+      "gloss_tokens": [
+        " warm",
+        " jacket",
+        " worn",
+        " when",
+        " cold"
+      ],
+      "train_count": 1658,
+      "val_count": 6
+    },
+    {
+      "word": "bench",
+      "token": " bench",
+      "token_id": 910,
+      "pos": "noun",
+      "gloss": "long wooden seat in yard",
+      "gloss_token_ids": [
+        197,
+        3471,
+        1048,
+        23,
+        420
+      ],
+      "gloss_tokens": [
+        " long",
+        " wooden",
+        " seat",
+        " in",
+        " yard"
+      ],
+      "train_count": 1652,
+      "val_count": 18
+    },
+    {
+      "word": "rope",
+      "token": " rope",
+      "token_id": 905,
+      "pos": "noun",
+      "gloss": "thick strong twisted long cord",
+      "gloss_token_ids": [
+        1324,
+        318,
+        2774,
+        197,
+        2312
+      ],
+      "gloss_tokens": [
+        " thick",
+        " strong",
+        " twisted",
+        " long",
+        " cord"
+      ],
+      "train_count": 1639,
+      "val_count": 9
+    },
+    {
+      "word": "street",
+      "token": " street",
+      "token_id": 919,
+      "pos": "noun",
+      "gloss": "smooth road with homes beside",
+      "gloss_token_ids": [
+        1103,
+        857,
+        19,
+        1870,
+        3614
+      ],
+      "gloss_tokens": [
+        " smooth",
+        " road",
+        " with",
+        " homes",
+        " beside"
+      ],
+      "train_count": 1595,
+      "val_count": 17
+    },
+    {
+      "word": "bus",
+      "token": " bus",
+      "token_id": 917,
+      "pos": "noun",
+      "gloss": "large vehicle carrying many passengers",
+      "gloss_token_ids": [
+        1171,
+        2425,
+        2461,
+        161,
+        4979
+      ],
+      "gloss_tokens": [
+        " large",
+        " vehicle",
+        " carrying",
+        " many",
+        " passengers"
+      ],
+      "train_count": 1551,
+      "val_count": 53
+    },
+    {
+      "word": "letter",
+      "token": " letter",
+      "token_id": 949,
+      "pos": "noun",
+      "gloss": "written note sent by mail",
+      "gloss_token_ids": [
+        4032,
+        1244,
+        2492,
+        244,
+        1190
+      ],
+      "gloss_tokens": [
+        " written",
+        " note",
+        " sent",
+        " by",
+        " mail"
+      ],
+      "train_count": 1550,
+      "val_count": 5
+    },
+    {
+      "word": "cave",
+      "token": " cave",
+      "token_id": 943,
+      "pos": "noun",
+      "gloss": "dark hollow opening in mountain",
+      "gloss_token_ids": [
+        472,
+        7164,
+        3581,
+        23,
+        1505
+      ],
+      "gloss_tokens": [
+        " dark",
+        " hollow",
+        " opening",
+        " in",
+        " mountain"
+      ],
+      "train_count": 1502,
+      "val_count": 4
+    },
+    {
+      "word": "bucket",
+      "token": " bucket",
+      "token_id": 994,
+      "pos": "noun",
+      "gloss": "round pail with carrying handle",
+      "gloss_token_ids": [
+        669,
+        6571,
+        19,
+        2461,
+        2141
+      ],
+      "gloss_tokens": [
+        " round",
+        " pail",
+        " with",
+        " carrying",
+        " handle"
+      ],
+      "train_count": 1440,
+      "val_count": 10
+    },
+    {
+      "word": "basket",
+      "token": " basket",
+      "token_id": 1001,
+      "pos": "noun",
+      "gloss": "round carrier with top handle",
+      "gloss_token_ids": [
+        669,
+        7872,
+        19,
+        455,
+        2141
+      ],
+      "gloss_tokens": [
+        " round",
+        " carrier",
+        " with",
+        " top",
+        " handle"
+      ],
+      "train_count": 1435,
+      "val_count": 10
+    },
+    {
+      "word": "pillow",
+      "token": " pillow",
+      "token_id": 1080,
+      "pos": "noun",
+      "gloss": "soft stuffed cushion for head",
+      "gloss_token_ids": [
+        348,
+        3124,
+        1950,
+        42,
+        438
+      ],
+      "gloss_tokens": [
+        " soft",
+        " stuffed",
+        " cushion",
+        " for",
+        " head"
+      ],
+      "train_count": 1387,
+      "val_count": 0
+    },
+    {
+      "word": "oven",
+      "token": " oven",
+      "token_id": 1069,
+      "pos": "noun",
+      "gloss": "hot metal stove baking meals",
+      "gloss_token_ids": [
+        505,
+        1933,
+        1480,
+        2780,
+        4193
+      ],
+      "gloss_tokens": [
+        " hot",
+        " metal",
+        " stove",
+        " baking",
+        " meals"
+      ],
+      "train_count": 1269,
+      "val_count": 11
+    },
+    {
+      "word": "shelf",
+      "token": " shelf",
+      "token_id": 1030,
+      "pos": "noun",
+      "gloss": "flat board holding tidy items",
+      "gloss_token_ids": [
+        3255,
+        1350,
+        935,
+        1157,
+        3721
+      ],
+      "gloss_tokens": [
+        " flat",
+        " board",
+        " holding",
+        " tidy",
+        " items"
+      ],
+      "train_count": 1214,
+      "val_count": 21
+    },
+    {
+      "word": "puzzle",
+      "token": " puzzle",
+      "token_id": 1105,
+      "pos": "noun",
+      "gloss": "matching pieces making one image",
+      "gloss_token_ids": [
+        3660,
+        729,
+        421,
+        185,
+        2970
+      ],
+      "gloss_tokens": [
+        " matching",
+        " pieces",
+        " making",
+        " one",
+        " image"
+      ],
+      "train_count": 1197,
+      "val_count": 7
+    },
+    {
+      "word": "scarf",
+      "token": " scarf",
+      "token_id": 1235,
+      "pos": "noun",
+      "gloss": "long warm cloth around neck",
+      "gloss_token_ids": [
+        197,
+        340,
+        968,
+        143,
+        1437
+      ],
+      "gloss_tokens": [
+        " long",
+        " warm",
+        " cloth",
+        " around",
+        " neck"
+      ],
+      "train_count": 1111,
+      "val_count": 12
+    },
+    {
+      "word": "ladder",
+      "token": " ladder",
+      "token_id": 1176,
+      "pos": "noun",
+      "gloss": "high steps used for reaching",
+      "gloss_token_ids": [
+        257,
+        2143,
+        392,
+        42,
+        3879
+      ],
+      "gloss_tokens": [
+        " high",
+        " steps",
+        " used",
+        " for",
+        " reaching"
+      ],
+      "train_count": 1105,
+      "val_count": 7
+    },
+    {
+      "word": "drum",
+      "token": " drum",
+      "token_id": 1192,
+      "pos": "noun",
+      "gloss": "round hollow musical beat instrument",
+      "gloss_token_ids": [
+        669,
+        7164,
+        8177,
+        3633,
+        6759
+      ],
+      "gloss_tokens": [
+        " round",
+        " hollow",
+        " musical",
+        " beat",
+        " instrument"
+      ],
+      "train_count": 1070,
+      "val_count": 17
+    },
+    {
+      "word": "mirror",
+      "token": " mirror",
+      "token_id": 1264,
+      "pos": "noun",
+      "gloss": "clear bright glass showing face",
+      "gloss_token_ids": [
+        1329,
+        476,
+        1346,
+        1876,
+        410
+      ],
+      "gloss_tokens": [
+        " clear",
+        " bright",
+        " glass",
+        " showing",
+        " face"
+      ],
+      "train_count": 1066,
+      "val_count": 4
+    },
+    {
+      "word": "clock",
+      "token": " clock",
+      "token_id": 1222,
+      "pos": "noun",
+      "gloss": "round dial showing current time",
+      "gloss_token_ids": [
+        669,
+        7875,
+        1876,
+        7513,
+        43
+      ],
+      "gloss_tokens": [
+        " round",
+        " dial",
+        " showing",
+        " current",
+        " time"
+      ],
+      "train_count": 946,
+      "val_count": 6
+    },
+    {
+      "word": "played",
+      "token": " played",
+      "token_id": 74,
+      "pos": "verb",
+      "gloss": "had fun doing a game",
+      "gloss_token_ids": [
+        30,
+        66,
+        567,
+        7,
+        326
+      ],
+      "gloss_tokens": [
+        " had",
+        " fun",
+        " doing",
+        " a",
+        " game"
+      ],
+      "train_count": 44467,
+      "val_count": 435
+    },
+    {
+      "word": "loved",
+      "token": " loved",
+      "token_id": 90,
+      "pos": "verb",
+      "gloss": "felt deep warmth in heart",
+      "gloss_token_ids": [
+        103,
+        697,
+        3377,
+        23,
+        934
+      ],
+      "gloss_tokens": [
+        " felt",
+        " deep",
+        " warmth",
+        " in",
+        " heart"
+      ],
+      "train_count": 38680,
+      "val_count": 387
+    },
+    {
+      "word": "looked",
+      "token": " looked",
+      "token_id": 91,
+      "pos": "verb",
+      "gloss": "turned eyes to see something",
+      "gloss_token_ids": [
+        473,
+        405,
+        8,
+        115,
+        120
+      ],
+      "gloss_tokens": [
+        " turned",
+        " eyes",
+        " to",
+        " see",
+        " something"
+      ],
+      "train_count": 38619,
+      "val_count": 372
+    },
+    {
+      "word": "found",
+      "token": " found",
+      "token_id": 92,
+      "pos": "verb",
+      "gloss": "discovered something lost or hidden",
+      "gloss_token_ids": [
+        2216,
+        120,
+        338,
+        341,
+        1007
+      ],
+      "gloss_tokens": [
+        " discovered",
+        " something",
+        " lost",
+        " or",
+        " hidden"
+      ],
+      "train_count": 38249,
+      "val_count": 440
+    },
+    {
+      "word": "liked",
+      "token": " liked",
+      "token_id": 101,
+      "pos": "verb",
+      "gloss": "felt pleased and fond of",
+      "gloss_token_ids": [
+        103,
+        2415,
+        6,
+        7496,
+        34
+      ],
+      "gloss_tokens": [
+        " felt",
+        " pleased",
+        " and",
+        " fond",
+        " of"
+      ],
+      "train_count": 32495,
+      "val_count": 319
+    },
+    {
+      "word": "felt",
+      "token": " felt",
+      "token_id": 103,
+      "pos": "verb",
+      "gloss": "had a strong feeling inside",
+      "gloss_token_ids": [
+        30,
+        7,
+        318,
+        485,
+        193
+      ],
+      "gloss_tokens": [
+        " had",
+        " a",
+        " strong",
+        " feeling",
+        " inside"
+      ],
+      "train_count": 31639,
+      "val_count": 296
+    },
+    {
+      "word": "asked",
+      "token": " asked",
+      "token_id": 107,
+      "pos": "verb",
+      "gloss": "spoke a question to someone",
+      "gloss_token_ids": [
+        2229,
+        7,
+        1949,
+        8,
+        712
+      ],
+      "gloss_tokens": [
+        " spoke",
+        " a",
+        " question",
+        " to",
+        " someone"
+      ],
+      "train_count": 30968,
+      "val_count": 335
+    },
+    {
+      "word": "started",
+      "token": " started",
+      "token_id": 108,
+      "pos": "verb",
+      "gloss": "began doing a new action",
+      "gloss_token_ids": [
+        431,
+        567,
+        7,
+        111,
+        5083
+      ],
+      "gloss_tokens": [
+        " began",
+        " doing",
+        " a",
+        " new",
+        " action"
+      ],
+      "train_count": 30697,
+      "val_count": 296
+    },
+    {
+      "word": "came",
+      "token": " came",
+      "token_id": 109,
+      "pos": "verb",
+      "gloss": "moved closer toward this place",
+      "gloss_token_ids": [
+        796,
+        470,
+        5298,
+        188,
+        321
+      ],
+      "gloss_tokens": [
+        " moved",
+        " closer",
+        " toward",
+        " this",
+        " place"
+      ],
+      "train_count": 30285,
+      "val_count": 273
+    },
+    {
+      "word": "made",
+      "token": " made",
+      "token_id": 123,
+      "pos": "verb",
+      "gloss": "created or built something new",
+      "gloss_token_ids": [
+        3129,
+        341,
+        1610,
+        120,
+        111
+      ],
+      "gloss_tokens": [
+        " created",
+        " or",
+        " built",
+        " something",
+        " new"
+      ],
+      "train_count": 25811,
+      "val_count": 250
+    },
+    {
+      "word": "thought",
+      "token": " thought",
+      "token_id": 129,
+      "pos": "verb",
+      "gloss": "used mind making an idea",
+      "gloss_token_ids": [
+        392,
+        1239,
+        421,
+        154,
+        224
+      ],
+      "gloss_tokens": [
+        " used",
+        " mind",
+        " making",
+        " an",
+        " idea"
+      ],
+      "train_count": 25235,
+      "val_count": 262
+    },
+    {
+      "word": "ran",
+      "token": " ran",
+      "token_id": 133,
+      "pos": "verb",
+      "gloss": "moved very fast on feet",
+      "gloss_token_ids": [
+        796,
+        37,
+        213,
+        33,
+        1263
+      ],
+      "gloss_tokens": [
+        " moved",
+        " very",
+        " fast",
+        " on",
+        " feet"
+      ],
+      "train_count": 23494,
+      "val_count": 239
+    },
+    {
+      "word": "took",
+      "token": " took",
+      "token_id": 138,
+      "pos": "verb",
+      "gloss": "picked up using a hand",
+      "gloss_token_ids": [
+        260,
+        79,
+        1638,
+        7,
+        408
+      ],
+      "gloss_tokens": [
+        " picked",
+        " up",
+        " using",
+        " a",
+        " hand"
+      ],
+      "train_count": 22762,
+      "val_count": 244
+    },
+    {
+      "word": "lived",
+      "token": " lived",
+      "token_id": 148,
+      "pos": "verb",
+      "gloss": "stayed in a home place",
+      "gloss_token_ids": [
+        593,
+        23,
+        7,
+        125,
+        321
+      ],
+      "gloss_tokens": [
+        " stayed",
+        " in",
+        " a",
+        " home",
+        " place"
+      ],
+      "train_count": 21634,
+      "val_count": 210
+    },
+    {
+      "word": "tried",
+      "token": " tried",
+      "token_id": 156,
+      "pos": "verb",
+      "gloss": "made an effort doing something",
+      "gloss_token_ids": [
+        123,
+        154,
+        4082,
+        567,
+        120
+      ],
+      "gloss_tokens": [
+        " made",
+        " an",
+        " effort",
+        " doing",
+        " something"
+      ],
+      "train_count": 19749,
+      "val_count": 152
+    },
+    {
+      "word": "knew",
+      "token": " knew",
+      "token_id": 167,
+      "pos": "verb",
+      "gloss": "held true knowledge in mind",
+      "gloss_token_ids": [
+        558,
+        1170,
+        4206,
+        23,
+        1239
+      ],
+      "gloss_tokens": [
+        " held",
+        " true",
+        " knowledge",
+        " in",
+        " mind"
+      ],
+      "train_count": 17995,
+      "val_count": 187
+    },
+    {
+      "word": "became",
+      "token": " became",
+      "token_id": 172,
+      "pos": "verb",
+      "gloss": "changed slowly into something new",
+      "gloss_token_ids": [
+        1490,
+        938,
+        181,
+        120,
+        111
+      ],
+      "gloss_tokens": [
+        " changed",
+        " slowly",
+        " into",
+        " something",
+        " new"
+      ],
+      "train_count": 17102,
+      "val_count": 165
+    },
+    {
+      "word": "told",
+      "token": " told",
+      "token_id": 192,
+      "pos": "verb",
+      "gloss": "spoke clear words to someone",
+      "gloss_token_ids": [
+        2229,
+        1329,
+        773,
+        8,
+        712
+      ],
+      "gloss_tokens": [
+        " spoke",
+        " clear",
+        " words",
+        " to",
+        " someone"
+      ],
+      "train_count": 14868,
+      "val_count": 140
+    },
+    {
+      "word": "gave",
+      "token": " gave",
+      "token_id": 200,
+      "pos": "verb",
+      "gloss": "handed a thing to another",
+      "gloss_token_ids": [
+        2532,
+        7,
+        429,
+        8,
+        507
+      ],
+      "gloss_tokens": [
+        " handed",
+        " a",
+        " thing",
+        " to",
+        " another"
+      ],
+      "train_count": 13488,
+      "val_count": 143
+    },
+    {
+      "word": "walked",
+      "token": " walked",
+      "token_id": 211,
+      "pos": "verb",
+      "gloss": "moved forward taking calm steps",
+      "gloss_token_ids": [
+        796,
+        1790,
+        963,
+        1160,
+        2143
+      ],
+      "gloss_tokens": [
+        " moved",
+        " forward",
+        " taking",
+        " calm",
+        " steps"
+      ],
+      "train_count": 12171,
+      "val_count": 132
+    },
+    {
+      "word": "happened",
+      "token": " happened",
+      "token_id": 218,
+      "pos": "verb",
+      "gloss": "took place at a moment",
+      "gloss_token_ids": [
+        138,
+        321,
+        71,
+        7,
+        563
+      ],
+      "gloss_tokens": [
+        " took",
+        " place",
+        " at",
+        " a",
+        " moment"
+      ],
+      "train_count": 11525,
+      "val_count": 106
+    },
+    {
+      "word": "heard",
+      "token": " heard",
+      "token_id": 228,
+      "pos": "verb",
+      "gloss": "noticed sound with both ears",
+      "gloss_token_ids": [
+        618,
+        562,
+        19,
+        183,
+        1785
+      ],
+      "gloss_tokens": [
+        " noticed",
+        " sound",
+        " with",
+        " both",
+        " ears"
+      ],
+      "train_count": 11170,
+      "val_count": 121
+    },
+    {
+      "word": "flew",
+      "token": " flew",
+      "token_id": 235,
+      "pos": "verb",
+      "gloss": "moved high through open air",
+      "gloss_token_ids": [
+        796,
+        257,
+        580,
+        353,
+        652
+      ],
+      "gloss_tokens": [
+        " moved",
+        " high",
+        " through",
+        " open",
+        " air"
+      ],
+      "train_count": 10480,
+      "val_count": 104
+    },
+    {
+      "word": "picked",
+      "token": " picked",
+      "token_id": 260,
+      "pos": "verb",
+      "gloss": "chose and lifted up gently",
+      "gloss_token_ids": [
+        2355,
+        6,
+        1603,
+        79,
+        1136
+      ],
+      "gloss_tokens": [
+        " chose",
+        " and",
+        " lifted",
+        " up",
+        " gently"
+      ],
+      "train_count": 9155,
+      "val_count": 76
+    },
+    {
+      "word": "opened",
+      "token": " opened",
+      "token_id": 265,
+      "pos": "verb",
+      "gloss": "moved shut cover wide apart",
+      "gloss_token_ids": [
+        796,
+        1920,
+        1707,
+        977,
+        2902
+      ],
+      "gloss_tokens": [
+        " moved",
+        " shut",
+        " cover",
+        " wide",
+        " apart"
+      ],
+      "train_count": 9076,
+      "val_count": 99
+    },
+    {
+      "word": "showed",
+      "token": " showed",
+      "token_id": 313,
+      "pos": "verb",
+      "gloss": "held out for others seeing",
+      "gloss_token_ids": [
+        558,
+        118,
+        42,
+        399,
+        3070
+      ],
+      "gloss_tokens": [
+        " held",
+        " out",
+        " for",
+        " others",
+        " seeing"
+      ],
+      "train_count": 7470,
+      "val_count": 68
+    },
+    {
+      "word": "helped",
+      "token": " helped",
+      "token_id": 314,
+      "pos": "verb",
+      "gloss": "gave useful aid to someone",
+      "gloss_token_ids": [
+        200,
+        1415,
+        7199,
+        8,
+        712
+      ],
+      "gloss_tokens": [
+        " gave",
+        " useful",
+        " aid",
+        " to",
+        " someone"
+      ],
+      "train_count": 7246,
+      "val_count": 87
+    },
+    {
+      "word": "stopped",
+      "token": " stopped",
+      "token_id": 323,
+      "pos": "verb",
+      "gloss": "ended motion and stood still",
+      "gloss_token_ids": [
+        2603,
+        3497,
+        6,
+        1163,
+        281
+      ],
+      "gloss_tokens": [
+        " ended",
+        " motion",
+        " and",
+        " stood",
+        " still"
+      ],
+      "train_count": 7083,
+      "val_count": 55
+    },
+    {
+      "word": "called",
+      "token": " called",
+      "token_id": 324,
+      "pos": "verb",
+      "gloss": "spoke loudly yelling a name",
+      "gloss_token_ids": [
+        2229,
+        1892,
+        3602,
+        7,
+        550
+      ],
+      "gloss_tokens": [
+        " spoke",
+        " loudly",
+        " yelling",
+        " a",
+        " name"
+      ],
+      "train_count": 6993,
+      "val_count": 65
+    },
+    {
+      "word": "ate",
+      "token": " ate",
+      "token_id": 339,
+      "pos": "verb",
+      "gloss": "chewed and swallowed tasty food",
+      "gloss_token_ids": [
+        2876,
+        6,
+        4802,
+        842,
+        225
+      ],
+      "gloss_tokens": [
+        " chewed",
+        " and",
+        " swallowed",
+        " tasty",
+        " food"
+      ],
+      "train_count": 6526,
+      "val_count": 59
+    },
+    {
+      "word": "fell",
+      "token": " fell",
+      "token_id": 345,
+      "pos": "verb",
+      "gloss": "dropped suddenly down to ground",
+      "gloss_token_ids": [
+        862,
+        1026,
+        137,
+        8,
+        262
+      ],
+      "gloss_tokens": [
+        " dropped",
+        " suddenly",
+        " down",
+        " to",
+        " ground"
+      ],
+      "train_count": 6480,
+      "val_count": 70
+    },
+    {
+      "word": "met",
+      "token": " met",
+      "token_id": 342,
+      "pos": "verb",
+      "gloss": "saw and greeted someone new",
+      "gloss_token_ids": [
+        38,
+        6,
+        5011,
+        712,
+        111
+      ],
+      "gloss_tokens": [
+        " saw",
+        " and",
+        " greeted",
+        " someone",
+        " new"
+      ],
+      "train_count": 6405,
+      "val_count": 68
+    },
+    {
+      "word": "sat",
+      "token": " sat",
+      "token_id": 364,
+      "pos": "verb",
+      "gloss": "rested down on a seat",
+      "gloss_token_ids": [
+        3312,
+        137,
+        33,
+        7,
+        1048
+      ],
+      "gloss_tokens": [
+        " rested",
+        " down",
+        " on",
+        " a",
+        " seat"
+      ],
+      "train_count": 6004,
+      "val_count": 52
+    },
+    {
+      "word": "kept",
+      "token": " kept",
+      "token_id": 369,
+      "pos": "verb",
+      "gloss": "held onto something safely",
+      "gloss_token_ids": [
+        558,
+        1149,
+        120,
+        2089
+      ],
+      "gloss_tokens": [
+        " held",
+        " onto",
+        " something",
+        " safely"
+      ],
+      "train_count": 5972,
+      "val_count": 63
+    },
+    {
+      "word": "used",
+      "token": " used",
+      "token_id": 392,
+      "pos": "verb",
+      "gloss": "worked with an object well",
+      "gloss_token_ids": [
+        422,
+        19,
+        154,
+        2482,
+        709
+      ],
+      "gloss_tokens": [
+        " worked",
+        " with",
+        " an",
+        " object",
+        " well"
+      ],
+      "train_count": 5455,
+      "val_count": 79
+    },
+    {
+      "word": "worked",
+      "token": " worked",
+      "token_id": 422,
+      "pos": "verb",
+      "gloss": "did careful effort on task",
+      "gloss_token_ids": [
+        80,
+        232,
+        4082,
+        33,
+        2589
+      ],
+      "gloss_tokens": [
+        " did",
+        " careful",
+        " effort",
+        " on",
+        " task"
+      ],
+      "train_count": 4964,
+      "val_count": 60
+    },
+    {
+      "word": "began",
+      "token": " began",
+      "token_id": 431,
+      "pos": "verb",
+      "gloss": "started doing something right away",
+      "gloss_token_ids": [
+        108,
+        567,
+        120,
+        411,
+        119
+      ],
+      "gloss_tokens": [
+        " started",
+        " doing",
+        " something",
+        " right",
+        " away"
+      ],
+      "train_count": 4862,
+      "val_count": 53
+    },
+    {
+      "word": "shared",
+      "token": " shared",
+      "token_id": 424,
+      "pos": "verb",
+      "gloss": "split something nicely with friends",
+      "gloss_token_ids": [
+        2056,
+        120,
+        1833,
+        19,
+        51
+      ],
+      "gloss_tokens": [
+        " split",
+        " something",
+        " nicely",
+        " with",
+        " friends"
+      ],
+      "train_count": 4854,
+      "val_count": 56
+    },
+    {
+      "word": "agreed",
+      "token": " agreed",
+      "token_id": 447,
+      "pos": "verb",
+      "gloss": "said yes sharing same view",
+      "gloss_token_ids": [
+        17,
+        763,
+        696,
+        845,
+        2123
+      ],
+      "gloss_tokens": [
+        " said",
+        " yes",
+        " sharing",
+        " same",
+        " view"
+      ],
+      "train_count": 4746,
+      "val_count": 43
+    },
+    {
+      "word": "watched",
+      "token": " watched",
+      "token_id": 448,
+      "pos": "verb",
+      "gloss": "looked closely at moving events",
+      "gloss_token_ids": [
+        91,
+        2870,
+        71,
+        1465,
+        7261
+      ],
+      "gloss_tokens": [
+        " looked",
+        " closely",
+        " at",
+        " moving",
+        " events"
+      ],
+      "train_count": 4677,
+      "val_count": 54
+    },
+    {
+      "word": "turned",
+      "token": " turned",
+      "token_id": 473,
+      "pos": "verb",
+      "gloss": "changed direction facing another way",
+      "gloss_token_ids": [
+        1490,
+        4064,
+        6428,
+        507,
+        288
+      ],
+      "gloss_tokens": [
+        " changed",
+        " direction",
+        " facing",
+        " another",
+        " way"
+      ],
+      "train_count": 4333,
+      "val_count": 31
+    },
+    {
+      "word": "needed",
+      "token": " needed",
+      "token_id": 477,
+      "pos": "verb",
+      "gloss": "wanted something important right then",
+      "gloss_token_ids": [
+        50,
+        120,
+        428,
+        411,
+        149
+      ],
+      "gloss_tokens": [
+        " wanted",
+        " something",
+        " important",
+        " right",
+        " then"
+      ],
+      "train_count": 4270,
+      "val_count": 48
+    },
+    {
+      "word": "listened",
+      "token": " listened",
+      "token_id": 508,
+      "pos": "verb",
+      "gloss": "paid careful attention to sounds",
+      "gloss_token_ids": [
+        2755,
+        232,
+        2997,
+        8,
+        895
+      ],
+      "gloss_tokens": [
+        " paid",
+        " careful",
+        " attention",
+        " to",
+        " sounds"
+      ],
+      "train_count": 3992,
+      "val_count": 33
+    },
+    {
+      "word": "reached",
+      "token": " reached",
+      "token_id": 532,
+      "pos": "verb",
+      "gloss": "stretched arm out touching something",
+      "gloss_token_ids": [
+        2266,
+        1143,
+        118,
+        3462,
+        120
+      ],
+      "gloss_tokens": [
+        " stretched",
+        " arm",
+        " out",
+        " touching",
+        " something"
+      ],
+      "train_count": 3659,
+      "val_count": 30
+    },
+    {
+      "word": "pushed",
+      "token": " pushed",
+      "token_id": 542,
+      "pos": "verb",
+      "gloss": "pressed forward using strong hands",
+      "gloss_token_ids": [
+        2317,
+        1790,
+        1638,
+        318,
+        366
+      ],
+      "gloss_tokens": [
+        " pressed",
+        " forward",
+        " using",
+        " strong",
+        " hands"
+      ],
+      "train_count": 3590,
+      "val_count": 30
+    },
+    {
+      "word": "wished",
+      "token": " wished",
+      "token_id": 564,
+      "pos": "verb",
+      "gloss": "hoped deeply for something good",
+      "gloss_token_ids": [
+        871,
+        7520,
+        42,
+        120,
+        128
+      ],
+      "gloss_tokens": [
+        " hoped",
+        " deeply",
+        " for",
+        " something",
+        " good"
+      ],
+      "train_count": 3422,
+      "val_count": 36
+    },
+    {
+      "word": "held",
+      "token": " held",
+      "token_id": 558,
+      "pos": "verb",
+      "gloss": "kept tightly inside closed hands",
+      "gloss_token_ids": [
+        369,
+        2309,
+        193,
+        793,
+        366
+      ],
+      "gloss_tokens": [
+        " kept",
+        " tightly",
+        " inside",
+        " closed",
+        " hands"
+      ],
+      "train_count": 3361,
+      "val_count": 31
+    },
+    {
+      "word": "pulled",
+      "token": " pulled",
+      "token_id": 575,
+      "pos": "verb",
+      "gloss": "tugged something back toward self",
+      "gloss_token_ids": [
+        3518,
+        120,
+        96,
+        5298,
+        6131
+      ],
+      "gloss_tokens": [
+        " tugged",
+        " something",
+        " back",
+        " toward",
+        " self"
+      ],
+      "train_count": 3315,
+      "val_count": 26
+    },
+    {
+      "word": "stayed",
+      "token": " stayed",
+      "token_id": 593,
+      "pos": "verb",
+      "gloss": "remained right in one spot",
+      "gloss_token_ids": [
+        3358,
+        411,
+        23,
+        185,
+        816
+      ],
+      "gloss_tokens": [
+        " remained",
+        " right",
+        " in",
+        " one",
+        " spot"
+      ],
+      "train_count": 3161,
+      "val_count": 23
+    },
+    {
+      "word": "waited",
+      "token": " waited",
+      "token_id": 613,
+      "pos": "verb",
+      "gloss": "paused calmly until time came",
+      "gloss_token_ids": [
+        2950,
+        5243,
+        300,
+        43,
+        109
+      ],
+      "gloss_tokens": [
+        " paused",
+        " calmly",
+        " until",
+        " time",
+        " came"
+      ],
+      "train_count": 3089,
+      "val_count": 18
+    },
+    {
+      "word": "enjoyed",
+      "token": " enjoyed",
+      "token_id": 609,
+      "pos": "verb",
+      "gloss": "had great pleasure doing something",
+      "gloss_token_ids": [
+        30,
+        294,
+        4761,
+        567,
+        120
+      ],
+      "gloss_tokens": [
+        " had",
+        " great",
+        " pleasure",
+        " doing",
+        " something"
+      ],
+      "train_count": 3081,
+      "val_count": 25
+    },
+    {
+      "word": "blew",
+      "token": " blew",
+      "token_id": 614,
+      "pos": "verb",
+      "gloss": "sent strong air out fast",
+      "gloss_token_ids": [
+        2492,
+        318,
+        652,
+        118,
+        213
+      ],
+      "gloss_tokens": [
+        " sent",
+        " strong",
+        " air",
+        " out",
+        " fast"
+      ],
+      "train_count": 3017,
+      "val_count": 18
+    },
+    {
+      "word": "noticed",
+      "token": " noticed",
+      "token_id": 618,
+      "pos": "verb",
+      "gloss": "saw something small right away",
+      "gloss_token_ids": [
+        38,
+        120,
+        117,
+        411,
+        119
+      ],
+      "gloss_tokens": [
+        " saw",
+        " something",
+        " small",
+        " right",
+        " away"
+      ],
+      "train_count": 2987,
+      "val_count": 29
+    },
+    {
+      "word": "hopped",
+      "token": " hopped",
+      "token_id": 632,
+      "pos": "verb",
+      "gloss": "bounced up off both feet",
+      "gloss_token_ids": [
+        1904,
+        79,
+        319,
+        183,
+        1263
+      ],
+      "gloss_tokens": [
+        " bounced",
+        " up",
+        " off",
+        " both",
+        " feet"
+      ],
+      "train_count": 2941,
+      "val_count": 15
+    },
+    {
+      "word": "followed",
+      "token": " followed",
+      "token_id": 654,
+      "pos": "verb",
+      "gloss": "went right behind another person",
+      "gloss_token_ids": [
+        57,
+        411,
+        453,
+        507,
+        1184
+      ],
+      "gloss_tokens": [
+        " went",
+        " right",
+        " behind",
+        " another",
+        " person"
+      ],
+      "train_count": 2771,
+      "val_count": 25
+    },
+    {
+      "word": "help",
+      "token": " help",
+      "token_id": 68,
+      "pos": "verb",
+      "gloss": "give useful aid to someone",
+      "gloss_token_ids": [
+        301,
+        1415,
+        7199,
+        8,
+        712
+      ],
+      "gloss_tokens": [
+        " give",
+        " useful",
+        " aid",
+        " to",
+        " someone"
+      ],
+      "train_count": 47372,
+      "val_count": 491
+    },
+    {
+      "word": "make",
+      "token": " make",
+      "token_id": 113,
+      "pos": "verb",
+      "gloss": "create or form something new",
+      "gloss_token_ids": [
+        1731,
+        341,
+        5791,
+        120,
+        111
+      ],
+      "gloss_tokens": [
+        " create",
+        " or",
+        " form",
+        " something",
+        " new"
+      ],
+      "train_count": 29158,
+      "val_count": 313
+    },
+    {
+      "word": "find",
+      "token": " find",
+      "token_id": 127,
+      "pos": "verb",
+      "gloss": "discover something lost or hidden",
+      "gloss_token_ids": [
+        2741,
+        120,
+        338,
+        341,
+        1007
+      ],
+      "gloss_tokens": [
+        " discover",
+        " something",
+        " lost",
+        " or",
+        " hidden"
+      ],
+      "train_count": 25033,
+      "val_count": 258
+    },
+    {
+      "word": "know",
+      "token": " know",
+      "token_id": 166,
+      "pos": "verb",
+      "gloss": "hold true understanding in mind",
+      "gloss_token_ids": [
+        860,
+        1170,
+        3224,
+        23,
+        1239
+      ],
+      "gloss_tokens": [
+        " hold",
+        " true",
+        " understanding",
+        " in",
+        " mind"
+      ],
+      "train_count": 18049,
+      "val_count": 192
+    },
+    {
+      "word": "eat",
+      "token": " eat",
+      "token_id": 203,
+      "pos": "verb",
+      "gloss": "chew and swallow good food",
+      "gloss_token_ids": [
+        1542,
+        6,
+        5372,
+        128,
+        225
+      ],
+      "gloss_tokens": [
+        " chew",
+        " and",
+        " swallow",
+        " good",
+        " food"
+      ],
+      "train_count": 13214,
+      "val_count": 137
+    },
+    {
+      "word": "take",
+      "token": " take",
+      "token_id": 209,
+      "pos": "verb",
+      "gloss": "lift and move something away",
+      "gloss_token_ids": [
+        1174,
+        6,
+        469,
+        120,
+        119
+      ],
+      "gloss_tokens": [
+        " lift",
+        " and",
+        " move",
+        " something",
+        " away"
+      ],
+      "train_count": 12479,
+      "val_count": 126
+    },
+    {
+      "word": "share",
+      "token": " share",
+      "token_id": 233,
+      "pos": "verb",
+      "gloss": "split something nicely with friends",
+      "gloss_token_ids": [
+        2056,
+        120,
+        1833,
+        19,
+        51
+      ],
+      "gloss_tokens": [
+        " split",
+        " something",
+        " nicely",
+        " with",
+        " friends"
+      ],
+      "train_count": 10540,
+      "val_count": 118
+    },
+    {
+      "word": "feel",
+      "token": " feel",
+      "token_id": 273,
+      "pos": "verb",
+      "gloss": "sense mood inside your heart",
+      "gloss_token_ids": [
+        4302,
+        5098,
+        193,
+        155,
+        934
+      ],
+      "gloss_tokens": [
+        " sense",
+        " mood",
+        " inside",
+        " your",
+        " heart"
+      ],
+      "train_count": 9049,
+      "val_count": 67
+    },
+    {
+      "word": "run",
+      "token": " run",
+      "token_id": 276,
+      "pos": "verb",
+      "gloss": "move very fast on feet",
+      "gloss_token_ids": [
+        469,
+        37,
+        213,
+        33,
+        1263
+      ],
+      "gloss_tokens": [
+        " move",
+        " very",
+        " fast",
+        " on",
+        " feet"
+      ],
+      "train_count": 8866,
+      "val_count": 68
+    },
+    {
+      "word": "fly",
+      "token": " fly",
+      "token_id": 293,
+      "pos": "verb",
+      "gloss": "soar high through open air",
+      "gloss_token_ids": [
+        1937,
+        257,
+        580,
+        353,
+        652
+      ],
+      "gloss_tokens": [
+        " soar",
+        " high",
+        " through",
+        " open",
+        " air"
+      ],
+      "train_count": 8232,
+      "val_count": 90
+    },
+    {
+      "word": "give",
+      "token": " give",
+      "token_id": 301,
+      "pos": "verb",
+      "gloss": "hand an item to another",
+      "gloss_token_ids": [
+        408,
+        154,
+        4734,
+        8,
+        507
+      ],
+      "gloss_tokens": [
+        " hand",
+        " an",
+        " item",
+        " to",
+        " another"
+      ],
+      "train_count": 7743,
+      "val_count": 75
+    },
+    {
+      "word": "walk",
+      "token": " walk",
+      "token_id": 307,
+      "pos": "verb",
+      "gloss": "move forward taking calm steps",
+      "gloss_token_ids": [
+        469,
+        1790,
+        963,
+        1160,
+        2143
+      ],
+      "gloss_tokens": [
+        " move",
+        " forward",
+        " taking",
+        " calm",
+        " steps"
+      ],
+      "train_count": 7613,
+      "val_count": 62
+    },
+    {
+      "word": "show",
+      "token": " show",
+      "token_id": 308,
+      "pos": "verb",
+      "gloss": "let others see something clearly",
+      "gloss_token_ids": [
+        241,
+        399,
+        115,
+        120,
+        6260
+      ],
+      "gloss_tokens": [
+        " let",
+        " others",
+        " see",
+        " something",
+        " clearly"
+      ],
+      "train_count": 7555,
+      "val_count": 85
+    },
+    {
+      "word": "listen",
+      "token": " listen",
+      "token_id": 325,
+      "pos": "verb",
+      "gloss": "pay close attention to sounds",
+      "gloss_token_ids": [
+        1467,
+        547,
+        2997,
+        8,
+        895
+      ],
+      "gloss_tokens": [
+        " pay",
+        " close",
+        " attention",
+        " to",
+        " sounds"
+      ],
+      "train_count": 7051,
+      "val_count": 66
+    },
+    {
+      "word": "keep",
+      "token": " keep",
+      "token_id": 359,
+      "pos": "verb",
+      "gloss": "hold onto something safely",
+      "gloss_token_ids": [
+        860,
+        1149,
+        120,
+        2089
+      ],
+      "gloss_tokens": [
+        " hold",
+        " onto",
+        " something",
+        " safely"
+      ],
+      "train_count": 6000,
+      "val_count": 65
+    },
+    {
+      "word": "watch",
+      "token": " watch",
+      "token_id": 402,
+      "pos": "verb",
+      "gloss": "look closely at moving things",
+      "gloss_token_ids": [
+        204,
+        2870,
+        71,
+        1465,
+        144
+      ],
+      "gloss_tokens": [
+        " look",
+        " closely",
+        " at",
+        " moving",
+        " things"
+      ],
+      "train_count": 5430,
+      "val_count": 49
+    },
+    {
+      "word": "catch",
+      "token": " catch",
+      "token_id": 389,
+      "pos": "verb",
+      "gloss": "hold something moving through air",
+      "gloss_token_ids": [
+        860,
+        120,
+        1465,
+        580,
+        652
+      ],
+      "gloss_tokens": [
+        " hold",
+        " something",
+        " moving",
+        " through",
+        " air"
+      ],
+      "train_count": 5377,
+      "val_count": 51
+    },
+    {
+      "word": "talk",
+      "token": " talk",
+      "token_id": 404,
+      "pos": "verb",
+      "gloss": "speak words aloud with others",
+      "gloss_token_ids": [
+        1948,
+        773,
+        6712,
+        19,
+        399
+      ],
+      "gloss_tokens": [
+        " speak",
+        " words",
+        " aloud",
+        " with",
+        " others"
+      ],
+      "train_count": 5269,
+      "val_count": 58
+    },
+    {
+      "word": "stay",
+      "token": " stay",
+      "token_id": 442,
+      "pos": "verb",
+      "gloss": "remain calmly in one spot",
+      "gloss_token_ids": [
+        2865,
+        5243,
+        23,
+        185,
+        816
+      ],
+      "gloss_tokens": [
+        " remain",
+        " calmly",
+        " in",
+        " one",
+        " spot"
+      ],
+      "train_count": 4756,
+      "val_count": 38
+    },
+    {
+      "word": "move",
+      "token": " move",
+      "token_id": 469,
+      "pos": "verb",
+      "gloss": "change spot going somewhere else",
+      "gloss_token_ids": [
+        1031,
+        816,
+        373,
+        2737,
+        754
+      ],
+      "gloss_tokens": [
+        " change",
+        " spot",
+        " going",
+        " somewhere",
+        " else"
+      ],
+      "train_count": 4446,
+      "val_count": 39
+    },
+    {
+      "word": "wait",
+      "token": " wait",
+      "token_id": 492,
+      "pos": "verb",
+      "gloss": "pause patiently until time comes",
+      "gloss_token_ids": [
+        3643,
+        3844,
+        300,
+        43,
+        1023
+      ],
+      "gloss_tokens": [
+        " pause",
+        " patiently",
+        " until",
+        " time",
+        " comes"
+      ],
+      "train_count": 4213,
+      "val_count": 36
+    },
+    {
+      "word": "stop",
+      "token": " stop",
+      "token_id": 487,
+      "pos": "verb",
+      "gloss": "end motion and stand still",
+      "gloss_token_ids": [
+        283,
+        3497,
+        6,
+        1112,
+        281
+      ],
+      "gloss_tokens": [
+        " end",
+        " motion",
+        " and",
+        " stand",
+        " still"
+      ],
+      "train_count": 4177,
+      "val_count": 47
+    },
+    {
+      "word": "fix",
+      "token": " fix",
+      "token_id": 515,
+      "pos": "verb",
+      "gloss": "repair something damaged back together",
+      "gloss_token_ids": [
+        2302,
+        120,
+        4907,
+        96,
+        64
+      ],
+      "gloss_tokens": [
+        " repair",
+        " something",
+        " damaged",
+        " back",
+        " together"
+      ],
+      "train_count": 3884,
+      "val_count": 37
+    },
+    {
+      "word": "read",
+      "token": " read",
+      "token_id": 521,
+      "pos": "verb",
+      "gloss": "look at words understanding stories",
+      "gloss_token_ids": [
+        204,
+        71,
+        773,
+        3224,
+        941
+      ],
+      "gloss_tokens": [
+        " look",
+        " at",
+        " words",
+        " understanding",
+        " stories"
+      ],
+      "train_count": 3884,
+      "val_count": 32
+    },
+    {
+      "word": "touch",
+      "token": " touch",
+      "token_id": 512,
+      "pos": "verb",
+      "gloss": "put hand gently on something",
+      "gloss_token_ids": [
+        130,
+        408,
+        1136,
+        33,
+        120
+      ],
+      "gloss_tokens": [
+        " put",
+        " hand",
+        " gently",
+        " on",
+        " something"
+      ],
+      "train_count": 3871,
+      "val_count": 32
+    },
+    {
+      "word": "think",
+      "token": " think",
+      "token_id": 529,
+      "pos": "verb",
+      "gloss": "use mind making an idea",
+      "gloss_token_ids": [
+        415,
+        1239,
+        421,
+        154,
+        224
+      ],
+      "gloss_tokens": [
+        " use",
+        " mind",
+        " making",
+        " an",
+        " idea"
+      ],
+      "train_count": 3745,
+      "val_count": 32
+    },
+    {
+      "word": "sing",
+      "token": " sing",
+      "token_id": 523,
+      "pos": "verb",
+      "gloss": "make sweet music with voice",
+      "gloss_token_ids": [
+        113,
+        555,
+        721,
+        19,
+        479
+      ],
+      "gloss_tokens": [
+        " make",
+        " sweet",
+        " music",
+        " with",
+        " voice"
+      ],
+      "train_count": 3692,
+      "val_count": 42
+    },
+    {
+      "word": "hide",
+      "token": " hide",
+      "token_id": 543,
+      "pos": "verb",
+      "gloss": "stay out of plain sight",
+      "gloss_token_ids": [
+        442,
+        118,
+        34,
+        4784,
+        2479
+      ],
+      "gloss_tokens": [
+        " stay",
+        " out",
+        " of",
+        " plain",
+        " sight"
+      ],
+      "train_count": 3657,
+      "val_count": 41
+    },
+    {
+      "word": "tell",
+      "token": " tell",
+      "token_id": 548,
+      "pos": "verb",
+      "gloss": "speak clear words to someone",
+      "gloss_token_ids": [
+        1948,
+        1329,
+        773,
+        8,
+        712
+      ],
+      "gloss_tokens": [
+        " speak",
+        " clear",
+        " words",
+        " to",
+        " someone"
+      ],
+      "train_count": 3521,
+      "val_count": 28
+    },
+    {
+      "word": "hear",
+      "token": " hear",
+      "token_id": 565,
+      "pos": "verb",
+      "gloss": "sense sound using both ears",
+      "gloss_token_ids": [
+        4302,
+        562,
+        1638,
+        183,
+        1785
+      ],
+      "gloss_tokens": [
+        " sense",
+        " sound",
+        " using",
+        " both",
+        " ears"
+      ],
+      "train_count": 3361,
+      "val_count": 34
+    },
+    {
+      "word": "buy",
+      "token": " buy",
+      "token_id": 568,
+      "pos": "verb",
+      "gloss": "pay money getting an item",
+      "gloss_token_ids": [
+        1467,
+        794,
+        815,
+        154,
+        4734
+      ],
+      "gloss_tokens": [
+        " pay",
+        " money",
+        " getting",
+        " an",
+        " item"
+      ],
+      "train_count": 3358,
+      "val_count": 26
+    },
+    {
+      "word": "ask",
+      "token": " ask",
+      "token_id": 576,
+      "pos": "verb",
+      "gloss": "speak a question to someone",
+      "gloss_token_ids": [
+        1948,
+        7,
+        1949,
+        8,
+        712
+      ],
+      "gloss_tokens": [
+        " speak",
+        " a",
+        " question",
+        " to",
+        " someone"
+      ],
+      "train_count": 3159,
+      "val_count": 36
+    },
+    {
+      "word": "sit",
+      "token": " sit",
+      "token_id": 586,
+      "pos": "verb",
+      "gloss": "rest down on a seat",
+      "gloss_token_ids": [
+        606,
+        137,
+        33,
+        7,
+        1048
+      ],
+      "gloss_tokens": [
+        " rest",
+        " down",
+        " on",
+        " a",
+        " seat"
+      ],
+      "train_count": 3136,
+      "val_count": 19
+    },
+    {
+      "word": "paint",
+      "token": " paint",
+      "token_id": 642,
+      "pos": "verb",
+      "gloss": "put bright colors with brush",
+      "gloss_token_ids": [
+        130,
+        476,
+        468,
+        19,
+        1284
+      ],
+      "gloss_tokens": [
+        " put",
+        " bright",
+        " colors",
+        " with",
+        " brush"
+      ],
+      "train_count": 2853,
+      "val_count": 19
+    },
+    {
+      "word": "grow",
+      "token": " grow",
+      "token_id": 650,
+      "pos": "verb",
+      "gloss": "get higher and bigger slowly",
+      "gloss_token_ids": [
+        170,
+        810,
+        6,
+        604,
+        938
+      ],
+      "gloss_tokens": [
+        " get",
+        " higher",
+        " and",
+        " bigger",
+        " slowly"
+      ],
+      "train_count": 2791,
+      "val_count": 15
+    },
+    {
+      "word": "ride",
+      "token": " ride",
+      "token_id": 667,
+      "pos": "verb",
+      "gloss": "sit on moving thing traveling",
+      "gloss_token_ids": [
+        586,
+        33,
+        1465,
+        429,
+        5388
+      ],
+      "gloss_tokens": [
+        " sit",
+        " on",
+        " moving",
+        " thing",
+        " traveling"
+      ],
+      "train_count": 2665,
+      "val_count": 27
+    },
+    {
+      "word": "wear",
+      "token": " wear",
+      "token_id": 673,
+      "pos": "verb",
+      "gloss": "have clothes on your body",
+      "gloss_token_ids": [
+        88,
+        627,
+        33,
+        155,
+        1438
+      ],
+      "gloss_tokens": [
+        " have",
+        " clothes",
+        " on",
+        " your",
+        " body"
+      ],
+      "train_count": 2560,
+      "val_count": 10
+    },
+    {
+      "word": "cut",
+      "token": " cut",
+      "token_id": 670,
+      "pos": "verb",
+      "gloss": "slice apart using sharp edge",
+      "gloss_token_ids": [
+        3696,
+        2902,
+        1638,
+        974,
+        1952
+      ],
+      "gloss_tokens": [
+        " slice",
+        " apart",
+        " using",
+        " sharp",
+        " edge"
+      ],
+      "train_count": 2555,
+      "val_count": 38
+    },
+    {
+      "word": "win",
+      "token": " win",
+      "token_id": 723,
+      "pos": "verb",
+      "gloss": "finish first in a contest",
+      "gloss_token_ids": [
+        1100,
+        403,
+        23,
+        7,
+        3299
+      ],
+      "gloss_tokens": [
+        " finish",
+        " first",
+        " in",
+        " a",
+        " contest"
+      ],
+      "train_count": 2280,
+      "val_count": 18
+    },
+    {
+      "word": "build",
+      "token": " build",
+      "token_id": 778,
+      "pos": "verb",
+      "gloss": "put pieces together making structures",
+      "gloss_token_ids": [
+        130,
+        729,
+        64,
+        421,
+        5686
+      ],
+      "gloss_tokens": [
+        " put",
+        " pieces",
+        " together",
+        " making",
+        " structures"
+      ],
+      "train_count": 2152,
+      "val_count": 24
+    },
+    {
+      "word": "drink",
+      "token": " drink",
+      "token_id": 805,
+      "pos": "verb",
+      "gloss": "swallow cold liquid from mug",
+      "gloss_token_ids": [
+        5372,
+        418,
+        4805,
+        124,
+        1652
+      ],
+      "gloss_tokens": [
+        " swallow",
+        " cold",
+        " liquid",
+        " from",
+        " mug"
+      ],
+      "train_count": 2127,
+      "val_count": 21
+    },
+    {
+      "word": "push",
+      "token": " push",
+      "token_id": 853,
+      "pos": "verb",
+      "gloss": "press forward using strong hands",
+      "gloss_token_ids": [
+        3060,
+        1790,
+        1638,
+        318,
+        366
+      ],
+      "gloss_tokens": [
+        " press",
+        " forward",
+        " using",
+        " strong",
+        " hands"
+      ],
+      "train_count": 1856,
+      "val_count": 15
+    },
+    {
+      "word": "pull",
+      "token": " pull",
+      "token_id": 886,
+      "pos": "verb",
+      "gloss": "tug something back toward self",
+      "gloss_token_ids": [
+        2898,
+        120,
+        96,
+        5298,
+        6131
+      ],
+      "gloss_tokens": [
+        " tug",
+        " something",
+        " back",
+        " toward",
+        " self"
+      ],
+      "train_count": 1715,
+      "val_count": 21
+    },
+    {
+      "word": "chase",
+      "token": " chase",
+      "token_id": 1295,
+      "pos": "verb",
+      "gloss": "run fast right behind someone",
+      "gloss_token_ids": [
+        276,
+        213,
+        411,
+        453,
+        712
+      ],
+      "gloss_tokens": [
+        " run",
+        " fast",
+        " right",
+        " behind",
+        " someone"
+      ],
+      "train_count": 891,
+      "val_count": 10
+    },
+    {
+      "word": "bake",
+      "token": " bake",
+      "token_id": 1303,
+      "pos": "verb",
+      "gloss": "cook sweet dough inside heat",
+      "gloss_token_ids": [
+        956,
+        555,
+        1524,
+        193,
+        2732
+      ],
+      "gloss_tokens": [
+        " cook",
+        " sweet",
+        " dough",
+        " inside",
+        " heat"
+      ],
+      "train_count": 886,
+      "val_count": 11
+    },
+    {
+      "word": "new",
+      "token": " new",
+      "token_id": 111,
+      "pos": "adj",
+      "gloss": "just made and not old",
+      "gloss_token_ids": [
+        217,
+        123,
+        6,
+        32,
+        208
+      ],
+      "gloss_tokens": [
+        " just",
+        " made",
+        " and",
+        " not",
+        " old"
+      ],
+      "train_count": 29906,
+      "val_count": 358
+    },
+    {
+      "word": "small",
+      "token": " small",
+      "token_id": 117,
+      "pos": "adj",
+      "gloss": "little in size not large",
+      "gloss_token_ids": [
+        41,
+        23,
+        2210,
+        32,
+        1171
+      ],
+      "gloss_tokens": [
+        " little",
+        " in",
+        " size",
+        " not",
+        " large"
+      ],
+      "train_count": 27902,
+      "val_count": 292
+    },
+    {
+      "word": "good",
+      "token": " good",
+      "token_id": 128,
+      "pos": "adj",
+      "gloss": "kind pleasant and very fine",
+      "gloss_token_ids": [
+        231,
+        6502,
+        6,
+        37,
+        1365
+      ],
+      "gloss_tokens": [
+        " kind",
+        " pleasant",
+        " and",
+        " very",
+        " fine"
+      ],
+      "train_count": 24952,
+      "val_count": 251
+    },
+    {
+      "word": "best",
+      "token": " best",
+      "token_id": 171,
+      "pos": "adj",
+      "gloss": "top and better than others",
+      "gloss_token_ids": [
+        455,
+        6,
+        226,
+        482,
+        399
+      ],
+      "gloss_tokens": [
+        " top",
+        " and",
+        " better",
+        " than",
+        " others"
+      ],
+      "train_count": 17257,
+      "val_count": 186
+    },
+    {
+      "word": "nice",
+      "token": " nice",
+      "token_id": 191,
+      "pos": "adj",
+      "gloss": "kind friendly and pleasant",
+      "gloss_token_ids": [
+        231,
+        491,
+        6,
+        6502
+      ],
+      "gloss_tokens": [
+        " kind",
+        " friendly",
+        " and",
+        " pleasant"
+      ],
+      "train_count": 14559,
+      "val_count": 153
+    },
+    {
+      "word": "long",
+      "token": " long",
+      "token_id": 197,
+      "pos": "adj",
+      "gloss": "stretching far from end end",
+      "gloss_token_ids": [
+        3838,
+        499,
+        124,
+        283,
+        283
+      ],
+      "gloss_tokens": [
+        " stretching",
+        " far",
+        " from",
+        " end",
+        " end"
+      ],
+      "train_count": 13665,
+      "val_count": 127
+    },
+    {
+      "word": "old",
+      "token": " old",
+      "token_id": 208,
+      "pos": "adj",
+      "gloss": "having lived for many years",
+      "gloss_token_ids": [
+        381,
+        148,
+        42,
+        161,
+        841
+      ],
+      "gloss_tokens": [
+        " having",
+        " lived",
+        " for",
+        " many",
+        " years"
+      ],
+      "train_count": 12884,
+      "val_count": 138
+    },
+    {
+      "word": "sorry",
+      "token": " sorry",
+      "token_id": 207,
+      "pos": "adj",
+      "gloss": "feeling regret for a mistake",
+      "gloss_token_ids": [
+        485,
+        2852,
+        42,
+        7,
+        1452
+      ],
+      "gloss_tokens": [
+        " feeling",
+        " regret",
+        " for",
+        " a",
+        " mistake"
+      ],
+      "train_count": 12602,
+      "val_count": 133
+    },
+    {
+      "word": "fast",
+      "token": " fast",
+      "token_id": 213,
+      "pos": "adj",
+      "gloss": "moving at very quick speed",
+      "gloss_token_ids": [
+        1465,
+        71,
+        37,
+        2370,
+        1934
+      ],
+      "gloss_tokens": [
+        " moving",
+        " at",
+        " very",
+        " quick",
+        " speed"
+      ],
+      "train_count": 12065,
+      "val_count": 111
+    },
+    {
+      "word": "kind",
+      "token": " kind",
+      "token_id": 231,
+      "pos": "adj",
+      "gloss": "warm loving and very helpful",
+      "gloss_token_ids": [
+        340,
+        3678,
+        6,
+        37,
+        926
+      ],
+      "gloss_tokens": [
+        " warm",
+        " loving",
+        " and",
+        " very",
+        " helpful"
+      ],
+      "train_count": 10739,
+      "val_count": 95
+    },
+    {
+      "word": "careful",
+      "token": " careful",
+      "token_id": 232,
+      "pos": "adj",
+      "gloss": "paying close attention staying safe",
+      "gloss_token_ids": [
+        4411,
+        547,
+        2997,
+        3556,
+        253
+      ],
+      "gloss_tokens": [
+        " paying",
+        " close",
+        " attention",
+        " staying",
+        " safe"
+      ],
+      "train_count": 10515,
+      "val_count": 100
+    },
+    {
+      "word": "special",
+      "token": " special",
+      "token_id": 238,
+      "pos": "adj",
+      "gloss": "rare unique and very precious",
+      "gloss_token_ids": [
+        1260,
+        1371,
+        6,
+        37,
+        3560
+      ],
+      "gloss_tokens": [
+        " rare",
+        " unique",
+        " and",
+        " very",
+        " precious"
+      ],
+      "train_count": 10459,
+      "val_count": 115
+    },
+    {
+      "word": "high",
+      "token": " high",
+      "token_id": 257,
+      "pos": "adj",
+      "gloss": "far up above the ground",
+      "gloss_token_ids": [
+        499,
+        79,
+        2451,
+        5,
+        262
+      ],
+      "gloss_tokens": [
+        " far",
+        " up",
+        " above",
+        " the",
+        " ground"
+      ],
+      "train_count": 9312,
+      "val_count": 80
+    },
+    {
+      "word": "safe",
+      "token": " safe",
+      "token_id": 253,
+      "pos": "adj",
+      "gloss": "protected far away from harm",
+      "gloss_token_ids": [
+        3654,
+        499,
+        119,
+        124,
+        4224
+      ],
+      "gloss_tokens": [
+        " protected",
+        " far",
+        " away",
+        " from",
+        " harm"
+      ],
+      "train_count": 9222,
+      "val_count": 93
+    },
+    {
+      "word": "unexpected",
+      "token": " unexpected",
+      "token_id": 266,
+      "pos": "adj",
+      "gloss": "sudden and never planned before",
+      "gloss_token_ids": [
+        2676,
+        6,
+        242,
+        2840,
+        360
+      ],
+      "gloss_tokens": [
+        " sudden",
+        " and",
+        " never",
+        " planned",
+        " before"
+      ],
+      "train_count": 9083,
+      "val_count": 89
+    },
+    {
+      "word": "bad",
+      "token": " bad",
+      "token_id": 270,
+      "pos": "adj",
+      "gloss": "poor mean or not good",
+      "gloss_token_ids": [
+        1266,
+        434,
+        341,
+        32,
+        128
+      ],
+      "gloss_tokens": [
+        " poor",
+        " mean",
+        " or",
+        " not",
+        " good"
+      ],
+      "train_count": 8994,
+      "val_count": 84
+    },
+    {
+      "word": "hard",
+      "token": " hard",
+      "token_id": 274,
+      "pos": "adj",
+      "gloss": "tough firm or not easy",
+      "gloss_token_ids": [
+        1353,
+        5037,
+        341,
+        32,
+        1107
+      ],
+      "gloss_tokens": [
+        " tough",
+        " firm",
+        " or",
+        " not",
+        " easy"
+      ],
+      "train_count": 8980,
+      "val_count": 109
+    },
+    {
+      "word": "clean",
+      "token": " clean",
+      "token_id": 290,
+      "pos": "adj",
+      "gloss": "neat fresh without any mud",
+      "gloss_token_ids": [
+        2526,
+        2687,
+        800,
+        677,
+        753
+      ],
+      "gloss_tokens": [
+        " neat",
+        " fresh",
+        " without",
+        " any",
+        " mud"
+      ],
+      "train_count": 8337,
+      "val_count": 64
+    },
+    {
+      "word": "great",
+      "token": " great",
+      "token_id": 294,
+      "pos": "adj",
+      "gloss": "wonderful very strong and impressive",
+      "gloss_token_ids": [
+        904,
+        37,
+        318,
+        6,
+        1550
+      ],
+      "gloss_tokens": [
+        " wonderful",
+        " very",
+        " strong",
+        " and",
+        " impressive"
+      ],
+      "train_count": 8196,
+      "val_count": 83
+    },
+    {
+      "word": "loud",
+      "token": " loud",
+      "token_id": 295,
+      "pos": "adj",
+      "gloss": "making strong noise heard far",
+      "gloss_token_ids": [
+        421,
+        318,
+        351,
+        228,
+        499
+      ],
+      "gloss_tokens": [
+        " making",
+        " strong",
+        " noise",
+        " heard",
+        " far"
+      ],
+      "train_count": 8091,
+      "val_count": 88
+    },
+    {
+      "word": "beautiful",
+      "token": " beautiful",
+      "token_id": 309,
+      "pos": "adj",
+      "gloss": "very lovely nice to see",
+      "gloss_token_ids": [
+        37,
+        1169,
+        191,
+        8,
+        115
+      ],
+      "gloss_tokens": [
+        " very",
+        " lovely",
+        " nice",
+        " to",
+        " see"
+      ],
+      "train_count": 7586,
+      "val_count": 67
+    },
+    {
+      "word": "strong",
+      "token": " strong",
+      "token_id": 318,
+      "pos": "adj",
+      "gloss": "full of great mighty power",
+      "gloss_token_ids": [
+        498,
+        34,
+        294,
+        1337,
+        1758
+      ],
+      "gloss_tokens": [
+        " full",
+        " of",
+        " great",
+        " mighty",
+        " power"
+      ],
+      "train_count": 7309,
+      "val_count": 89
+    },
+    {
+      "word": "warm",
+      "token": " warm",
+      "token_id": 340,
+      "pos": "adj",
+      "gloss": "cozy heated and not cold",
+      "gloss_token_ids": [
+        1172,
+        8161,
+        6,
+        32,
+        418
+      ],
+      "gloss_tokens": [
+        " cozy",
+        " heated",
+        " and",
+        " not",
+        " cold"
+      ],
+      "train_count": 6565,
+      "val_count": 47
+    },
+    {
+      "word": "soft",
+      "token": " soft",
+      "token_id": 348,
+      "pos": "adj",
+      "gloss": "mild fluffy and very smooth",
+      "gloss_token_ids": [
+        1976,
+        1713,
+        6,
+        37,
+        1103
+      ],
+      "gloss_tokens": [
+        " mild",
+        " fluffy",
+        " and",
+        " very",
+        " smooth"
+      ],
+      "train_count": 6442,
+      "val_count": 56
+    },
+    {
+      "word": "sunny",
+      "token": " sunny",
+      "token_id": 396,
+      "pos": "adj",
+      "gloss": "bright outside with clear sunshine",
+      "gloss_token_ids": [
+        476,
+        174,
+        19,
+        1329,
+        1442
+      ],
+      "gloss_tokens": [
+        " bright",
+        " outside",
+        " with",
+        " clear",
+        " sunshine"
+      ],
+      "train_count": 5497,
+      "val_count": 62
+    },
+    {
+      "word": "cold",
+      "token": " cold",
+      "token_id": 418,
+      "pos": "adj",
+      "gloss": "chilly freezing with low heat",
+      "gloss_token_ids": [
+        5377,
+        5519,
+        19,
+        1660,
+        2732
+      ],
+      "gloss_tokens": [
+        " chilly",
+        " freezing",
+        " with",
+        " low",
+        " heat"
+      ],
+      "train_count": 5101,
+      "val_count": 31
+    },
+    {
+      "word": "important",
+      "token": " important",
+      "token_id": 428,
+      "pos": "adj",
+      "gloss": "very big and worth care",
+      "gloss_token_ids": [
+        37,
+        27,
+        6,
+        3045,
+        539
+      ],
+      "gloss_tokens": [
+        " very",
+        " big",
+        " and",
+        " worth",
+        " care"
+      ],
+      "train_count": 4957,
+      "val_count": 44
+    },
+    {
+      "word": "favorite",
+      "token": " favorite",
+      "token_id": 425,
+      "pos": "adj",
+      "gloss": "liked more than all others",
+      "gloss_token_ids": [
+        101,
+        169,
+        482,
+        61,
+        399
+      ],
+      "gloss_tokens": [
+        " liked",
+        " more",
+        " than",
+        " all",
+        " others"
+      ],
+      "train_count": 4772,
+      "val_count": 51
+    },
+    {
+      "word": "dark",
+      "token": " dark",
+      "token_id": 472,
+      "pos": "adj",
+      "gloss": "gloomy shady with little light",
+      "gloss_token_ids": [
+        1408,
+        4893,
+        19,
+        41,
+        631
+      ],
+      "gloss_tokens": [
+        " gloomy",
+        " shady",
+        " with",
+        " little",
+        " light"
+      ],
+      "train_count": 4520,
+      "val_count": 32
+    },
+    {
+      "word": "bright",
+      "token": " bright",
+      "token_id": 476,
+      "pos": "adj",
+      "gloss": "glowing clearly with strong light",
+      "gloss_token_ids": [
+        2004,
+        6260,
+        19,
+        318,
+        631
+      ],
+      "gloss_tokens": [
+        " glowing",
+        " clearly",
+        " with",
+        " strong",
+        " light"
+      ],
+      "train_count": 4394,
+      "val_count": 32
+    },
+    {
+      "word": "wet",
+      "token": " wet",
+      "token_id": 493,
+      "pos": "adj",
+      "gloss": "soaked damp covered with water",
+      "gloss_token_ids": [
+        3390,
+        7893,
+        1459,
+        19,
+        176
+      ],
+      "gloss_tokens": [
+        " soaked",
+        " damp",
+        " covered",
+        " with",
+        " water"
+      ],
+      "train_count": 4197,
+      "val_count": 25
+    },
+    {
+      "word": "different",
+      "token": " different",
+      "token_id": 496,
+      "pos": "adj",
+      "gloss": "not the same in ways",
+      "gloss_token_ids": [
+        32,
+        5,
+        845,
+        23,
+        1877
+      ],
+      "gloss_tokens": [
+        " not",
+        " the",
+        " same",
+        " in",
+        " ways"
+      ],
+      "train_count": 4162,
+      "val_count": 40
+    },
+    {
+      "word": "friendly",
+      "token": " friendly",
+      "token_id": 491,
+      "pos": "adj",
+      "gloss": "warm welcoming and very kind",
+      "gloss_token_ids": [
+        340,
+        5501,
+        6,
+        37,
+        231
+      ],
+      "gloss_tokens": [
+        " warm",
+        " welcoming",
+        " and",
+        " very",
+        " kind"
+      ],
+      "train_count": 4158,
+      "val_count": 33
+    },
+    {
+      "word": "full",
+      "token": " full",
+      "token_id": 498,
+      "pos": "adj",
+      "gloss": "packed completely holding no more",
+      "gloss_token_ids": [
+        2078,
+        4210,
+        935,
+        230,
+        169
+      ],
+      "gloss_tokens": [
+        " packed",
+        " completely",
+        " holding",
+        " no",
+        " more"
+      ],
+      "train_count": 4131,
+      "val_count": 52
+    },
+    {
+      "word": "hot",
+      "token": " hot",
+      "token_id": 505,
+      "pos": "adj",
+      "gloss": "burning warm with strong heat",
+      "gloss_token_ids": [
+        3331,
+        340,
+        19,
+        318,
+        2732
+      ],
+      "gloss_tokens": [
+        " burning",
+        " warm",
+        " with",
+        " strong",
+        " heat"
+      ],
+      "train_count": 3990,
+      "val_count": 38
+    },
+    {
+      "word": "ready",
+      "token": " ready",
+      "token_id": 511,
+      "pos": "adj",
+      "gloss": "prepared right now to start",
+      "gloss_token_ids": [
+        3583,
+        411,
+        299,
+        8,
+        858
+      ],
+      "gloss_tokens": [
+        " prepared",
+        " right",
+        " now",
+        " to",
+        " start"
+      ],
+      "train_count": 3900,
+      "val_count": 23
+    },
+    {
+      "word": "glad",
+      "token": " glad",
+      "token_id": 530,
+      "pos": "adj",
+      "gloss": "cheerful pleased and feeling good",
+      "gloss_token_ids": [
+        1546,
+        2415,
+        6,
+        485,
+        128
+      ],
+      "gloss_tokens": [
+        " cheerful",
+        " pleased",
+        " and",
+        " feeling",
+        " good"
+      ],
+      "train_count": 3760,
+      "val_count": 36
+    },
+    {
+      "word": "stuck",
+      "token": " stuck",
+      "token_id": 545,
+      "pos": "adj",
+      "gloss": "trapped tightly unable to move",
+      "gloss_token_ids": [
+        3087,
+        2309,
+        5713,
+        8,
+        469
+      ],
+      "gloss_tokens": [
+        " trapped",
+        " tightly",
+        " unable",
+        " to",
+        " move"
+      ],
+      "train_count": 3574,
+      "val_count": 45
+    },
+    {
+      "word": "sweet",
+      "token": " sweet",
+      "token_id": 555,
+      "pos": "adj",
+      "gloss": "tasting like honey and sugar",
+      "gloss_token_ids": [
+        4915,
+        104,
+        936,
+        6,
+        1315
+      ],
+      "gloss_tokens": [
+        " tasting",
+        " like",
+        " honey",
+        " and",
+        " sugar"
+      ],
+      "train_count": 3443,
+      "val_count": 30
+    },
+    {
+      "word": "tiny",
+      "token": " tiny",
+      "token_id": 566,
+      "pos": "adj",
+      "gloss": "very little small in size",
+      "gloss_token_ids": [
+        37,
+        41,
+        117,
+        23,
+        2210
+      ],
+      "gloss_tokens": [
+        " very",
+        " little",
+        " small",
+        " in",
+        " size"
+      ],
+      "train_count": 3406,
+      "val_count": 25
+    },
+    {
+      "word": "wise",
+      "token": " wise",
+      "token_id": 579,
+      "pos": "adj",
+      "gloss": "thoughtful clever with good sense",
+      "gloss_token_ids": [
+        1662,
+        1093,
+        19,
+        128,
+        4302
+      ],
+      "gloss_tokens": [
+        " thoughtful",
+        " clever",
+        " with",
+        " good",
+        " sense"
+      ],
+      "train_count": 3243,
+      "val_count": 22
+    },
+    {
+      "word": "colorful",
+      "token": " colorful",
+      "token_id": 590,
+      "pos": "adj",
+      "gloss": "filled with many bright colors",
+      "gloss_token_ids": [
+        739,
+        19,
+        161,
+        476,
+        468
+      ],
+      "gloss_tokens": [
+        " filled",
+        " with",
+        " many",
+        " bright",
+        " colors"
+      ],
+      "train_count": 3156,
+      "val_count": 25
+    },
+    {
+      "word": "cool",
+      "token": " cool",
+      "token_id": 599,
+      "pos": "adj",
+      "gloss": "lightly chilly or very neat",
+      "gloss_token_ids": [
+        7002,
+        5377,
+        341,
+        37,
+        2526
+      ],
+      "gloss_tokens": [
+        " lightly",
+        " chilly",
+        " or",
+        " very",
+        " neat"
+      ],
+      "train_count": 3131,
+      "val_count": 25
+    },
+    {
+      "word": "alone",
+      "token": " alone",
+      "token_id": 628,
+      "pos": "adj",
+      "gloss": "by self without any company",
+      "gloss_token_ids": [
+        244,
+        6131,
+        800,
+        677,
+        3632
+      ],
+      "gloss_tokens": [
+        " by",
+        " self",
+        " without",
+        " any",
+        " company"
+      ],
+      "train_count": 2944,
+      "val_count": 24
+    },
+    {
+      "word": "wrong",
+      "token": " wrong",
+      "token_id": 660,
+      "pos": "adj",
+      "gloss": "not right and quite bad",
+      "gloss_token_ids": [
+        32,
+        411,
+        6,
+        2953,
+        270
+      ],
+      "gloss_tokens": [
+        " not",
+        " right",
+        " and",
+        " quite",
+        " bad"
+      ],
+      "train_count": 2741,
+      "val_count": 25
+    },
+    {
+      "word": "white",
+      "token": " white",
+      "token_id": 648,
+      "pos": "adj",
+      "gloss": "pale bright shade like milk",
+      "gloss_token_ids": [
+        1673,
+        476,
+        1724,
+        104,
+        939
+      ],
+      "gloss_tokens": [
+        " pale",
+        " bright",
+        " shade",
+        " like",
+        " milk"
+      ],
+      "train_count": 2714,
+      "val_count": 13
+    },
+    {
+      "word": "dry",
+      "token": " dry",
+      "token_id": 680,
+      "pos": "adj",
+      "gloss": "free from water not wet",
+      "gloss_token_ids": [
+        962,
+        124,
+        176,
+        32,
+        493
+      ],
+      "gloss_tokens": [
+        " free",
+        " from",
+        " water",
+        " not",
+        " wet"
+      ],
+      "train_count": 2551,
+      "val_count": 21
+    },
+    {
+      "word": "round",
+      "token": " round",
+      "token_id": 669,
+      "pos": "adj",
+      "gloss": "shaped smoothly like a circle",
+      "gloss_token_ids": [
+        4328,
+        6895,
+        104,
+        7,
+        1240
+      ],
+      "gloss_tokens": [
+        " shaped",
+        " smoothly",
+        " like",
+        " a",
+        " circle"
+      ],
+      "train_count": 2532,
+      "val_count": 40
+    },
+    {
+      "word": "tight",
+      "token": " tight",
+      "token_id": 684,
+      "pos": "adj",
+      "gloss": "snug firm and closely held",
+      "gloss_token_ids": [
+        6275,
+        5037,
+        6,
+        2870,
+        558
+      ],
+      "gloss_tokens": [
+        " snug",
+        " firm",
+        " and",
+        " closely",
+        " held"
+      ],
+      "train_count": 2464,
+      "val_count": 37
+    },
+    {
+      "word": "deep",
+      "token": " deep",
+      "token_id": 697,
+      "pos": "adj",
+      "gloss": "reaching far down below surface",
+      "gloss_token_ids": [
+        3879,
+        499,
+        137,
+        2923,
+        4178
+      ],
+      "gloss_tokens": [
+        " reaching",
+        " far",
+        " down",
+        " below",
+        " surface"
+      ],
+      "train_count": 2455,
+      "val_count": 35
+    },
+    {
+      "word": "real",
+      "token": " real",
+      "token_id": 708,
+      "pos": "adj",
+      "gloss": "true honest and not fake",
+      "gloss_token_ids": [
+        1170,
+        1168,
+        6,
+        32,
+        1109
+      ],
+      "gloss_tokens": [
+        " true",
+        " honest",
+        " and",
+        " not",
+        " fake"
+      ],
+      "train_count": 2399,
+      "val_count": 21
+    },
+    {
+      "word": "quiet",
+      "token": " quiet",
+      "token_id": 701,
+      "pos": "adj",
+      "gloss": "calm peaceful making little noise",
+      "gloss_token_ids": [
+        1160,
+        1306,
+        421,
+        41,
+        351
+      ],
+      "gloss_tokens": [
+        " calm",
+        " peaceful",
+        " making",
+        " little",
+        " noise"
+      ],
+      "train_count": 2372,
+      "val_count": 19
+    },
+    {
+      "word": "black",
+      "token": " black",
+      "token_id": 738,
+      "pos": "adj",
+      "gloss": "dark night shade without light",
+      "gloss_token_ids": [
+        472,
+        474,
+        1724,
+        800,
+        631
+      ],
+      "gloss_tokens": [
+        " dark",
+        " night",
+        " shade",
+        " without",
+        " light"
+      ],
+      "train_count": 2284,
+      "val_count": 15
+    },
+    {
+      "word": "amazing",
+      "token": " amazing",
+      "token_id": 766,
+      "pos": "adj",
+      "gloss": "very wonderful causing great awe",
+      "gloss_token_ids": [
+        37,
+        904,
+        5300,
+        294,
+        3481
+      ],
+      "gloss_tokens": [
+        " very",
+        " wonderful",
+        " causing",
+        " great",
+        " awe"
+      ],
+      "train_count": 2238,
+      "val_count": 24
+    },
+    {
+      "word": "perfect",
+      "token": " perfect",
+      "token_id": 761,
+      "pos": "adj",
+      "gloss": "complete fine without any fault",
+      "gloss_token_ids": [
+        2274,
+        1365,
+        800,
+        677,
+        3992
+      ],
+      "gloss_tokens": [
+        " complete",
+        " fine",
+        " without",
+        " any",
+        " fault"
+      ],
+      "train_count": 2151,
+      "val_count": 15
+    },
+    {
+      "word": "dangerous",
+      "token": " dangerous",
+      "token_id": 809,
+      "pos": "adj",
+      "gloss": "risky wild able to hurt",
+      "gloss_token_ids": [
+        6561,
+        989,
+        879,
+        8,
+        287
+      ],
+      "gloss_tokens": [
+        " risky",
+        " wild",
+        " able",
+        " to",
+        " hurt"
+      ],
+      "train_count": 2041,
+      "val_count": 18
+    },
+    {
+      "word": "strange",
+      "token": " strange",
+      "token_id": 808,
+      "pos": "adj",
+      "gloss": "odd unusual and quite unfamiliar",
+      "gloss_token_ids": [
+        5750,
+        1348,
+        6,
+        2953,
+        6163
+      ],
+      "gloss_tokens": [
+        " odd",
+        " unusual",
+        " and",
+        " quite",
+        " unfamiliar"
+      ],
+      "train_count": 2032,
+      "val_count": 16
+    },
+    {
+      "word": "slow",
+      "token": " slow",
+      "token_id": 821,
+      "pos": "adj",
+      "gloss": "moving gently at low speed",
+      "gloss_token_ids": [
+        1465,
+        1136,
+        71,
+        1660,
+        1934
+      ],
+      "gloss_tokens": [
+        " moving",
+        " gently",
+        " at",
+        " low",
+        " speed"
+      ],
+      "train_count": 1967,
+      "val_count": 23
+    },
+    {
+      "word": "delicious",
+      "token": " delicious",
+      "token_id": 838,
+      "pos": "adj",
+      "gloss": "tasting rich wonderful and great",
+      "gloss_token_ids": [
+        4915,
+        1209,
+        904,
+        6,
+        294
+      ],
+      "gloss_tokens": [
+        " tasting",
+        " rich",
+        " wonderful",
+        " and",
+        " great"
+      ],
+      "train_count": 1930,
+      "val_count": 20
+    },
+    {
+      "word": "mad",
+      "token": " mad",
+      "token_id": 836,
+      "pos": "adj",
+      "gloss": "upset cross and quite annoyed",
+      "gloss_token_ids": [
+        937,
+        1457,
+        6,
+        2953,
+        5153
+      ],
+      "gloss_tokens": [
+        " upset",
+        " cross",
+        " and",
+        " quite",
+        " annoyed"
+      ],
+      "train_count": 1892,
+      "val_count": 23
+    },
+    {
+      "word": "tasty",
+      "token": " tasty",
+      "token_id": 842,
+      "pos": "adj",
+      "gloss": "having great flavor when eaten",
+      "gloss_token_ids": [
+        381,
+        294,
+        4372,
+        150,
+        2727
+      ],
+      "gloss_tokens": [
+        " having",
+        " great",
+        " flavor",
+        " when",
+        " eaten"
+      ],
+      "train_count": 1879,
+      "val_count": 12
+    },
+    {
+      "word": "naughty",
+      "token": " naughty",
+      "token_id": 873,
+      "pos": "adj",
+      "gloss": "mischievous acting badly against rules",
+      "gloss_token_ids": [
+        5956,
+        3516,
+        2783,
+        2226,
+        2414
+      ],
+      "gloss_tokens": [
+        " mischievous",
+        " acting",
+        " badly",
+        " against",
+        " rules"
+      ],
+      "train_count": 1720,
+      "val_count": 14
+    },
+    {
+      "word": "wonderful",
+      "token": " wonderful",
+      "token_id": 904,
+      "pos": "adj",
+      "gloss": "lovely awesome and truly great",
+      "gloss_token_ids": [
+        1169,
+        3885,
+        6,
+        3871,
+        294
+      ],
+      "gloss_tokens": [
+        " lovely",
+        " awesome",
+        " and",
+        " truly",
+        " great"
+      ],
+      "train_count": 1666,
+      "val_count": 15
+    },
+    {
+      "word": "gray",
+      "token": " gray",
+      "token_id": 914,
+      "pos": "adj",
+      "gloss": "pale dull shade like stone",
+      "gloss_token_ids": [
+        1673,
+        1441,
+        1724,
+        104,
+        863
+      ],
+      "gloss_tokens": [
+        " pale",
+        " dull",
+        " shade",
+        " like",
+        " stone"
+      ],
+      "train_count": 1663,
+      "val_count": 18
+    },
+    {
+      "word": "cute",
+      "token": " cute",
+      "token_id": 898,
+      "pos": "adj",
+      "gloss": "adorable charming sweet and little",
+      "gloss_token_ids": [
+        1825,
+        1675,
+        555,
+        6,
+        41
+      ],
+      "gloss_tokens": [
+        " adorable",
+        " charming",
+        " sweet",
+        " and",
+        " little"
+      ],
+      "train_count": 1651,
+      "val_count": 15
+    },
+    {
+      "word": "upset",
+      "token": " upset",
+      "token_id": 937,
+      "pos": "adj",
+      "gloss": "unhappy bothered and quite troubled",
+      "gloss_token_ids": [
+        2716,
+        5326,
+        6,
+        2953,
+        1676
+      ],
+      "gloss_tokens": [
+        " unhappy",
+        " bothered",
+        " and",
+        " quite",
+        " troubled"
+      ],
+      "train_count": 1611,
+      "val_count": 13
+    },
+    {
+      "word": "shy",
+      "token": " shy",
+      "token_id": 942,
+      "pos": "adj",
+      "gloss": "quiet timid around new people",
+      "gloss_token_ids": [
+        701,
+        7414,
+        143,
+        111,
+        263
+      ],
+      "gloss_tokens": [
+        " quiet",
+        " timid",
+        " around",
+        " new",
+        " people"
+      ],
+      "train_count": 1591,
+      "val_count": 14
+    },
+    {
+      "word": "busy",
+      "token": " busy",
+      "token_id": 929,
+      "pos": "adj",
+      "gloss": "active working doing many tasks",
+      "gloss_token_ids": [
+        5431,
+        1117,
+        567,
+        161,
+        3993
+      ],
+      "gloss_tokens": [
+        " active",
+        " working",
+        " doing",
+        " many",
+        " tasks"
+      ],
+      "train_count": 1591,
+      "val_count": 14
+    },
+    {
+      "word": "helpful",
+      "token": " helpful",
+      "token_id": 926,
+      "pos": "adj",
+      "gloss": "eagerly giving aid to others",
+      "gloss_token_ids": [
+        2971,
+        1781,
+        7199,
+        8,
+        399
+      ],
+      "gloss_tokens": [
+        " eagerly",
+        " giving",
+        " aid",
+        " to",
+        " others"
+      ],
+      "train_count": 1553,
+      "val_count": 11
+    },
+    {
+      "word": "late",
+      "token": " late",
+      "token_id": 947,
+      "pos": "adj",
+      "gloss": "coming after the planned time",
+      "gloss_token_ids": [
+        552,
+        261,
+        5,
+        2840,
+        43
+      ],
+      "gloss_tokens": [
+        " coming",
+        " after",
+        " the",
+        " planned",
+        " time"
+      ],
+      "train_count": 1520,
+      "val_count": 14
+    },
+    {
+      "word": "amazed",
+      "token": " amazed",
+      "token_id": 950,
+      "pos": "adj",
+      "gloss": "filled with great sudden wonder",
+      "gloss_token_ids": [
+        739,
+        19,
+        294,
+        2676,
+        1539
+      ],
+      "gloss_tokens": [
+        " filled",
+        " with",
+        " great",
+        " sudden",
+        " wonder"
+      ],
+      "train_count": 1506,
+      "val_count": 18
+    },
+    {
+      "word": "sharp",
+      "token": " sharp",
+      "token_id": 974,
+      "pos": "adj",
+      "gloss": "having fine edge cutting easily",
+      "gloss_token_ids": [
+        381,
+        1365,
+        1952,
+        3198,
+        2900
+      ],
+      "gloss_tokens": [
+        " having",
+        " fine",
+        " edge",
+        " cutting",
+        " easily"
+      ],
+      "train_count": 1479,
+      "val_count": 9
+    },
+    {
+      "word": "patient",
+      "token": " patient",
+      "token_id": 957,
+      "pos": "adj",
+      "gloss": "calmly waiting without getting cross",
+      "gloss_token_ids": [
+        5243,
+        1152,
+        800,
+        815,
+        1457
+      ],
+      "gloss_tokens": [
+        " calmly",
+        " waiting",
+        " without",
+        " getting",
+        " cross"
+      ],
+      "train_count": 1472,
+      "val_count": 6
+    },
+    {
+      "word": "young",
+      "token": " young",
+      "token_id": 946,
+      "pos": "adj",
+      "gloss": "early in life not old",
+      "gloss_token_ids": [
+        2102,
+        23,
+        1019,
+        32,
+        208
+      ],
+      "gloss_tokens": [
+        " early",
+        " in",
+        " life",
+        " not",
+        " old"
+      ],
+      "train_count": 1457,
+      "val_count": 20
+    },
+    {
+      "word": "free",
+      "token": " free",
+      "token_id": 962,
+      "pos": "adj",
+      "gloss": "open loose without any cost",
+      "gloss_token_ids": [
+        353,
+        3479,
+        800,
+        677,
+        4444
+      ],
+      "gloss_tokens": [
+        " open",
+        " loose",
+        " without",
+        " any",
+        " cost"
+      ],
+      "train_count": 1442,
+      "val_count": 23
+    },
+    {
+      "word": "magical",
+      "token": " magical",
+      "token_id": 967,
+      "pos": "adj",
+      "gloss": "filled with enchanted magic power",
+      "gloss_token_ids": [
+        739,
+        19,
+        7391,
+        328,
+        1758
+      ],
+      "gloss_tokens": [
+        " filled",
+        " with",
+        " enchanted",
+        " magic",
+        " power"
+      ],
+      "train_count": 1442,
+      "val_count": 19
+    },
+    {
+      "word": "ugly",
+      "token": " ugly",
+      "token_id": 955,
+      "pos": "adj",
+      "gloss": "plain bad looking not lovely",
+      "gloss_token_ids": [
+        4784,
+        270,
+        383,
+        32,
+        1169
+      ],
+      "gloss_tokens": [
+        " plain",
+        " bad",
+        " looking",
+        " not",
+        " lovely"
+      ],
+      "train_count": 1420,
+      "val_count": 10
+    },
+    {
+      "word": "huge",
+      "token": " huge",
+      "token_id": 993,
+      "pos": "adj",
+      "gloss": "enormous giant big in size",
+      "gloss_token_ids": [
+        1534,
+        1027,
+        27,
+        23,
+        2210
+      ],
+      "gloss_tokens": [
+        " enormous",
+        " giant",
+        " big",
+        " in",
+        " size"
+      ],
+      "train_count": 1409,
+      "val_count": 11
+    },
+    {
+      "word": "wide",
+      "token": " wide",
+      "token_id": 977,
+      "pos": "adj",
+      "gloss": "stretching far across both sides",
+      "gloss_token_ids": [
+        3838,
+        499,
+        1061,
+        183,
+        3540
+      ],
+      "gloss_tokens": [
+        " stretching",
+        " far",
+        " across",
+        " both",
+        " sides"
+      ],
+      "train_count": 1402,
+      "val_count": 19
+    },
+    {
+      "word": "wild",
+      "token": " wild",
+      "token_id": 989,
+      "pos": "adj",
+      "gloss": "living loose outside in nature",
+      "gloss_token_ids": [
+        813,
+        3479,
+        174,
+        23,
+        2359
+      ],
+      "gloss_tokens": [
+        " living",
+        " loose",
+        " outside",
+        " in",
+        " nature"
+      ],
+      "train_count": 1384,
+      "val_count": 22
+    },
+    {
+      "word": "confused",
+      "token": " confused",
+      "token_id": 1024,
+      "pos": "adj",
+      "gloss": "puzzled unsure unable to understand",
+      "gloss_token_ids": [
+        5100,
+        4489,
+        5713,
+        8,
+        726
+      ],
+      "gloss_tokens": [
+        " puzzled",
+        " unsure",
+        " unable",
+        " to",
+        " understand"
+      ],
+      "train_count": 1380,
+      "val_count": 14
+    },
+    {
+      "word": "rude",
+      "token": " rude",
+      "token_id": 1000,
+      "pos": "adj",
+      "gloss": "mean bossy with bad manners",
+      "gloss_token_ids": [
+        434,
+        1124,
+        19,
+        270,
+        4891
+      ],
+      "gloss_tokens": [
+        " mean",
+        " bossy",
+        " with",
+        " bad",
+        " manners"
+      ],
+      "train_count": 1377,
+      "val_count": 8
+    },
+    {
+      "word": "sick",
+      "token": " sick",
+      "token_id": 1015,
+      "pos": "adj",
+      "gloss": "ill weak feeling quite bad",
+      "gloss_token_ids": [
+        6784,
+        1137,
+        485,
+        2953,
+        270
+      ],
+      "gloss_tokens": [
+        " ill",
+        " weak",
+        " feeling",
+        " quite",
+        " bad"
+      ],
+      "train_count": 1365,
+      "val_count": 8
+    },
+    {
+      "word": "lucky",
+      "token": " lucky",
+      "token_id": 1003,
+      "pos": "adj",
+      "gloss": "enjoying good happy chance today",
+      "gloss_token_ids": [
+        2144,
+        128,
+        35,
+        2471,
+        711
+      ],
+      "gloss_tokens": [
+        " enjoying",
+        " good",
+        " happy",
+        " chance",
+        " today"
+      ],
+      "train_count": 1358,
+      "val_count": 16
+    },
+    {
+      "word": "smelly",
+      "token": " smelly",
+      "token_id": 1070,
+      "pos": "adj",
+      "gloss": "having strong bad stinky scent",
+      "gloss_token_ids": [
+        381,
+        318,
+        270,
+        7401,
+        5224
+      ],
+      "gloss_tokens": [
+        " having",
+        " strong",
+        " bad",
+        " stinky",
+        " scent"
+      ],
+      "train_count": 1327,
+      "val_count": 7
+    },
+    {
+      "word": "grumpy",
+      "token": " grumpy",
+      "token_id": 1037,
+      "pos": "adj",
+      "gloss": "frowning annoyed in bad mood",
+      "gloss_token_ids": [
+        4636,
+        5153,
+        23,
+        270,
+        5098
+      ],
+      "gloss_tokens": [
+        " frowning",
+        " annoyed",
+        " in",
+        " bad",
+        " mood"
+      ],
+      "train_count": 1305,
+      "val_count": 8
+    },
+    {
+      "word": "spicy",
+      "token": " spicy",
+      "token_id": 1018,
+      "pos": "adj",
+      "gloss": "hot strong with pepper flavor",
+      "gloss_token_ids": [
+        505,
+        318,
+        19,
+        1577,
+        4372
+      ],
+      "gloss_tokens": [
+        " hot",
+        " strong",
+        " with",
+        " pepper",
+        " flavor"
+      ],
+      "train_count": 1305,
+      "val_count": 1
+    },
+    {
+      "word": "sour",
+      "token": " sour",
+      "token_id": 1059,
+      "pos": "adj",
+      "gloss": "sharp bitter tasting like vinegar",
+      "gloss_token_ids": [
+        974,
+        1399,
+        4915,
+        104,
+        6551
+      ],
+      "gloss_tokens": [
+        " sharp",
+        " bitter",
+        " tasting",
+        " like",
+        " vinegar"
+      ],
+      "train_count": 1293,
+      "val_count": 2
+    },
+    {
+      "word": "messy",
+      "token": " messy",
+      "token_id": 1079,
+      "pos": "adj",
+      "gloss": "scattered wild and not tidy",
+      "gloss_token_ids": [
+        3080,
+        989,
+        6,
+        32,
+        1157
+      ],
+      "gloss_tokens": [
+        " scattered",
+        " wild",
+        " and",
+        " not",
+        " tidy"
+      ],
+      "train_count": 1255,
+      "val_count": 7
+    },
+    {
+      "word": "interesting",
+      "token": " interesting",
+      "token_id": 1087,
+      "pos": "adj",
+      "gloss": "holding eager attention very well",
+      "gloss_token_ids": [
+        935,
+        1594,
+        2997,
+        37,
+        709
+      ],
+      "gloss_tokens": [
+        " holding",
+        " eager",
+        " attention",
+        " very",
+        " well"
+      ],
+      "train_count": 1243,
+      "val_count": 19
+    },
+    {
+      "word": "grateful",
+      "token": " grateful",
+      "token_id": 1082,
+      "pos": "adj",
+      "gloss": "feeling warm appreciation for kindness",
+      "gloss_token_ids": [
+        485,
+        340,
+        5495,
+        42,
+        2052
+      ],
+      "gloss_tokens": [
+        " feeling",
+        " warm",
+        " appreciation",
+        " for",
+        " kindness"
+      ],
+      "train_count": 1238,
+      "val_count": 13
+    },
+    {
+      "word": "selfish",
+      "token": " selfish",
+      "token_id": 1047,
+      "pos": "adj",
+      "gloss": "thinking only about own wants",
+      "gloss_token_ids": [
+        2134,
+        519,
+        162,
+        668,
+        672
+      ],
+      "gloss_tokens": [
+        " thinking",
+        " only",
+        " about",
+        " own",
+        " wants"
+      ],
+      "train_count": 1228,
+      "val_count": 11
+    },
+    {
+      "word": "easy",
+      "token": " easy",
+      "token_id": 1107,
+      "pos": "adj",
+      "gloss": "simple smooth with little effort",
+      "gloss_token_ids": [
+        3195,
+        1103,
+        19,
+        41,
+        4082
+      ],
+      "gloss_tokens": [
+        " simple",
+        " smooth",
+        " with",
+        " little",
+        " effort"
+      ],
+      "train_count": 1215,
+      "val_count": 12
+    },
+    {
+      "word": "smooth",
+      "token": " smooth",
+      "token_id": 1103,
+      "pos": "adj",
+      "gloss": "even flat without rough bumps",
+      "gloss_token_ids": [
+        250,
+        3255,
+        800,
+        1282,
+        4297
+      ],
+      "gloss_tokens": [
+        " even",
+        " flat",
+        " without",
+        " rough",
+        " bumps"
+      ],
+      "train_count": 1199,
+      "val_count": 21
+    },
+    {
+      "word": "empty",
+      "token": " empty",
+      "token_id": 1085,
+      "pos": "adj",
+      "gloss": "hollow holding nothing at all",
+      "gloss_token_ids": [
+        7164,
+        935,
+        1134,
+        71,
+        61
+      ],
+      "gloss_tokens": [
+        " hollow",
+        " holding",
+        " nothing",
+        " at",
+        " all"
+      ],
+      "train_count": 1189,
+      "val_count": 19
+    },
+    {
+      "word": "bossy",
+      "token": " bossy",
+      "token_id": 1124,
+      "pos": "adj",
+      "gloss": "mean always giving loud orders",
+      "gloss_token_ids": [
+        434,
+        178,
+        1781,
+        295,
+        5430
+      ],
+      "gloss_tokens": [
+        " mean",
+        " always",
+        " giving",
+        " loud",
+        " orders"
+      ],
+      "train_count": 1184,
+      "val_count": 16
+    },
+    {
+      "word": "healthy",
+      "token": " healthy",
+      "token_id": 1086,
+      "pos": "adj",
+      "gloss": "well fit strong and active",
+      "gloss_token_ids": [
+        709,
+        866,
+        318,
+        6,
+        5431
+      ],
+      "gloss_tokens": [
+        " well",
+        " fit",
+        " strong",
+        " and",
+        " active"
+      ],
+      "train_count": 1174,
+      "val_count": 16
+    },
+    {
+      "word": "clever",
+      "token": " clever",
+      "token_id": 1093,
+      "pos": "adj",
+      "gloss": "quick bright solving puzzles well",
+      "gloss_token_ids": [
+        2370,
+        476,
+        4856,
+        2988,
+        709
+      ],
+      "gloss_tokens": [
+        " quick",
+        " bright",
+        " solving",
+        " puzzles",
+        " well"
+      ],
+      "train_count": 1164,
+      "val_count": 6
+    },
+    {
+      "word": "cozy",
+      "token": " cozy",
+      "token_id": 1172,
+      "pos": "adj",
+      "gloss": "warm snug safe and comfortable",
+      "gloss_token_ids": [
+        340,
+        6275,
+        253,
+        6,
+        1361
+      ],
+      "gloss_tokens": [
+        " warm",
+        " snug",
+        " safe",
+        " and",
+        " comfortable"
+      ],
+      "train_count": 1114,
+      "val_count": 8
+    },
+    {
+      "word": "honest",
+      "token": " honest",
+      "token_id": 1168,
+      "pos": "adj",
+      "gloss": "fair good always speaking truth",
+      "gloss_token_ids": [
+        988,
+        128,
+        178,
+        4209,
+        1794
+      ],
+      "gloss_tokens": [
+        " fair",
+        " good",
+        " always",
+        " speaking",
+        " truth"
+      ],
+      "train_count": 1103,
+      "val_count": 10
+    }
+  ]
+}

@@ -1,0 +1,631 @@
+{
+  "model_id": "Qwen/Qwen2.5-0.5B",
+  "meta": {
+    "model_id": "Qwen/Qwen2.5-0.5B",
+    "seq_len": 256,
+    "train_tokens": 27724646,
+    "train_chunks": 107878,
+    "val_tokens": 262140,
+    "val_eval_positions": 261120,
+    "val_chunks": 1020,
+    "vocab_size_model": 151936,
+    "vocab_size_tok": 151665,
+    "eos_token_id": 151643
+  },
+  "m3_pool_stats": {
+    "2": {
+      "same_first_pool_hit_rate": 0.8694,
+      "tail_seam_pool_hit_rate": 1.0
+    },
+    "4": {
+      "same_first_pool_hit_rate": 0.9227,
+      "tail_seam_pool_hit_rate": 0.9113
+    },
+    "8": {
+      "same_first_pool_hit_rate": 0.9309,
+      "tail_seam_pool_hit_rate": 0.9242
+    },
+    "16": {
+      "same_first_pool_hit_rate": 0.931,
+      "tail_seam_pool_hit_rate": 0.9253
+    },
+    "3": {
+      "same_first_pool_hit_rate": 0.9109,
+      "tail_seam_pool_hit_rate": 0.8184
+    },
+    "6": {
+      "same_first_pool_hit_rate": 0.9294,
+      "tail_seam_pool_hit_rate": 0.9271
+    },
+    "12": {
+      "same_first_pool_hit_rate": 0.931,
+      "tail_seam_pool_hit_rate": 0.9326
+    },
+    "24": {
+      "same_first_pool_hit_rate": 0.9311,
+      "tail_seam_pool_hit_rate": 0.9223
+    }
+  },
+  "p0_frozen_base": {
+    "M1": {
+      "n_positions": 261120,
+      "softmax_nll": 3.072531145884126,
+      "softmax_ppl": 21.596497437801382
+    },
+    "M4_ceiling": {
+      "hellaswag": {
+        "n": 500,
+        "acc_len_norm": 0.474,
+        "acc_unnorm_sum": 0.366
+      },
+      "arc_easy": {
+        "n": 500,
+        "acc_len_norm": 0.568,
+        "acc_unnorm_sum": 0.684
+      }
+    },
+    "M5_rollout": {
+      "normal": {
+        "samples_first5": [
+          "On January 14 , 1870 , the Army returned with the formation of the Post of Southeast Kansas . The Post was based at Fort Scott , and the first two months of 1870 witnessed the arrival of many of the post's first settlers . One of the first of these , Samuel H. Duggan , bought a farm near the present site of Kansas City , where he built a home and raised a family . Samuel B. Dugg",
+          "Another eyewitness was a fan , Alena Rozs\u00edvalov\u00e1 , who testified that she saw Blythe shove Nosek , saying \" [ h ] ' It's funny that she could get over a 300-kilometre trip with that . \"\nDoes this next sentence follow, given the preceding text?\nNosek wasn't able to get over a 300-kilometre trip\n\nOPT: + Yes. + It's impossible to",
+          "After the work @-@ ins had ended , work continued on finishing the cap which was scheduled for lift @-@ on in October . The weather hampered us however with strong winds and high temperatures in the 60 @-@ @-@ 0 @-@ C in the Bay of @-@ Gona .\nAnswer this question: What weather conditions did the weather service have in the Bay of Gona ?\n80%",
+          "\" Exit Through the Kwik @-@ E @-@ Mart \" was written by Marc Wilmore and directed by Steven Dean Moore as part of the twenty- second annual American International Film Festival. The film won the 2018 Sundance Film Festival Audience Award for Best New Director.\nCan we infer the following?\nThe movie would be a great movie to see at the 2020 American International Film Festival\n\nOptions:\n (a). Yes\n (b",
+          "In May 2006 , 2 @,@ 000 ADF personnel were again deployed to East Timor as part of Operation Astute, a joint exercise by Australia , New Zealand , the United Kingdom , and the United States .\nIn May 2004 , 200 ADF personnel were again deployed to East Timor as part of Operation Astute , as part of a joint exercise by Australia , New Zealand , the United Kingdom ,"
+        ]
+      },
+      "hard_ban": {
+        "samples_first5": [
+          "On January 14 , 1870 , the Army returned with the formation of the Post of Southeast Kansas . The Post was based at Fort Scott , and the first two months of 1870 witnessed the arrival of many of the post's first settlers . One of the first of these , Samuel H. Duggan , bought a farm near the present site of Kansas City , where he built a home and raised a family . Samuel B. Dugg",
+          "Another eyewitness was a fan , Alena Rozs\u00edvalov\u00e1 , who testified that she saw Blythe shove Nosek , saying \" [ h ] ' It's funny that she could get over a 300-kilometre trip with that . \"\nDoes this next sentence follow, given the preceding text?\nNosek wasn't able to get over a 300-kilometre trip\n\nOPT: + Yes. + It's impossible to",
+          "After the work @-@ ins had ended , work continued on finishing the cap which was scheduled for lift @-@ on in October . The weather hampered us however with strong winds and high temperatures in the 60 @-@ @-@ 0 @-@ C in the Bay of @-@ Gona .\nAnswer this question: What weather conditions did the weather service have in the Bay of Gona ?\n80%",
+          "\" Exit Through the Kwik @-@ E @-@ Mart \" was written by Marc Wilmore and directed by Steven Dean Moore as part of the twenty- second annual American International Film Festival. The film won the 2018 Sundance Film Festival Audience Award for Best New Director.\nCan we infer the following?\nThe movie would be a great movie to see at the 2020 American International Film Festival\n\nOptions:\n (a). Yes\n (b",
+          "In May 2006 , 2 @,@ 000 ADF personnel were again deployed to East Timor as part of Operation Astute, a humanitarian emergency response to the devastation of the 2005-2006 Indonesian tsunami, and were also deployed to the South Pacific as part of the Indonesian disaster response in 2005.\nWhile in East Timor , the @,@ 000 personnel were assigned to the "
+        ],
+        "banned_tokens_emitted": 0,
+        "n_steps_banned_would_be_top1": 0
+      }
+    },
+    "ban_words_first5": [
+      "state",
+      "Nose",
+      "finished",
+      "ifth",
+      "joint"
+    ]
+  },
+  "arms": {
+    "p1_s2_convert": {
+      "ckpt": "/home/plasmaburst36/projects/Decisions/experiments/11b_pretrained_s2/runs/p1_s2_convert/model.pt",
+      "steps": 2000,
+      "param_counts": {
+        "lora": 8798208,
+        "b_head": 897,
+        "opt_proj_and_b": 0,
+        "total_trainable": 8799105,
+        "total_base": 494032768,
+        "decay_params": 8798208,
+        "nodecay_params": 897
+      },
+      "train_seconds": 1147.2602143287659,
+      "peak_vram_mb": 3144.57861328125,
+      "ridge_stats": {
+        "n_positions": 131072,
+        "target_b_mean": -19.490956892776012,
+        "b0_fitted": -15.916393280029297,
+        "wb_l2_norm": 1.8443353176116943,
+        "ridge_rmse": 0.9470961109842038,
+        "ridge_r2": 0.8538330599783802
+      },
+      "step0_val": {
+        "n_tok": 32768,
+        "softmax_nll": 2.843978584947763,
+        "norm_nll": 2.8626237083057595,
+        "mean_prob_sum": 0.8702285498359933,
+        "std_prob_sum": 0.6248142001052196
+      },
+      "learned_scalars": {
+        "b0": -15.90841007232666,
+        "wb_l2_norm": 1.8254673480987549
+      },
+      "M1": {
+        "n_positions": 261120,
+        "softmax_nll": 2.7431000538864265,
+        "softmax_ppl": 15.53507007918646,
+        "norm_nll": 2.725699738345542,
+        "norm_ppl": 15.267093160598176,
+        "mean_prob_sum": 0.9976118703833936,
+        "std_prob_sum": 0.21216510581897147
+      },
+      "M2": {
+        "uniform": {
+          "2": {
+            "nat_bal_acc_sum": 0.6506958250497018,
+            "nat_bal_acc_prod": 0.6506958250497018,
+            "auroc_sum": 0.9991470892952147,
+            "auroc_prod": 0.9991470892952147,
+            "mean_p_null_present": 0.6718769999511512,
+            "mean_p_null_absent": 0.9999973064120832
+          },
+          "8": {
+            "nat_bal_acc_sum": 0.64930625377036,
+            "nat_bal_acc_prod": 0.64930625377036,
+            "auroc_sum": 0.9968127470597042,
+            "auroc_prod": 0.9968127870608707,
+            "mean_p_null_present": 0.673590025844758,
+            "mean_p_null_absent": 0.9999782262923181
+          },
+          "32": {
+            "nat_bal_acc_sum": 0.6499591027174613,
+            "nat_bal_acc_prod": 0.6499591027174613,
+            "auroc_sum": 0.9914914531719715,
+            "auroc_prod": 0.9914915331744804,
+            "mean_p_null_present": 0.672598426084985,
+            "mean_p_null_absent": 0.9996880987554742
+          },
+          "128": {
+            "nat_bal_acc_sum": 0.6532130107100357,
+            "nat_bal_acc_prod": 0.6532130107100357,
+            "auroc_sum": 0.9834453519040304,
+            "auroc_prod": 0.9834451918927399,
+            "mean_p_null_present": 0.6680714939740097,
+            "mean_p_null_absent": 0.9994897662806582
+          },
+          "1024": {
+            "nat_bal_acc_sum": 0.6564596399480487,
+            "nat_bal_acc_prod": 0.6563592181766087,
+            "auroc_sum": 0.9529674503458241,
+            "auroc_prod": 0.9529685303648756,
+            "mean_p_null_present": 0.6618405000067389,
+            "mean_p_null_absent": 0.9955265847316924
+          }
+        },
+        "hard": {
+          "2": {
+            "nat_bal_acc_sum": 0.6493158388033744,
+            "nat_bal_acc_prod": 0.6490219936217393,
+            "auroc_sum": 0.9423494956584525,
+            "auroc_prod": 0.9423623776391858,
+            "mean_p_null_present": 0.6732377518321107,
+            "mean_p_null_absent": 0.9908945813530224
+          },
+          "8": {
+            "nat_bal_acc_sum": 0.6583332903301529,
+            "nat_bal_acc_prod": 0.655606428651463,
+            "auroc_sum": 0.8824031825393807,
+            "auroc_prod": 0.8823857812523814,
+            "mean_p_null_present": 0.6464625505688694,
+            "mean_p_null_absent": 0.966272138003654
+          },
+          "32": {
+            "nat_bal_acc_sum": 0.6696535702295058,
+            "nat_bal_acc_prod": 0.6598116912882149,
+            "auroc_sum": 0.8156996277116135,
+            "auroc_prod": 0.8160841287668913,
+            "mean_p_null_present": 0.5728208508731252,
+            "mean_p_null_absent": 0.8909822659275669
+          },
+          "128": {
+            "nat_bal_acc_sum": 0.6906522631059212,
+            "nat_bal_acc_prod": 0.683076409467863,
+            "auroc_sum": 0.7773207519380642,
+            "auroc_prod": 0.7800317597602422,
+            "mean_p_null_present": 0.46317105033023975,
+            "mean_p_null_absent": 0.7806810200071655
+          },
+          "1024": {
+            "nat_bal_acc_sum": 0.6881988077515708,
+            "nat_bal_acc_prod": 0.6941533498952059,
+            "auroc_sum": 0.7715041577414968,
+            "auroc_prod": 0.7768289996584399,
+            "mean_p_null_present": 0.3338568491001021,
+            "mean_p_null_absent": 0.6455555303648214
+          }
+        },
+        "uniform_min_bal_acc": 0.64930625377036,
+        "uniform_max_bal_acc": 0.6564596399480487,
+        "uniform_drift_pp": 0.7153386177688681,
+        "uniform_mean_auroc": 0.984772818355349,
+        "hard_min_bal_acc": 0.6493158388033744,
+        "hard_max_bal_acc": 0.6906522631059212,
+        "hard_drift_pp": 4.13364243025468,
+        "hard_mean_auroc": 0.8378554431178016,
+        "hard_ban_high_conf_ge_050": {
+          "n": 2687,
+          "auroc": 0.9866532667938048,
+          "mean_p_null_unbanned": 0.04103910990646083,
+          "mean_p_null_banned": 0.7798175174826556,
+          "delta_p_null": 0.7387784075761947
+        },
+        "hard_ban_low_conf_lt_020_sanity": {
+          "n": 5709,
+          "auroc": 0.6080869198824116,
+          "mean_p_null_unbanned": 0.08602884837865347,
+          "mean_p_null_banned": 0.1513863230458396,
+          "delta_p_null": 0.06535747466718612
+        }
+      },
+      "M5_rollout": {
+        "normal": {
+          "samples_first5": [
+            "On January 14 , 1870 , the Army returned with the formation of the Post of Southeast Kansas . The Post was based at Fort Scott , near present @-@ day Kansas City , Missouri . After the Army left for the South , the Kansas State Post was established along the western edge of the Kansas Territory at Fort Sill , Oklahoma . \n The Kansas State Post began as the Army 's only post in Kansas , but the post office was never built",
+            "Another eyewitness was a fan , Alena Rozs\u00edvalov\u00e1 , who testified that she saw Blythe shove Nosek , saying \" [ h ] e shove h her face , and I got knocked down and I saw Nosek . \" The eyewitness described the incident as \" a hard blow \" and \" I saw Nosek hit his hand with a piece of wood . \" The fan @-@ witness also said she did \" not feel anyone hit her \" and she",
+            "After the work @-@ ins had ended , work continued on finishing the cap which was scheduled for lift @-@ on in October . The weather hampered operations and led to an extended shutdown on 15 May which was followed by an extended shutdown on 20 June . As a result , the work was completed on 8 September 1986 and the first lift @-@ on for the new cap took place on 28 October 19",
+            "\" Exit Through the Kwik @-@ E @-@ Mart \" was written by Marc Wilmore and directed by Steven Dean Moore as part of the twenty @-@ episode , eleven @-@ minute season three ( 1999 ) episode of the American anthology television series CSI , which was inspired by the television series CSI . The episode was filmed at St. Mary 's Hospital in New Jersey . \n The episode was written by the same writers ( and producers",
+            "In May 2006 , 2 @,@ 000 ADF personnel were again deployed to East Timor as part of Operation Astute . The force was tasked with monitoring and protecting the evacuation of those returning from the tsunami . On August 8 , the first day of the evacuation , four crews of the 1st and 2nd AIFs left for the disaster area . These crews included a group of 134 women and children ,"
+          ]
+        },
+        "hard_ban": {
+          "samples_first5": [
+            "On January 14 , 1870 , the Army returned with the formation of the Post of Southeast Kansas . The Post was based at Fort Scott , near present @-@ day Kansas City , Missouri . After the Army left for the South , the Kansas and Indian Territory Territorial Government established Fort Clark in what was later to become Sanitation City . \n In 1872 , the Kansas and Indian Territory Territorial Government and the Army of Nebraska",
+            "Another eyewitness was a fan , Alena Rozs\u00edvalov\u00e1 , who testified that she saw Blythe shove Nosek , saying \" [ h ] e shove it [ed ] , \" she says , \" and then [ h ] e went back . \" The witness also described how the two got into the elevator and Blythe gave a \" good shake \" to her , as reported by Rozs\u00edvalov\u00e1 's mother , who was also a passenger",
+            "After the work @-@ ins had ended , work continued on finishing the cap which was scheduled for lift @-@ on in October . The weather hampered operations and led to an extended shutdown on 15 May which was followed by an extended shutdown on 20 June . As a result , the work was completed on 8 September 1986 and the first lift @-@ on for the new cap took place on 28 October 19",
+            "\" Exit Through the Kwik @-@ E @-@ Mart \" was written by Marc Wilmore and directed by Steven Dean Moore as part of the twenty @-@ episode , eleven @-@ minute season three ( 1999 ) episode of the American anthology television series CSI , which was inspired by the television series CSI . The episode was filmed at St. Mary 's Hospital in New Jersey . \n The episode was written by the same writers ( and producers",
+            "In May 2006 , 2 @,@ 000 ADF personnel were again deployed to East Timor as part of Operation Astute . The force was tasked with monitoring and protecting the evacuation of those returning from the tsunami . On August 8 , the first day of the evacuation , four crews of the 1st and 2nd AIFs left for the disaster area . These crews included a group of 134 women and children ,"
+          ],
+          "banned_tokens_emitted": 0,
+          "n_steps_banned_would_be_top1": 17,
+          "mean_p_null_when_banned_top1": 0.36809348443261736,
+          "mean_p_null_other_steps": 0.08031498461147585
+        }
+      }
+    },
+    "p2_s2_unified": {
+      "ckpt": "/home/plasmaburst36/projects/Decisions/experiments/11b_pretrained_s2/runs/p2_s2_unified/model.pt",
+      "steps": 2000,
+      "param_counts": {
+        "lora": 8798208,
+        "b_head": 897,
+        "opt_proj_and_b": 4023937,
+        "total_trainable": 12823042,
+        "total_base": 494032768,
+        "decay_params": 12812288,
+        "nodecay_params": 10754
+      },
+      "train_seconds": 2111.2053401470184,
+      "peak_vram_mb": 3537.279296875,
+      "ridge_stats": {
+        "n_positions": 131072,
+        "target_b_mean": -19.490956892776012,
+        "b0_fitted": -15.916393280029297,
+        "wb_l2_norm": 1.8443353176116943,
+        "ridge_rmse": 0.9470961109842038,
+        "ridge_r2": 0.8538330599783802
+      },
+      "step0_val": {
+        "n_tok": 32768,
+        "softmax_nll": 2.843978584947763,
+        "norm_nll": 2.8626237083057595,
+        "mean_prob_sum": 0.8702285498359933,
+        "std_prob_sum": 0.6248142001052196
+      },
+      "learned_scalars": {
+        "b0": -15.907994270324707,
+        "wb_l2_norm": 1.8243025541305542,
+        "b_opt": -2.809664487838745,
+        "out_gain_rms": 0.013265828602015972
+      },
+      "M1": {
+        "n_positions": 261120,
+        "softmax_nll": 2.7432502046957903,
+        "softmax_ppl": 15.537402857662277,
+        "norm_nll": 2.7258746705823462,
+        "norm_ppl": 15.26976410096423,
+        "mean_prob_sum": 0.9977112746828967,
+        "std_prob_sum": 0.21224247207305852
+      },
+      "M2": {
+        "uniform": {
+          "2": {
+            "nat_bal_acc_sum": 0.6504970178926441,
+            "nat_bal_acc_prod": 0.6504970178926441,
+            "auroc_sum": 0.9991245284830254,
+            "auroc_prod": 0.9991245284830254,
+            "mean_p_null_present": 0.6717874109222552,
+            "mean_p_null_absent": 0.9999973747944886
+          },
+          "8": {
+            "nat_bal_acc_sum": 0.6494067967021918,
+            "nat_bal_acc_prod": 0.6494067967021918,
+            "auroc_sum": 0.9968424679263648,
+            "auroc_prod": 0.9968424679263648,
+            "mean_p_null_present": 0.6732061700695808,
+            "mean_p_null_absent": 0.9999782227033263
+          },
+          "32": {
+            "nat_bal_acc_sum": 0.6488652284135631,
+            "nat_bal_acc_prod": 0.6488652284135631,
+            "auroc_sum": 0.9915606553421515,
+            "auroc_prod": 0.9915605753396427,
+            "mean_p_null_present": 0.672709634699921,
+            "mean_p_null_absent": 0.999677806788755
+          },
+          "128": {
+            "nat_bal_acc_sum": 0.6529155097183658,
+            "nat_bal_acc_prod": 0.6529155097183658,
+            "auroc_sum": 0.9834460719548371,
+            "auroc_prod": 0.9834462719689502,
+            "mean_p_null_present": 0.6683271905530108,
+            "mean_p_null_absent": 0.9994930019794516
+          },
+          "1024": {
+            "nat_bal_acc_sum": 0.6545516262906877,
+            "nat_bal_acc_prod": 0.6545516262906877,
+            "auroc_sum": 0.952980770580793,
+            "auroc_prod": 0.9529824906111344,
+            "mean_p_null_present": 0.661840454980493,
+            "mean_p_null_absent": 0.9955312598179717
+          }
+        },
+        "hard": {
+          "2": {
+            "nat_bal_acc_sum": 0.6488194824836266,
+            "nat_bal_acc_prod": 0.6484268621143187,
+            "auroc_sum": 0.9422067537104505,
+            "auroc_prod": 0.9422203558019081,
+            "mean_p_null_present": 0.6733937747574024,
+            "mean_p_null_absent": 0.9909181729268305
+          },
+          "8": {
+            "nat_bal_acc_sum": 0.6573314962374617,
+            "nat_bal_acc_prod": 0.6539994297978279,
+            "auroc_sum": 0.8821259620361522,
+            "auroc_prod": 0.8821142811722354,
+            "mean_p_null_present": 0.6468477849968964,
+            "mean_p_null_absent": 0.9661234985835802
+          },
+          "32": {
+            "nat_bal_acc_sum": 0.6694565194390045,
+            "nat_bal_acc_prod": 0.6593153641093387,
+            "auroc_sum": 0.8153764900165933,
+            "auroc_prod": 0.8156835468310245,
+            "mean_p_null_present": 0.5724803741930039,
+            "mean_p_null_absent": 0.8908074548010053
+          },
+          "128": {
+            "nat_bal_acc_sum": 0.6907451247440005,
+            "nat_bal_acc_prod": 0.6827726241090892,
+            "auroc_sum": 0.7770484671349602,
+            "auroc_prod": 0.7796864736693955,
+            "mean_p_null_present": 0.4629178290122307,
+            "mean_p_null_absent": 0.7805589259385629
+          },
+          "1024": {
+            "nat_bal_acc_sum": 0.6873988074635706,
+            "nat_bal_acc_prod": 0.6934534096432274,
+            "auroc_sum": 0.770668597440695,
+            "auroc_prod": 0.7760971593949774,
+            "mean_p_null_present": 0.3342625535197416,
+            "mean_p_null_absent": 0.6451530345685565
+          }
+        },
+        "uniform_min_bal_acc": 0.6488652284135631,
+        "uniform_max_bal_acc": 0.6545516262906877,
+        "uniform_drift_pp": 0.568639787712466,
+        "uniform_mean_auroc": 0.9847908988574343,
+        "hard_min_bal_acc": 0.6488194824836266,
+        "hard_max_bal_acc": 0.6907451247440005,
+        "hard_drift_pp": 4.192564226037387,
+        "hard_mean_auroc": 0.8374852540677702,
+        "hard_ban_high_conf_ge_050": {
+          "n": 2687,
+          "auroc": 0.9860680842258464,
+          "mean_p_null_unbanned": 0.04064032023798574,
+          "mean_p_null_banned": 0.77818480383863,
+          "delta_p_null": 0.7375444836006443
+        },
+        "hard_ban_low_conf_lt_020_sanity": {
+          "n": 5709,
+          "auroc": 0.6075625076685162,
+          "mean_p_null_unbanned": 0.08641972051508799,
+          "mean_p_null_banned": 0.1510822512520173,
+          "delta_p_null": 0.0646625307369293
+        }
+      },
+      "p2_step0": {
+        "step0_l_opt": 0.8005797863006592,
+        "step0_tok_logit_std": 3.2394297122955322,
+        "step0_opt_logit_std": 3.845278263092041,
+        "step0_std_ratio": 1.1870232122947317,
+        "step0_valid_opt_frac": 0.9931640625,
+        "step0_pad_unpad_diff": 0.0
+      },
+      "M3": {
+        "per_L": {
+          "2": {
+            "top1": 0.357,
+            "blind_top1": 0.0505,
+            "blind_drop_pp": 30.65,
+            "auroc_all": 0.836410525,
+            "auroc_same_first": 0.740504525,
+            "auroc_tail": 0.8411351,
+            "auroc_rand": 0.92759195
+          },
+          "4": {
+            "top1": 0.31,
+            "blind_top1": 0.0405,
+            "blind_drop_pp": 26.950000000000003,
+            "auroc_all": 0.814821175,
+            "auroc_same_first": 0.799734325,
+            "auroc_tail": 0.7035859,
+            "auroc_rand": 0.9411433
+          },
+          "8": {
+            "top1": 0.379,
+            "blind_top1": 0.0475,
+            "blind_drop_pp": 33.15,
+            "auroc_all": 0.8458141,
+            "auroc_same_first": 0.85879675,
+            "auroc_tail": 0.72149935,
+            "auroc_rand": 0.9571462
+          },
+          "16": {
+            "top1": 0.448,
+            "blind_top1": 0.0455,
+            "blind_drop_pp": 40.25,
+            "auroc_all": 0.865946775,
+            "auroc_same_first": 0.89421355,
+            "auroc_tail": 0.73964065,
+            "auroc_rand": 0.963986125
+          },
+          "3": {
+            "top1": 0.355,
+            "blind_top1": 0.0455,
+            "blind_drop_pp": 30.95,
+            "auroc_all": 0.8253047,
+            "auroc_same_first": 0.76656435,
+            "auroc_tail": 0.772063925,
+            "auroc_rand": 0.937285825
+          },
+          "6": {
+            "top1": 0.362,
+            "blind_top1": 0.0335,
+            "blind_drop_pp": 32.85,
+            "auroc_all": 0.8343061666666667,
+            "auroc_same_first": 0.83846635,
+            "auroc_tail": 0.71517145,
+            "auroc_rand": 0.9492807
+          },
+          "12": {
+            "top1": 0.419,
+            "blind_top1": 0.045,
+            "blind_drop_pp": 37.4,
+            "auroc_all": 0.8593251166666667,
+            "auroc_same_first": 0.884681,
+            "auroc_tail": 0.73207865,
+            "auroc_rand": 0.9612157
+          },
+          "24": {
+            "top1": 0.478,
+            "blind_top1": 0.0475,
+            "blind_drop_pp": 43.05,
+            "auroc_all": 0.8703820833333333,
+            "auroc_same_first": 0.90107085,
+            "auroc_tail": 0.74315965,
+            "auroc_rand": 0.96691575
+          }
+        },
+        "train_mean_top1": 0.3735,
+        "train_mean_auroc": 0.84074814375,
+        "train_mean_blind_top1": 0.046,
+        "train_mean_blind_drop_pp": 32.75,
+        "tail_auroc_L4": 0.7035859,
+        "tail_auroc_L8": 0.72149935,
+        "tail_auroc_L16": 0.73964065,
+        "unseen_mean_top1": 0.40349999999999997,
+        "unseen_mean_auroc": 0.8473295166666667,
+        "unseen_L24_auroc": 0.8703820833333333,
+        "unseen_L24_top1": 0.478,
+        "mixed_24": {
+          "mean_abc_acc": 0.6696666666666666,
+          "case_a": {
+            "valid_pick_rate": 0.081,
+            "mean_accepted_span_len": 9.99074074074074,
+            "mean_step_len_with_null1": 1.971,
+            "pick_L16": 0.039,
+            "pick_L8": 0.0085,
+            "pick_L4": 0.007,
+            "pick_L2": 0.0265,
+            "pick_decoy": 0.027,
+            "pick_null": 0.892
+          },
+          "case_b": {
+            "corrupt16_reject_rate": 0.9945,
+            "valid_fallback_rate": 0.963,
+            "pick_corrupt16": 0.0055,
+            "pick_true_L8": 0.0135,
+            "pick_true_L4": 0.007,
+            "pick_true_L2": 0.0265,
+            "pick_null": 0.916
+          },
+          "case_c": {
+            "null_rate": 0.965
+          },
+          "tau_star_dev": 0.6200000000000001,
+          "dev_mean_abc_acc": 0.682
+        }
+      },
+      "M4": {
+        "hellaswag": {
+          "n": 500,
+          "acc": 0.29,
+          "blind_acc": 0.288,
+          "blind_drop_pp": 0.20000000000000018,
+          "order_invariance_max_diff": 0.0,
+          "null_auroc_max": 0.557104,
+          "null_auroc_sum": 0.68984,
+          "mean_p_null_max_present": 0.4555784343779087,
+          "mean_p_null_max_absent": 0.49273360407352446,
+          "mean_p_pos": 0.4113803207874298,
+          "mean_p_neg": 0.38613462448120117
+        },
+        "arc_easy": {
+          "n": 500,
+          "acc": 0.386,
+          "blind_acc": 0.272,
+          "blind_drop_pp": 11.399999999999999,
+          "order_invariance_max_diff": 0.0,
+          "null_auroc_max": 0.532032,
+          "null_auroc_sum": 0.61264,
+          "mean_p_null_max_present": 0.720698986120522,
+          "mean_p_null_max_absent": 0.7353598191738129,
+          "mean_p_pos": 0.2200241982936859,
+          "mean_p_neg": 0.17509126663208008
+        }
+      },
+      "M5_rollout": {
+        "normal": {
+          "samples_first5": [
+            "On January 14 , 1870 , the Army returned with the formation of the Post of Southeast Kansas . The Post was based at Fort Scott , Missouri . It was established to serve the Indian Territory , now known as Oklahoma , and was the first Indian Territory federal agency . Following the 1876 Seminole War , more than 2 @,@ 000 Seminole were settled in the area , and the Army stationed a garrison",
+            "Another eyewitness was a fan , Alena Rozs\u00edvalov\u00e1 , who testified that she saw Blythe shove Nosek , saying \" [ h ] eah @-@ dah \" \" a little more than a second \" and \" [ a ] little less than a second \" , and that she heard Blythe \" shout up at the top of her voice , and say [ h ] eahd \" , and that Nosek \" fell down \" ,",
+            "After the work @-@ ins had ended , work continued on finishing the cap which was scheduled for lift @-@ on in October . The weather hampered lifting the cap , so the next day ( 8 @-@ 11 October ) the work was moved down to February 1970 . During the building phase the three @-@ stage expansion of the house was completed ; the second stage was completed on 19 December and the first was completed",
+            "\" Exit Through the Kwik @-@ E @-@ Mart \" was written by Marc Wilmore and directed by Steven Dean Moore as part of the twenty @-@ year anniversary of the mall . It follows a 16 @-@ year @-@ old boy who is bullied by his friends at the mall and is sent to the Kwik @-@ E @-@ Mart to get a new identity . The film was seen well by the community as well",
+            "In May 2006 , 2 @,@ 000 ADF personnel were again deployed to East Timor as part of Operation Astute . The force was tasked with monitoring and protecting the city of Timor Bay and protecting the UN 's port of Timor . With the introduction of the ADF , the Portuguese forces had been reducing the number and size of their garrisons in East Timor . As a result , the local community , which had"
+          ]
+        },
+        "hard_ban": {
+          "samples_first5": [
+            "On January 14 , 1870 , the Army returned with the formation of the Post of Southeast Kansas . The Post was based at Fort Scott , Missouri . It was established to serve the Fort Scott area which had previously been occupied by Native American tribes . The military 's headquarters was in Fort Leavenworth , Kansas , and the administrative headquarters was at Fort Scott . \n In 1871 , the Army established a separate post at Green River , which",
+            "Another eyewitness was a fan , Alena Rozs\u00edvalov\u00e1 , who testified that she saw Blythe shove Nosek , saying \" [ h ] eah @-@ dah \" \" I saw a pretty girl , but he is the one that I want to see \" . The girl was also the only witness who was not injured in the accident . \n = = Aftermath = = \n = = = First accident in 1930 = = =",
+            "After the work @-@ ins had ended , work continued on finishing the cap which was scheduled for lift @-@ on in October . The weather hampered lifting the cap , so the next day ( 8 @-@ 11 October ) the work was moved down to February 1970 . During the building phase the three @-@ stage expansion of the house was completed ; the second stage was completed on 19 December and the first was completed",
+            "\" Exit Through the Kwik @-@ E @-@ Mart \" was written by Marc Wilmore and directed by Steven Dean Moore as part of the twenty @-@ year anniversary of the mall . It follows a 16 @-@ year @-@ old boy who is bullied by his friends at the mall and is sent to the Kwik @-@ E @-@ Mart to get a new identity . The film was seen well by the community as well",
+            "In May 2006 , 2 @,@ 000 ADF personnel were again deployed to East Timor as part of Operation Astute . The force was tasked with monitoring and protecting the city of Timor Bay and protecting the UN 's port of Timor . With the introduction of the ADF , the Portuguese forces had been reducing the number and size of their garrisons in East Timor . As a result , the local community , which had"
+          ],
+          "banned_tokens_emitted": 0,
+          "n_steps_banned_would_be_top1": 15,
+          "mean_p_null_when_banned_top1": 0.25887037803497004,
+          "mean_p_null_other_steps": 0.07726881908783129
+        }
+      }
+    }
+  },
+  "verdicts": {
+    "p1_s2_convert": {
+      "M1_zero_tax": true,
+      "M1_ratio_vs_p0": 0.8871186682669795,
+      "M1_p2_le_101_p1": true,
+      "M2_null_and_ban": false,
+      "M2_scale_ok": false,
+      "M2_ban_ok": true,
+      "all_pass": false
+    },
+    "p2_s2_unified": {
+      "M1_zero_tax": true,
+      "M1_ratio_vs_p0": 0.8871756025106041,
+      "M1_p2_le_101_p1": true,
+      "M2_null_and_ban": false,
+      "M2_scale_ok": false,
+      "M2_ban_ok": true,
+      "M3_self_encoded_spans": false,
+      "M3_train_ok": false,
+      "M3_unseen_ok": false,
+      "M3_mix_ok": true,
+      "M4_zero_shot_transfer": false,
+      "M4_hellaswag_ok": false,
+      "M4_arc_easy_ok": false,
+      "M4_null_ok": false,
+      "all_pass": false
+    }
+  },
+  "eval_seconds": 784.2
+}

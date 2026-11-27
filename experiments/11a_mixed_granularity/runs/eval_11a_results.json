@@ -1,0 +1,609 @@
+{
+  "s2_ref": {
+    "M1": {
+      "all_norm_nll": 1.6018602828240136,
+      "all_ppl": 4.962255041219145,
+      "all_n": 201984,
+      "v_base_norm_nll": 1.5776584300177359,
+      "v_base_n": 190636,
+      "softmax_all_nll": 1.6813858358771505,
+      "mean_prob_sum": 0.9986000819385342,
+      "std_prob_sum": 0.18071693902197178
+    },
+    "M4_walk": {
+      "walk_steps": 20000,
+      "walk_tokens": 20000,
+      "step_accuracy": 0.61425,
+      "tokens_per_step": 1.0,
+      "errors_per_1k_tokens": 385.75,
+      "oracle_tokens_per_step_same_menus": 1.6315,
+      "credit_tokens_per_pick": 1.0,
+      "credit_errors_per_1k_tokens": 385.75,
+      "span_pick_rate": 0.0,
+      "span_pick_precision": 0.0
+    },
+    "M4_m4_rule_walk": {
+      "walk_steps": 19728,
+      "walk_tokens": 20000,
+      "step_accuracy": 0.20980332522303324,
+      "tokens_per_step": 1.013787510137875,
+      "errors_per_1k_tokens": 779.45,
+      "oracle_tokens_per_step_same_menus": 1.5894667477696676,
+      "credit_tokens_per_pick": 1.4426196269261962,
+      "credit_errors_per_1k_tokens": 547.7512297962052,
+      "span_pick_rate": 0.6457826439578265,
+      "span_pick_precision": 0.004631083202511774
+    },
+    "M4_gen": {
+      "gen_tokens_per_step": 1.0,
+      "gen_span_step_share": 0.0,
+      "gen_distinct2": 0.42321137264041014,
+      "gen_repeated_4gram_share": 0.017530397867081077,
+      "gen_avg_len": 172.64,
+      "judge_ppl": 5.372752926085686
+    }
+  },
+  "menu_pool_stats": {
+    "2": {
+      "same_first_pool_hit_rate": 0.94556,
+      "tail_seam_pool_hit_rate": 1.0
+    },
+    "4": {
+      "same_first_pool_hit_rate": 0.97868,
+      "tail_seam_pool_hit_rate": 0.97336
+    },
+    "8": {
+      "same_first_pool_hit_rate": 0.98568,
+      "tail_seam_pool_hit_rate": 0.9842
+    },
+    "3": {
+      "same_first_pool_hit_rate": 0.97188,
+      "tail_seam_pool_hit_rate": 0.93956
+    },
+    "6": {
+      "same_first_pool_hit_rate": 0.98432,
+      "tail_seam_pool_hit_rate": 0.98172
+    },
+    "12": {
+      "same_first_pool_hit_rate": 0.98572,
+      "tail_seam_pool_hit_rate": 0.98344
+    }
+  },
+  "arms": {
+    "m0_iso_s2": {
+      "ckpt": "/home/plasmaburst36/projects/Decisions/experiments/11a_mixed_granularity/runs/m0_iso_s2/model.pt",
+      "steps": 20000,
+      "params": 5723138,
+      "span_params": 400897,
+      "train_seconds": 1636.0811932086945,
+      "peak_vram_mb": 5055.4892578125,
+      "learned_scalars": {
+        "b_tok": -12.273489952087402,
+        "b_span": -5.8770246505737305,
+        "out_gain_mean": 0.04676448553800583,
+        "out_gain_rms": 0.05042756721377373
+      },
+      "step0_stats": {
+        "step0_l_tok": 10.11823844909668,
+        "step0_l_span": 0.2421182096004486,
+        "step0_mean_prob_sum": 1.0523207187652588,
+        "step0_tok_logit_std": 0.31766438484191895,
+        "step0_span_logit_std": 0.33487799763679504,
+        "step0_std_ratio": 1.054188047562972,
+        "step0_valid_opt_frac": 0.9743245442708334,
+        "step0_espan_max_grad_W_vocab": 0.0,
+        "step0_l_span_total_grad_W_vocab": 0.0,
+        "step0_l_span_max_grad_trunk": 0.0,
+        "step0_l_span_max_grad_E_span": 0.0226658433675766
+      },
+      "M1_lm_quality": {
+        "all_norm_nll": 1.5991525730521658,
+        "all_ppl": 4.948836869209529,
+        "all_n": 201984,
+        "v_base_norm_nll": 1.5751682687374797,
+        "v_base_n": 190636,
+        "softmax_all_nll": 1.6783775624381436,
+        "mean_prob_sum": 0.9984684913089092,
+        "std_prob_sum": 0.1798215669990504
+      },
+      "M2_hard_decoys": {
+        "per_L": {
+          "2": {
+            "top1": 0.6398,
+            "blind_top1": 0.0698,
+            "blind_drop_pp": 57.00000000000001,
+            "auroc_all": 0.950400052,
+            "auroc_same_first": 0.889661908,
+            "auroc_tail": 0.974444088,
+            "auroc_rand": 0.98709416,
+            "mean_p_pos": 0.4576350450515747,
+            "mean_p_same_first": 0.08868560194969177,
+            "mean_p_tail": 0.020577173680067062,
+            "mean_p_rand": 0.01070998515933752
+          },
+          "4": {
+            "top1": 0.5354,
+            "blind_top1": 0.0434,
+            "blind_drop_pp": 49.2,
+            "auroc_all": 0.9153874413333334,
+            "auroc_same_first": 0.899331368,
+            "auroc_tail": 0.857951996,
+            "auroc_rand": 0.98887896,
+            "mean_p_pos": 0.35560542345046997,
+            "mean_p_same_first": 0.06109102442860603,
+            "mean_p_tail": 0.08604922890663147,
+            "mean_p_rand": 0.007601522374898195
+          },
+          "8": {
+            "top1": 0.5692,
+            "blind_top1": 0.0498,
+            "blind_drop_pp": 51.94000000000001,
+            "auroc_all": 0.9260253613333334,
+            "auroc_same_first": 0.915145308,
+            "auroc_tail": 0.8727032,
+            "auroc_rand": 0.990227576,
+            "mean_p_pos": 0.3923655152320862,
+            "mean_p_same_first": 0.05951246991753578,
+            "mean_p_tail": 0.08897518366575241,
+            "mean_p_rand": 0.007760418113321066
+          },
+          "3": {
+            "top1": 0.515,
+            "blind_top1": 0.0554,
+            "blind_drop_pp": 45.96,
+            "auroc_all": 0.912391792,
+            "auroc_same_first": 0.873278996,
+            "auroc_tail": 0.877780468,
+            "auroc_rand": 0.986115912,
+            "mean_p_pos": 0.33336177468299866,
+            "mean_p_same_first": 0.06689491868019104,
+            "mean_p_tail": 0.06438787281513214,
+            "mean_p_rand": 0.007461883127689362
+          },
+          "6": {
+            "top1": 0.4962,
+            "blind_top1": 0.049,
+            "blind_drop_pp": 44.72,
+            "auroc_all": 0.9068109893333334,
+            "auroc_same_first": 0.898874864,
+            "auroc_tail": 0.8346482,
+            "auroc_rand": 0.986909904,
+            "mean_p_pos": 0.34308379888534546,
+            "mean_p_same_first": 0.05616775527596474,
+            "mean_p_tail": 0.09635841846466064,
+            "mean_p_rand": 0.007566861342638731
+          },
+          "12": {
+            "top1": 0.4514,
+            "blind_top1": 0.039,
+            "blind_drop_pp": 41.24,
+            "auroc_all": 0.8802437333333333,
+            "auroc_same_first": 0.910658344,
+            "auroc_tail": 0.74732042,
+            "auroc_rand": 0.982752436,
+            "mean_p_pos": 0.28078582882881165,
+            "mean_p_same_first": 0.03488527238368988,
+            "mean_p_tail": 0.11525575071573257,
+            "mean_p_rand": 0.006482337601482868
+          }
+        },
+        "train_mean_top1": 0.5814666666666667,
+        "train_mean_blind_top1": 0.054333333333333324,
+        "train_mean_blind_drop_pp": 52.71333333333333,
+        "train_mean_auroc": 0.9306042848888888,
+        "tail_auroc_L4": 0.857951996,
+        "tail_auroc_L8": 0.8727032,
+        "unseen_mean_top1": 0.4875333333333334,
+        "unseen_mean_auroc": 0.8998155048888888
+      },
+      "M3_mixed_menu": {
+        "mean_abc_acc": 0.7585999999999999,
+        "case_a": {
+          "valid_pick_rate": 0.4462,
+          "mean_accepted_span_len": 5.163534586165534,
+          "mean_valid_span_len": 5.140295831465711,
+          "mean_step_len_with_null1": 3.0826,
+          "pick_true_L8": 0.2012,
+          "pick_true_L4": 0.097,
+          "pick_true_L2": 0.148,
+          "pick_decoy": 0.054,
+          "pick_null": 0.4998
+        },
+        "case_b": {
+          "corrupt8_reject_rate": 0.9916,
+          "valid_fallback_rate": 0.9196,
+          "pick_true_L4": 0.1484,
+          "pick_true_L2": 0.1882,
+          "pick_null": 0.583,
+          "pick_corrupt_L8": 0.0084,
+          "pick_other_decoy": 0.072
+        },
+        "case_c": {
+          "null_rate": 0.91,
+          "false_pick_L8": 0.0348,
+          "false_pick_L4": 0.0254,
+          "false_pick_L2": 0.0298
+        },
+        "tau_star_dev": 0.665,
+        "dev_mean_abc_acc": 0.7643333333333334,
+        "diag_at_tau_070": {
+          "mean_abc_acc": 0.7594,
+          "case_a": {
+            "valid_pick_rate": 0.4112,
+            "mean_accepted_span_len": 5.031126698816308,
+            "mean_valid_span_len": 5.010700389105058,
+            "mean_step_len_with_null1": 2.839,
+            "pick_true_L8": 0.1768,
+            "pick_true_L4": 0.0886,
+            "pick_true_L2": 0.1458,
+            "pick_decoy": 0.045,
+            "pick_null": 0.5438
+          },
+          "case_b": {
+            "corrupt8_reject_rate": 0.9934,
+            "valid_fallback_rate": 0.9366,
+            "pick_true_L4": 0.1298,
+            "pick_true_L2": 0.1824,
+            "pick_null": 0.6244,
+            "pick_corrupt_L8": 0.0066,
+            "pick_other_decoy": 0.0568
+          },
+          "case_c": {
+            "null_rate": 0.9304,
+            "false_pick_L8": 0.0264,
+            "false_pick_L4": 0.021,
+            "false_pick_L2": 0.0222
+          }
+        }
+      },
+      "M4_store_walk": {
+        "0.5": {
+          "walk_steps": 18964,
+          "walk_tokens": 20000,
+          "step_accuracy": 0.19320818392744146,
+          "tokens_per_step": 1.054629824931449,
+          "errors_per_1k_tokens": 765.0,
+          "oracle_tokens_per_step_same_menus": 1.538863109048724,
+          "credit_tokens_per_pick": 1.5104408352668213,
+          "credit_errors_per_1k_tokens": 534.14327607876,
+          "span_pick_rate": 0.7086057793714406,
+          "span_pick_precision": 0.04003571960113112
+        },
+        "0.7": {
+          "walk_steps": 18800,
+          "walk_tokens": 20000,
+          "step_accuracy": 0.3318617021276596,
+          "tokens_per_step": 1.0638297872340425,
+          "errors_per_1k_tokens": 628.05,
+          "oracle_tokens_per_step_same_menus": 1.540691489361702,
+          "credit_tokens_per_pick": 1.3657446808510638,
+          "credit_errors_per_1k_tokens": 489.2117152204393,
+          "span_pick_rate": 0.4894148936170213,
+          "span_pick_precision": 0.08933811542223671
+        },
+        "0.85": {
+          "walk_steps": 18928,
+          "walk_tokens": 20000,
+          "step_accuracy": 0.45968934911242604,
+          "tokens_per_step": 1.0566356720202874,
+          "errors_per_1k_tokens": 511.35,
+          "oracle_tokens_per_step_same_menus": 1.55520921386306,
+          "credit_tokens_per_pick": 1.2155536770921387,
+          "credit_errors_per_1k_tokens": 444.49756606397773,
+          "span_pick_rate": 0.27583474218089604,
+          "span_pick_precision": 0.15150354338249378
+        },
+        "0.92": {
+          "walk_steps": 19109,
+          "walk_tokens": 20000,
+          "step_accuracy": 0.532262284787273,
+          "tokens_per_step": 1.0466272437071538,
+          "errors_per_1k_tokens": 446.9,
+          "oracle_tokens_per_step_same_menus": 1.571196818253179,
+          "credit_tokens_per_pick": 1.1249149615364489,
+          "credit_errors_per_1k_tokens": 415.79828805359136,
+          "span_pick_rate": 0.1536972107383955,
+          "span_pick_precision": 0.24412665985699694
+        }
+      },
+      "M4_free_rollout": {
+        "gen_tokens_per_step": 3.2344777209642075,
+        "gen_span_step_share": 0.48831263696128563,
+        "gen_distinct2": 0.42145969498910674,
+        "gen_repeated_4gram_share": 0.029018199415369254,
+        "gen_avg_len": 184.6,
+        "judge_ppl": 10.076061997352284
+      },
+      "qualitative_walk_traces_tau07": [
+        "One[ day, the mommy and daddy decided|7\u2717][, the reindeer asked|4\u2717][ the farmer saw a caterpillar. The caterpillar|8\u2717] little[ bird named|2\u2717][ named Lily went to the park with her|8\u2717] Lily[ was in her house. She wanted to|8\u2717][ playing in her room|4\u2717][ excite. She wanted to watch her|7\u2717]. She wanted to[ play with her friends|4\u2717][, so she got|4\u2717][ mom, so she|4\u2717][ in the kitchen.|4\u2717][\nOne day, Lily's mom|8\u2717] mom( said\u2260 asked)[ her to put her coat on, but|8\u2717][, \"|2\u2717]( put\u2260 replace) the( old\u2260 soap) in[ the big cupboard.|4\u2717]( toy\u2260 bathroom)[.\nIn the bathroom, Tim made|8\u2717][\nOne day, Lily did not want|8\u2717] was happy to[ help.\nAt the market, Lily|8\u2717][.\nLily and her mom started to|8\u2717][\nAt the market, Lily saw|7\u2717][At the market, Lily saw many things|8\u2717]['s|2\u2717][ to her mom and asked, \"Mom|8\u2717][ Tom's house|4\u2717] bathroom[. He opened the oil bottle and started|8\u2717][ saw the toilet. She|5\u2717][ the toilet. She|4\u2717]( soap\u2260 old) soap[ in the bathroom.|4\u2717] She[ used the soap to make the|6\u2717] it[ and rubbed|2\u2717] and[ started to|2\u2717][ the smelly sock in it. Then,|8\u2717]( soap\u2260 new) soap( on\u2260 in)[ the bathroom. Lily was happy|6\u2717]( The\u2260 Then)[, she|2\u2713]( put\u2260 heard)[ a loud noise. She looked up and|8\u2717]( mom\u2260 cat)[, Fluffy|2\u2717]( Fluffy\u2260 Mittens),( come\u2260 meow).[\nThe mustache cat|4\u2717]( Mittens\u2260What)( are\u2260')s",
+        "Once[ upon a|2\u2713][ time,|2\u2713][ there was|2\u2717][ a small|2\u2717][ big, big house, there lived a|8\u2717][ and cozy house, there lived a little|8\u2717][ sunny country, there lived a happy bunny|8\u2717]( land\u2260 place)[, there|2\u2713][ was a little cat named Kitty.|7\u2717][ a big, healthy dog named Spot.|8\u2717]( little\u2260 unique)( tree\u2260 lizard)[. The pretty lizard|4\u2717] This lizard was[ happy to have a friend like|6\u2717][ like the others. It was very colorful|8\u2717][ the other things. It was|6\u2717].( He\u2260 It)[ was very colorful and could change its colors|8\u2717]( talk\u2260 increase)[ in size|2\u2713][. He became|3\u2717][ the sun|2\u2717]( was\u2260 wanted)[ to fly|2\u2717]( play\u2260.)[\nOne day,|4\u2713][ the shark met a little fish. The|8\u2717] lizard[ met a|2\u2717][ to the|2\u2717] a walk[. They saw a big tree and wanted|8\u2717] It saw a big tree[ with a mug on top. The cat|8\u2717][ a cat on a distant branch. The|8\u2717][ leaves. The little deer felt|6\u2717]. The lizard wanted[ to play with the cat, but it|8\u2717] eat[ the little shrimp. The shrimp was scared|8\u2717] bugs, but[ the knot was too|4\u2717][ had no other plan yet. They tried|8\u2717][ not ready yet.\nBob|6\u2717] high[. They jumped and stretched, but they|8\u2717][ He had an idea|4\u2717][, the comet put on its|6\u2717][ the comet put on its shoes|6\u2717][ went to a quiet place|5\u2717][ to study.\nThe cart went to|8\u2717] increase",
+        "Once[ upon a|2\u2713][ time,|2\u2713][ there was|2\u2713][ a big cave. In the cave,|8\u2717][ big sack. This sack had a|7\u2717][ prince living in a peaceful kingdom. The|8\u2717]( named\u2260 who)[ was very restless. His name was John|8\u2717][ to go on an adventure. He got|8\u2717][ play a game. He asked his dad|8\u2717][ what the surprise was. So, he|8\u2717][ the dark could|3\u2717] was[ not real gold!|4\u2717]. He( asked\u2260 had)( a\u2260 heard)[ about a secret mine where he|6\u2717]( there\u2260 it) was( special\u2260 magical)(.\u2260 and)[ it had to be kept safe. So|8\u2717] wanted[ to go on an adventure. He|7\u2717] find[ out what it was. So, he|8\u2717][ what it was. So, he|7\u2717]( a\u2260 himself).(\n\u2260 But) he( was\u2260 had)( never\u2260 no)[ choice. So,|4\u2717][ what to do, so he|6\u2717][ to get back. \nLuckily|7\u2717] get( the\u2260 it).\n(He\u2260One) day[, the little|3\u2717] he( decided\u2260 was)[ playing in the woods when he suddenly heard|8\u2717][ in the castle garden when he suddenly heard|8\u2717][ the park, when he saw something unusual|8\u2717] forest[. It was getting dark, and he|8\u2717][ it was very hot. Suddenly, he|8\u2717] saw a( big\u2260 small)( gold\u2260,)( shiny\u2260 calm)( creature\u2260 river). He[ was very curious|3\u2717]( up\u2260 in)( and\u2260 the) water and[ it started to float. He was very|8\u2717]( saw\u2260 kept)( walking\u2260 watching)[ it. Then, he saw a|7\u2717] he",
+        "Once[ upon a|2\u2713][ time,|2\u2713][ there was|2\u2713][ a big cave. In the cave,|8\u2717][ big sack. This sack had a|7\u2717][ dog named Spot. Spot had four|7\u2717][ named Tim. He had a brother named|8\u2717][ Tim. Tim loved|4\u2717][. He had a big toy called Alarm|8\u2717][ He had a toy gun that he loved|8\u2717][ was very fast. He loved to run|8\u2717][ a very independent boy. He liked to|8\u2717][ in the hot sun with his toys.|8\u2717][ his toy car. He loved playing|7\u2717][ big toy|2\u2717] car[. One day, Tim went to the|8\u2717][ the floor|2\u2713]. He( was\u2260 liked) to make[ them go fast and make loud sounds.|8\u2717][ car go fast|3\u2713][ and slow, and he would make it|8\u2717][ and it had to stop very quick|7\u2717][ it was also|3\u2717][ it was gloomy. The sky was gray|8\u2717] car( was\u2260 seemed)( to\u2260 weak)[. He didn't know what to|8\u2717][\nTim|2\u2717][ was not a good hammer. Tim wanted|8\u2717] not[ have enough coal.\nThen|6\u2717]( fast\u2260 as)[ fast as it could|4\u2717][ as he could.|4\u2717]( Tim\u2260 it)( could\u2260 used) to.\nTim['s mom saw him and was|7\u2717][s mom|2\u2713][ was not happy. She told Sue to|8\u2717] him( trying\u2260 and)[ said, \"Tim|4\u2713][, you|2\u2717][ take a break. Don'|6\u2717][ are you|2\u2717]['t|2\u2713][ we clean the rag? It looks sad|8\u2717][ play a game?|4\u2717]( the\u2260 some)[ more paper|2\u2717][ with the scissors|3\u2717] make[ a pretty picture|3\u2717]",
+        "Once[ upon a|2\u2713][ time,|2\u2713][ there was|2\u2713][ a big cave. In the cave,|8\u2717][ big sack. This sack had a|7\u2717][. Her name was|4\u2717]( Lily\u2260 Sue)[. Sue was a calm girl who liked|8\u2717][ She loved to sort her toys|6\u2717][ was an ordinary girl. She liked to|8\u2717][ to write with her crayons. She had|8\u2717][ play with puzzles. She had a big|8\u2717][. She had a notebook with many colors|8\u2717][. One day, she drew a picture|8\u2717][ One day, she drew a picture of|8\u2717][ day, she drew a picture of|7\u2717][, the cat|3\u2717] she drew a( picture\u2260 fancy) picture[. \"Look, mommy! My picture|8\u2717] a[ big, happy sun on it.|7\u2717][. The cat was making a funny|7\u2717]( She\u2260 The) cat[ was adorable|2\u2717][ a big hat and a pretty bow.|8\u2717][ big, warm coat because it was very|8\u2717][, warm coat because it was|6\u2717][ and a pretty bow|4\u2717][ a pretty bow. She liked to look|8\u2717][ a big smile. The cat's|8\u2717] long[, bushy tail.|4\u2717][. Lily liked to hug the monkey and|8\u2717] Sue was[ not happy|2\u2717] happy[.\nBut when Sue took a bite|8\u2717][ her cake mix.\nSue's|8\u2717] picture[. She put the paper|5\u2717]\n[Later, Sue|3\u2717]['s|2\u2717][ the boot to her mom. Her mom|8\u2717] picture[ to her mom. Her mom|6\u2717][ her mom. Her|4\u2717][ mom. Her mom|4\u2717][, the dog. They both|6\u2717] Tom[. She said, \"Look at my|8\u2717][\n\"Look, Tom! I found|8\u2717][ was envious. He said, \"Wow|8\u2717][, \"Wow, I like your story|8\u2717] \"Wow[, that is cool! Can I play|8\u2717][ that's a nice candle! But|8\u2717][! That is so cool!\"|7\u2717] That is a fancy( picture\u2260 cat)(!\u2260.)"
+      ],
+      "sample_rollouts_tau07": [
+        "One day, in a big nation, there lived a kind king. This king. He had a big staff that he would carry around. The staff was magic and very special. Everyone wanted to be like the man in the nation, there lived a kind king. This staff was magic and very special. Everyone wanted to be the new king. He told the good king.\nOne day, the king met a big, big elephant. The big elephant was not a good friend. He was kind and gentle. The king and the queen were not scared. They decided to help the big elephant.\nThe big elephant said, \"I will teach you. First, you need to study at home.\"\nThe good king said, \"No, you cannot sit on my chair.\"\nThe wolf was not happy. He stayed on the chair. The king and the cat were sad. They did not know what to do.\nThen, something unexpected happened. A big, friendly dog came to help them. The dog used its mouth to remove the",
+        "One day, a little girl named Sue was playing in her room. She had a big box of toys, but her favorite was a small, soft doll. She liked to pretend that her doll was a queen. She was not a nice queen.\n\"Hi, queen!\" Sue said. \"Do you want to play with me?\"\n\"Yes, I do!\" said the doll.\nLily and the pink cat played all day. They played with toys and had fun. But then, the pink cat did something very unexpected.\nThe magic cat turned Tom into a little cat! Tom was very surprised. He took the balloon home and showed it to his friends. They all laughed and had a fun day playing with the balloon. Now, the driver and the kids had fun playing the freeze game. Max learned that it was good to help others and not be lazy. And they all lived happily ever after.\nThe moral of the story is to be kind to your friends and not hurt yourself.",
+        "Once upon a time, in a small, safe house, there lived a kind dog named Buddy. Buddy loved to play and run around. One day, Buddy found a big, red ball that he could play with.\nTim had a big urge to share his big red ball with his best friend, a little girl named Lily. They would play, dive, and have lots of fun together.\nOne day, Max found a shiny toy on the ground. He picked it up and started to play with it. He pretended to be a superhero, saving the town from bad guys. Tim's mom watched him play and said, \"Max, you are the best cat ever.\"\nBut one day, the little wolf got lost. He could not find his way back to the shop or his home. Spot was very sad. He lost his big, red apple with the red hat.\nTim and his mom were not happy.\nMark's mom tried to help him, but it was too late. Tim's"
+      ],
+      "verdict": {
+        "M1_zero_lm_tax": true,
+        "M1_nll_ratio_vs_s2": 0.9983096467270702,
+        "M2_hard_decoy_validity": false,
+        "M3_mixed_menu_and_null": false,
+        "M4_store_walk_and_rollout": false,
+        "M4_walk_ok": false,
+        "M4_gen_ok": false,
+        "all_pass": false
+      }
+    },
+    "m1_unified_s2": {
+      "ckpt": "/home/plasmaburst36/projects/Decisions/experiments/11a_mixed_granularity/runs/m1_unified_s2/model.pt",
+      "steps": 20000,
+      "params": 5723138,
+      "span_params": 400897,
+      "train_seconds": 1646.8510978221893,
+      "peak_vram_mb": 4471.8623046875,
+      "learned_scalars": {
+        "b_tok": -12.036744117736816,
+        "b_span": -5.244831085205078,
+        "out_gain_mean": 0.06544727832078934,
+        "out_gain_rms": 0.07000791281461716
+      },
+      "step0_stats": {
+        "step0_l_tok": 10.11823844909668,
+        "step0_l_span": 0.2421182096004486,
+        "step0_mean_prob_sum": 1.0523207187652588,
+        "step0_tok_logit_std": 0.31766438484191895,
+        "step0_span_logit_std": 0.33487799763679504,
+        "step0_std_ratio": 1.054188047562972,
+        "step0_valid_opt_frac": 0.9743245442708334,
+        "step0_espan_max_grad_W_vocab": 0.0,
+        "step0_l_span_total_grad_W_vocab": 0.0031353067606687546,
+        "step0_l_span_max_grad_trunk": 0.0027313232421875,
+        "step0_l_span_max_grad_E_span": 0.0226658433675766
+      },
+      "M1_lm_quality": {
+        "all_norm_nll": 1.5945475014913217,
+        "all_ppl": 4.926099515037385,
+        "all_n": 201984,
+        "v_base_norm_nll": 1.5698783077681724,
+        "v_base_n": 190636,
+        "softmax_all_nll": 1.6708808661837475,
+        "mean_prob_sum": 0.9984779272555946,
+        "std_prob_sum": 0.1802263698264379
+      },
+      "M2_hard_decoys": {
+        "per_L": {
+          "2": {
+            "top1": 0.6946,
+            "blind_top1": 0.069,
+            "blind_drop_pp": 62.559999999999995,
+            "auroc_all": 0.9627460133333333,
+            "auroc_same_first": 0.918280948,
+            "auroc_tail": 0.980853964,
+            "auroc_rand": 0.989103128,
+            "mean_p_pos": 0.5158331990242004,
+            "mean_p_same_first": 0.07748976349830627,
+            "mean_p_tail": 0.017733048647642136,
+            "mean_p_rand": 0.010175545699894428
+          },
+          "4": {
+            "top1": 0.6088,
+            "blind_top1": 0.045,
+            "blind_drop_pp": 56.379999999999995,
+            "auroc_all": 0.939661652,
+            "auroc_same_first": 0.932460444,
+            "auroc_tail": 0.894950776,
+            "auroc_rand": 0.991573736,
+            "mean_p_pos": 0.4213530719280243,
+            "mean_p_same_first": 0.05021565034985542,
+            "mean_p_tail": 0.07824256271123886,
+            "mean_p_rand": 0.006587574258446693
+          },
+          "8": {
+            "top1": 0.6618,
+            "blind_top1": 0.0528,
+            "blind_drop_pp": 60.90000000000001,
+            "auroc_all": 0.9517287746666667,
+            "auroc_same_first": 0.951547652,
+            "auroc_tail": 0.909904944,
+            "auroc_rand": 0.993733728,
+            "mean_p_pos": 0.47613584995269775,
+            "mean_p_same_first": 0.04322436451911926,
+            "mean_p_tail": 0.08056908845901489,
+            "mean_p_rand": 0.005814466159790754
+          },
+          "3": {
+            "top1": 0.5882,
+            "blind_top1": 0.0554,
+            "blind_drop_pp": 53.279999999999994,
+            "auroc_all": 0.933162188,
+            "auroc_same_first": 0.903138316,
+            "auroc_tail": 0.909100012,
+            "auroc_rand": 0.987248236,
+            "mean_p_pos": 0.37260517477989197,
+            "mean_p_same_first": 0.054703764617443085,
+            "mean_p_tail": 0.05078715458512306,
+            "mean_p_rand": 0.006290714256465435
+          },
+          "6": {
+            "top1": 0.5876,
+            "blind_top1": 0.0558,
+            "blind_drop_pp": 53.18000000000001,
+            "auroc_all": 0.933921072,
+            "auroc_same_first": 0.93627788,
+            "auroc_tail": 0.874582768,
+            "auroc_rand": 0.990902568,
+            "mean_p_pos": 0.42482295632362366,
+            "mean_p_same_first": 0.044931914657354355,
+            "mean_p_tail": 0.09251321107149124,
+            "mean_p_rand": 0.006176951341331005
+          },
+          "12": {
+            "top1": 0.565,
+            "blind_top1": 0.0412,
+            "blind_drop_pp": 52.379999999999995,
+            "auroc_all": 0.911244052,
+            "auroc_same_first": 0.949299772,
+            "auroc_tail": 0.794463396,
+            "auroc_rand": 0.989968988,
+            "mean_p_pos": 0.3589857816696167,
+            "mean_p_same_first": 0.02562282420694828,
+            "mean_p_tail": 0.12199074029922485,
+            "mean_p_rand": 0.004647434689104557
+          }
+        },
+        "train_mean_top1": 0.6550666666666666,
+        "train_mean_blind_top1": 0.055600000000000004,
+        "train_mean_blind_drop_pp": 59.94666666666666,
+        "train_mean_auroc": 0.9513788133333333,
+        "tail_auroc_L4": 0.894950776,
+        "tail_auroc_L8": 0.909904944,
+        "unseen_mean_top1": 0.5802666666666666,
+        "unseen_mean_auroc": 0.926109104
+      },
+      "M3_mixed_menu": {
+        "mean_abc_acc": 0.7818666666666667,
+        "case_a": {
+          "valid_pick_rate": 0.6202,
+          "mean_accepted_span_len": 5.792305467168065,
+          "mean_valid_span_len": 5.796839729119639,
+          "mean_step_len_with_null1": 4.3134,
+          "pick_true_L8": 0.3504,
+          "pick_true_L4": 0.1262,
+          "pick_true_L2": 0.1436,
+          "pick_decoy": 0.0712,
+          "pick_null": 0.3086
+        },
+        "case_b": {
+          "corrupt8_reject_rate": 0.9824,
+          "valid_fallback_rate": 0.8702,
+          "pick_true_L4": 0.2426,
+          "pick_true_L2": 0.2152,
+          "pick_null": 0.4124,
+          "pick_corrupt_L8": 0.0176,
+          "pick_other_decoy": 0.1122
+        },
+        "case_c": {
+          "null_rate": 0.8552,
+          "false_pick_L8": 0.0606,
+          "false_pick_L4": 0.0434,
+          "false_pick_L2": 0.0408
+        },
+        "tau_star_dev": 0.6100000000000001,
+        "dev_mean_abc_acc": 0.797,
+        "diag_at_tau_070": {
+          "mean_abc_acc": 0.7923333333333332,
+          "case_a": {
+            "valid_pick_rate": 0.541,
+            "mean_accepted_span_len": 5.489795918367347,
+            "mean_valid_span_len": 5.477264325323475,
+            "mean_step_len_with_null1": 3.64,
+            "pick_true_L8": 0.277,
+            "pick_true_L4": 0.1096,
+            "pick_true_L2": 0.1544,
+            "pick_decoy": 0.047,
+            "pick_null": 0.412
+          },
+          "case_b": {
+            "corrupt8_reject_rate": 0.9892,
+            "valid_fallback_rate": 0.9202,
+            "pick_true_L4": 0.186,
+            "pick_true_L2": 0.2186,
+            "pick_null": 0.5156,
+            "pick_corrupt_L8": 0.0108,
+            "pick_other_decoy": 0.069
+          },
+          "case_c": {
+            "null_rate": 0.9158,
+            "false_pick_L8": 0.0352,
+            "false_pick_L4": 0.0266,
+            "false_pick_L2": 0.0224
+          }
+        }
+      },
+      "M4_store_walk": {
+        "0.5": {
+          "walk_steps": 18939,
+          "walk_tokens": 20000,
+          "step_accuracy": 0.16421141559744443,
+          "tokens_per_step": 1.0560219652568774,
+          "errors_per_1k_tokens": 791.45,
+          "oracle_tokens_per_step_same_menus": 1.5429008923385605,
+          "credit_tokens_per_pick": 1.5510850625693013,
+          "credit_errors_per_1k_tokens": 538.8412309368192,
+          "span_pick_rate": 0.7553725117482444,
+          "span_pick_precision": 0.03585908010624913
+        },
+        "0.7": {
+          "walk_steps": 18808,
+          "walk_tokens": 20000,
+          "step_accuracy": 0.28179498085920884,
+          "tokens_per_step": 1.0633772862611655,
+          "errors_per_1k_tokens": 675.4,
+          "oracle_tokens_per_step_same_menus": 1.5484900042535092,
+          "credit_tokens_per_pick": 1.4374202467035304,
+          "credit_errors_per_1k_tokens": 499.6486036619197,
+          "span_pick_rate": 0.5681093151850276,
+          "span_pick_precision": 0.07159569489939167
+        },
+        "0.85": {
+          "walk_steps": 18786,
+          "walk_tokens": 20000,
+          "step_accuracy": 0.41381880123496223,
+          "tokens_per_step": 1.0646225912913871,
+          "errors_per_1k_tokens": 550.6,
+          "oracle_tokens_per_step_same_menus": 1.546736931757692,
+          "credit_tokens_per_pick": 1.292451825827744,
+          "credit_errors_per_1k_tokens": 453.54200988467875,
+          "span_pick_rate": 0.35169807303310974,
+          "span_pick_precision": 0.1286514303011957
+        },
+        "0.92": {
+          "walk_steps": 18936,
+          "walk_tokens": 20000,
+          "step_accuracy": 0.4979404309252218,
+          "tokens_per_step": 1.0561892691170258,
+          "errors_per_1k_tokens": 475.35,
+          "oracle_tokens_per_step_same_menus": 1.5547106041402619,
+          "credit_tokens_per_pick": 1.1839881706801858,
+          "credit_errors_per_1k_tokens": 424.04103479036576,
+          "span_pick_rate": 0.21271651880016898,
+          "span_pick_precision": 0.19438927507447865
+        }
+      },
+      "M4_free_rollout": {
+        "gen_tokens_per_step": 3.921585523481258,
+        "gen_span_step_share": 0.5945713054717794,
+        "gen_distinct2": 0.37387339624642135,
+        "gen_repeated_4gram_share": 0.06341330967038956,
+        "gen_avg_len": 189.62,
+        "judge_ppl": 8.75038536940716
+      },
+      "qualitative_walk_traces_tau07": [
+        "One[ day, the sun|4\u2717][, the reindeer asked|4\u2717][ the shark met|3\u2717] little[ bird named|2\u2717][ named Lily wanted to make cocoa. She|8\u2717][ Lily was playing in her room. She|8\u2717][ was in her house. She wanted to|8\u2717][ in the kitchen. She wanted to make|8\u2717][ enthusiastic to play. She|5\u2717][ to play. She|4\u2717] She wanted to( play\u2260 help) her mom[ in the kitchen.|4\u2717][\nShe went to the kitchen and saw|8\u2717] mom[ was very happy and gave Lucy a big|8\u2717][ her to hang up her|5\u2717] to( help\u2260 replace) the( broken\u2260 soap)( with\u2260 in)[ the big cupboard.|4\u2717]( sink\u2260 bathroom)[.\" When they went to the bathroom|8\u2717][\nAnna tried to hold on to Lily|8\u2717] was happy to help[.\nLily and her mom started to|8\u2717][\nLily's mom|5\u2717][\"Can|2\u2717]['s mom|3\u2717][ to her mom and asked, \"Mom|8\u2717][ her mom and said, \"Mom,|8\u2717] bathroom[.\nIn the bathroom,|6\u2717][ saw the toilet. She|5\u2717][ a big curtain.|4\u2717]( soap\u2260 old) soap[ in the bathroom. Lily|5\u2717][\n\"Oh|3\u2717][ used the soap to make the|6\u2717][ the watch to the kitchen and put it|8\u2717][ and rubbed|2\u2717][ and carefully put it on the counter.|8\u2717][ started to|2\u2717][ the smelly sock in it. Then,|8\u2717]( soap\u2260 new) soap[ in the bathroom. Lily was happy to|8\u2717]( the\u2260.)( She\u2260 Then)[, she turned to|4\u2717][ the doctor put|3\u2717]( went\u2260 heard)[ a little giggle behind her.\nLucy|8\u2717][ mom call her name. Sue knew it|8\u2717][, Fluffy|2\u2717]( Fluffy\u2260 Mittens),[ trying to|2\u2717](!\u2260.)( Mittens\u2260 \")(Oh\u2260What)['s in the box?\" she|8\u2717][s wrong?\" Lily asked. \"|8\u2717]",
+        "Once[ \u2047 a Time, there were two friends|8\u2717][ a time|2\u2713][, in a big stadium, there lived|8\u2717][ there was|2\u2717][ a small house, there lived a little|8\u2717][ big, big house, there lived a|8\u2717][ and cozy house, there lived a little|8\u2717][ sunny country, there lived a happy bunny|8\u2717][ land, there|3\u2717][, there|2\u2713][ was a big cactus. The cactus was|8\u2717][ a little girl named Lily.|6\u2717][ big cat named|3\u2717][ bird named|2\u2717][. This lizard was not like the others|8\u2717][ This lizard|2\u2713][ was not like the others. It was|8\u2717][ happy to have a friend like the|7\u2717][ like the others. It was very colorful|8\u2717][ the other big \u2047. It did not|8\u2717][. It could speak|4\u2717]( He\u2260 It)[ was very colorful and could change its colors|8\u2717]( talk\u2260 increase)[ in size|2\u2713][. He became bigger|4\u2717] it[ was \u2047.\nOne night,|7\u2717][ to fly.\nOne day, the|8\u2717]( be\u2260.)[\nOne day,|4\u2713][ the shark met a little fish. The|8\u2717] lizard[ saw a big, dark cloud in the|8\u2717][ to the park. The sky was gloomy|8\u2717][ a walk. He saw a small hole|8\u2717] walk[. They saw a little|5\u2717] It saw[ a big tree and wanted to rest on|8\u2717][ big, strong man walking below. The|8\u2717][ tree and wanted to rest on it.|8\u2717][ with a mug on top. The cat|8\u2717][ a little bird on it. The little|8\u2717][ fruits. Ollie wanted to eat the fruits|8\u2717]. The[ bugs wanted|2\u2717][ was happy. The lizard and the bug|8\u2717] to eat the bugs, but[ the bugs followed them. They could not|8\u2717][ were not|2\u2717][ not ready yet.\nBob was|7\u2717] high[. They jumped and stretched, but they|8\u2717] So[, he pushed a chair to the jar|8\u2717][ the bird and the bug went on a|8\u2717]( tried\u2260 decided)[ to study.\nThe cart went to|8\u2717]( try\u2260 increase)",
+        "Once[ \u2047 a Time, there were two friends|8\u2717][ a time|2\u2713][, in a big stadium, there lived|8\u2717][ there was|2\u2713][ a big cave. In the cave,|8\u2717][ big mill. The mill was in a|8\u2717][ prince living in a peaceful kingdom. The|8\u2717](.\u2260 who)[ was very selfish. Every day he would|8\u2717][ to go on an adventure. He got|8\u2717][ play a game. He asked his dad|8\u2717]( how\u2260 if)( he\u2260 gold) was[ not real gold|3\u2717]. He[ was very adventurous and|4\u2717]( a\u2260 heard)[ that his dream was going to be very|8\u2717][ a big storm was coming. He knew|8\u2717] was( a\u2260 magical) and he( was\u2260 wanted)[ to help. So he went over to|8\u2717] find[ out what it was. So, he|8\u2717][ if it was true. As he searched|8\u2717]( gold\u2260 himself).[\nOne day, the man found a|8\u2717][, oh no|3\u2717][ was too curious to resist.|6\u2717] no idea[ what to do, so he thought for|8\u2717][ to get back. \nLuckily|7\u2717]( make\u2260 get)[ the cheese without getting caught.\nThe|8\u2717].\nOne day, he( decided\u2260 was) walking[ in the forest and suddenly he heard a|8\u2717][ the park, when he saw something unusual|8\u2717][ forest when he saw something big and fat|8\u2717][. It was getting dark, and he|8\u2717][ it was very hot. Suddenly, he|8\u2717] saw a( big\u2260 small),( shiny\u2260 calm)( bird\u2260 river)[.\nAs Bob zoomed over the river|8\u2717] He[ was very curious|3\u2717][ in the trees and around|5\u2717] the water and[ the river was the perfect spot.|7\u2717]( saw\u2260 kept)( walking\u2260 watching)[ it. Then, he saw a|7\u2717] he",
+        "Once[ \u2047 a Time, there were two friends|8\u2717][ a time|2\u2713][, in a big stadium, there lived|8\u2717][ there was|2\u2713][ a big cave. In the cave,|8\u2717][ big mill. The mill was in a|8\u2717][ dog named Spot. Spot had four|7\u2717][ named Tim. He was a fearful boy|8\u2717][ Tim. He was an independent boy|7\u2717][. He had a toy that he loved|8\u2717][ He had a toy gun that he loved|8\u2717][ was a very honest boy. One day|8\u2717][ a very adventurous boy. He liked to|8\u2717][ in the yard with his toy hose.|8\u2717][ his toy car. He loved playing|7\u2717][ big toy|2\u2717][ car. He loved|4\u2717][. He loved playing with his car a|8\u2717][ the floor|2\u2713]. He[ was very|2\u2717] to make[ it go zoom all around his room.|8\u2717][ car go fast.|4\u2717][ go fast and make loud|5\u2717][ fast and make loud noises|5\u2717][ and slow, and he would make it|8\u2717][ and it had to stop very quick|7\u2717][ it only went slow. Tim was|7\u2717][ it was gloomy. The sky was gray|8\u2717][ sky was gloomy.|4\u2717]( was\u2260 seemed)( to\u2260 weak)[.\nTim felt sad|5\u2717][\nTim|2\u2717]( was\u2260 did) not[ have enough coal.\nThen, a|8\u2717]( fast\u2260 as) fast[ as he could.\n|5\u2717][ he could.\nThe boy|6\u2717][ could.|2\u2717] to.( Tim\u2260\n)Tim['s mom saw him and was very|8\u2717][s big brother, Sam, saw him|8\u2717][ big brother, Sam, saw him|7\u2717][ was not happy. She told|6\u2717] him[ and said, \"Tim,|6\u2713][ don'|2\u2717][ don't you|4\u2717]['t you|3\u2717]t[ we clean the rag? It looks sad|8\u2717][ play with the toy together instead?\"|8\u2717]( the\u2260 some)( wood\u2260 paper)[ with the scissors|3\u2717] make a",
+        "Once[ \u2047 a Time, there were two friends|8\u2717][ a time|2\u2713][, in a big stadium, there lived|8\u2717][ there was|2\u2713][ a big cave. In the cave,|8\u2717][ big mill. The mill was in a|8\u2717][. She wanted to bake something special.|8\u2717][ Lily. She had a pretty dress.|8\u2717][. She loved to sort her toys.|8\u2717][ She loved to sort her toys. She|8\u2717][ had a small toy that she loved to|8\u2717][ to wear her big red boots. One|8\u2717][ balance on one foot. She would do|8\u2717][. She had a notebook with many colors|8\u2717][. One day, she drew a picture|8\u2717][ One day, she drew a|6\u2713][ tight circle on the blackboard. She was|8\u2717] picture of a( big\u2260 cat)[. The cat was adorable|5\u2717]( She\u2260 The)[ cat was big and had a long tail|8\u2717][ was big and had a long tail.|8\u2717][ a big hat and a pretty bow.|8\u2717][ big hat and a pretty bow. She|8\u2717][, shiny hat with lots of colors.|8\u2717][. They looked so pretty and the|7\u2717][ a big smile.\n|5\u2717][ a big smile. The cat's|8\u2717][ big smile|2\u2717][, blue ribbon. Lucy put the hat|8\u2717][. Lily liked|3\u2717] Sue[ wanted to|2\u2717][ happy and could use her hat|6\u2717][ happy.\nSue|4\u2717][.\nBut when Sue took a bite|8\u2717][ her cake mix.\nSue's|8\u2717] picture[. She put the paper in and waited|8\u2717][\nLater, Sue went to|6\u2717][Later, Sue went|4\u2717]['s|2\u2717][ the boot to her mom. Her mom|8\u2717][ journal to her friend|4\u2717][ to her mom. Her mom liked the|8\u2717][ her mom. Her mom liked the picture|8\u2717] friend, Tom[. She said, \"Look at my|8\u2717][\n\"Look, Tom! I found|8\u2717][ said, \"Wow|4\u2713][, that's a nice candle!|8\u2717][ that's a nice candle! But|8\u2717][! That is so cool!|6\u2717] That is a fancy cat[. The cat|3\u2717]"
+      ],
+      "sample_rollouts_tau07": [
+        "One day, in a big nation, there lived a kind king. This king loved his people very much. He always tried to make them happy.\nOne day, the king found a big, lost cat. The cat was sad and scared.\nMax wanted to help the cat. He thought of a plan. He said, \"I will take you back to the wild.\" The bird, the bear, and the deer went back to the little king.\nOne day, the king met a nice cat. The cat was lost and sad. The king wanted to help the cat. So, the king let the cat play with them. The cat's owner was happy to see the bird and took care of it. Soon, the bird was not lost anymore. The bird and the girl played and the dog became best friends.",
+        "One day, a little girl named Sue was playing in her room. She had a big box of toys, but her favorite was a small, soft doll. The doll had a dress that was the same color as the princess. The princess did not want to share her toys, but the little girl was very nice.\nWhile her mom was away, Lily heard a loud noise outside. She looked out the window, and saw it was the insect talking! Lucy was very surprised. She did not know that her doll could talk.\nThe doll told Lily that it was a magic doll. It could make all her wishes come true.\nThe next day, Lily used the magic wand and wished to become big like her toy princess. The princess did not want to share her toys, but the little girl could not hear it. The flower felt sad and didn't understand why Lily was so mean.\nFrom that day on, the red doll and the little girl became best friends. They played together every day, and the little girl learned how",
+        "Once upon a time, in a small, safe house, there lived a happy family. They had a baby brother, Ben. Ben was an infant. The infant had a big sister named Sue. They liked to play together all day long.\nOne day, Ben and Lily had a fight. Ben wanted to play with the lumber, but Lily said, \"No, it's mine! You can't play with it. Go away!\"\nLily felt sad and hurt. She did not understand why the girl was so mean. She looked at Ben and said, \"Please, can I play with your marble? We can play together and have fun.\" Ben thought for a moment and said, \"I have an idea. Let's find a big box. You can use it to open and close things.\"\nBen and Lily went to look for a big box. They put the box near the door. They stood on the box and started to push it. Suddenly, the box opened! Tom and Max were very surprised. Inside"
+      ],
+      "verdict": {
+        "M1_zero_lm_tax": true,
+        "M1_nll_ratio_vs_s2": 0.9954348194963673,
+        "M2_hard_decoy_validity": true,
+        "M3_mixed_menu_and_null": false,
+        "M4_store_walk_and_rollout": false,
+        "M4_walk_ok": false,
+        "M4_gen_ok": false,
+        "all_pass": false
+      }
+    }
+  },
+  "eval_seconds": 307.8
+}

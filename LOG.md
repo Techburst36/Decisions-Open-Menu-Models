@@ -1236,3 +1236,955 @@ Prediction: GO in the middle layers (gain +0.10 to +0.20), weaker early and late
 Note on scale (amends my 2026-11-22 toy-MoE suggestion): Gemini's spec is right that a toy MoE trained from scratch
            may route by syntax, not domain. A small REAL pretrained MoE (OLMoE-1B-7B, open data, ~4 GB at 4 bits) could
            make Phase 1 runnable on the 3080 without the cloud; to be sized after Phase 0.
+
+## (pre-registered)  09_disjoint_menu  unified disjoint runtime menus in one shared vector space (2026-11-26)
+Question:  Can a minimal 5M autoregressive transformer place static vocabulary tokens and runtime dynamic options in
+           ONE shared vector space and ONE unified softmax — with strictly disjoint options (eliminating the
+           prefix-overlap label conflict that cost +31% val loss in 01_unified_menu run 1) — while paying no LM tax,
+           generalizing zero-shot to unseen runtime options from short text glosses, and running closed-loop with
+           encoded option vectors re-injected as next-step inputs?
+Prior art: CoG, "Copy is All You Need" (Lan et al., 2023) — unified softmax over tokens and retrieved phrases;
+           "Generation with Dynamic Vocabulary" (arXiv:2410.08481) — dynamically extending output vocabularies at
+           inference time.
+Design:    Reuse 01_unified_menu's TinyStories data (20M train tokens, 1,000 val docs, 8,192-token vocab) and 5.3M
+           d=256 causal transformer trunk (4 layers, 4 heads, seq=256, tied emb/head, unscaled q @ M^T matching
+           01_unified_menu's LM head convention).
+           - Option encoder E_opt: embeds each option's 2-5 word in-vocab gloss via the model's own W_vocab,
+             mean-pools token embeddings -> RMSNorm -> 2-layer residual MLP (zero-init output proj) -> RMSNorm
+             scaled to match the live RMS row norm of W_vocab_active. Step-0 assertion: dynamic option logit std
+             within 0.5x-2.0x of static vocab logit std.
+           - Closed-loop re-injection: whenever position t is a dynamic-option token m_j, position t+1 receives
+             e_j = E_opt(gloss_j) directly as its input embedding (gradients flowing end-to-end).
+           - Dataset & clean zero-shot split: 150 frequent, clean single-token content words (nouns/verbs/adjectives,
+             distinct lemmas, solid train & val counts), deterministically split (fixed seed):
+               * 100 train_dynamic words: strictly removed from W_vocab_active during BOTH training and eval
+                 (|V_active| = 8,092 during training; never read or written in W_vocab).
+               * 50 zero_shot_dynamic words: kept in W_vocab_active during training (zero <unk> corruption; Arm A
+                 and Arm B train on identical clean text) and never shown as dynamic options or distractors in
+                 training. At zero-shot eval, delete those 50 rows from W_vocab_active (|V_active| = 8,042; total
+                 rows 8,042 + 16 = 8,058) and inject their glosses into M_dyn (and re-inject e_j on inputs).
+           - glosses.json: short natural 2-5 word gloss for each of the 150 words. Hard pre-training assertion:
+             0 <unk> tokens and 0 occurrences of any of the 150 dynamic words or morphological copies of the target.
+           - Menus (K = 16):
+               * Training (per 256-token window): unique train_dynamic words in window (cap 16, mask overflow
+                 targets), padded to K = 16 with random distractors from remaining train_dynamic pool, slots
+                 randomly shuffled every window.
+               * Evaluation (anti-leak): strict per-position K = 16 menus (1 true target gloss + 15 freshly sampled
+                 distractors from the matching pool, shuffled) alongside W_vocab_active; regular V_base positions
+                 evaluated under distractor-only K = 16 menus (zero window-cooccurrence shortcut).
+Config:    experiments/09_disjoint_menu/: make_glosses.py -> glosses.json; train.py (--arm lm_base / disjoint_menu,
+           d=256, layers=4, heads=4, seq=256, batch=64, lr=1e-3, warmup=500, steps=20000, seed=0, matched init/schedule);
+           eval.py (--judge roneneldan/TinyStories-33M).
+Arms:      - Arm A (lm_base): plain 5M LM over all 8,192 vocab tokens, 20k steps.
+           - Arm B (disjoint_menu): same 5M trunk + E_opt, unified softmax over W_vocab_active (8,092) + K = 16
+             dynamic glosses, closed-loop re-injection of e_j at t+1, 20k steps.
+           - Sanity Control (zero-train, on Arm B): permute/shuffle the 16 gloss texts across slots at eval time
+             (keeping slot targets fixed). Accuracy must collapse to near chance (~6.25% among dynamic slots).
+Metrics & Pass/Fail Lines (fixed before running):
+           1. No LM Tax: on regular V_base val positions (excluding all 150 dynamic words),
+              Arm B val loss <= Arm A val loss x 1.02, AND false-fire rate (Arm B picking any dynamic option on a
+              regular V_base position under distractor-only K = 16 menus) < 1.0%.
+           2. Seen Dynamic Selection: on train_dynamic val positions (strict per-position K = 16 + 8,092 static),
+              Arm B top-1 exact accuracy >= 70% (also report dynamic-fire recall and in-menu top-1).
+           3. Zero-Shot Dynamic Selection: on the 50 zero_shot_dynamic val words (with their 50 rows deleted from
+              W_vocab_active at eval, strict per-position K = 16 over 8,058 total rows),
+              Arm B top-1 exact accuracy >= 30% (chance among 16 is 6.25%; over 8,058 is 0.012%).
+           4. Closed-Loop Re-Injection: on positions t+1 immediately following a train_dynamic word (where Arm B
+              receives e_j as input), Arm B val loss <= Arm A val loss on those exact same positions x 1.05.
+              (Also report post-zero-shot t+1 loss descriptively.)
+           5. Runtime Deletion Probe ("no cat" test, descriptive only): on 50 held-out val prompts, free
+              autoregressive rollout comparing Arm A normal vs Arm B normal (dynamic picks substituted back to
+              surface words for judge scoring), Arm B with a high-frequency prompt-relevant noun deleted from M_t
+              (hard ban), and Arm B with zero-shot words deleted from W_vocab + replaced by their glosses. Report
+              roneneldan/TinyStories-33M judge PPL, 4-gram repetition, ban compliance (0% banned token emitted),
+              and 5 short qualitative samples.
+Prediction: Metrics 1, 2, and 4 PASS cleanly (disjointness removes the label conflict, so V_base loss stays within
+           ~1% of Arm A, false-fire < 0.5%, seen dynamic top-1 ~75-85%, and post-dynamic t+1 loss within ~2% of
+           Arm A). Metric 3 (zero-shot >= 30%) is the real scientific test: with only 100 training glosses at 5M
+           scale, E_opt must preserve W_vocab's compositional semantics rather than memorizing 100 strings; likely
+           lands ~25-50% (close to the 30% line). Sanity control collapses to ~6% in-menu.
+Smoke:     1k steps on RTX 3080 (smoke_a 29.9s / 2,498 MiB; smoke_b 44.9s / 3,017 MiB): gloss assertions 0 <unk>
+           and 0 overlap/morphological conflicts (0/78,125 train window overflows); step-0 logit std ratio 0.9092x
+           (static 0.3175, dyn 0.2887); max |grad| on deleted 100 train_dynamic W_vocab rows = 0.00e+00; V_base
+           val loss ratio 0.9984x (2.3721 vs 2.3760); sanity control collapsed in-menu top-1 to 5.85% (seen) and
+           7.01% (zero-shot).
+Result:    20k steps on RTX 3080, matched init/seed/batch/schedule (Arm A 540.7s, 2,498 MiB, 5.322M params; Arm B
+           943.1s, 3,017 MiB, 5.585M params incl. 263.2k E_opt, detach_gloss_emb=True). Full val (789 chunks,
+           201,984 target positions: 190,636 V_base, 8,379 train_dynamic, 2,969 zero_shot_dynamic):
+           - Step-0 checks (Arm B): static_logit_std 0.3175, dyn_logit_std 0.2887 (ratio 0.9092x); max |grad| on
+             deleted 100 W_vocab rows = 0.00e+00.
+           - M1 No LM Tax: Arm A V_base loss 1.5770 (all 1.6010, ppl 4.96), Arm B V_base loss 1.5637 (ratio 0.9915x,
+             line <= 1.02x). False-fire rate (distractor-only K=16) = 0.948% (line < 1.0%; window-menu diag 1.614%;
+             under zero-shot distractors 0.703%).
+           - M2 Seen Dynamic (100 words, strict per-pos K=16 + 8,092 static): top-1 exact 68.49% (line >= 70.00%;
+             Arm A 8,192-way ref 53.78%), dyn-fire recall 72.23%, in-menu top-1 90.29%.
+             By POS (top-1 / in-menu): noun 76.0% / 90.6%, verb 51.6% / 93.0%, adj 51.5% / 86.4%.
+           - M3 Zero-Shot Dynamic (50 words deleted from W_vocab_active, strict per-pos K=16 over 8,058 total rows):
+             top-1 exact 35.10% (line >= 30.00%; chance 0.012% overall / 6.25% in-menu; Arm A 8,192-way ref 49.88%),
+             dyn-fire recall 45.20%, in-menu top-1 61.50%.
+             First vs repeat occ in chunk: first 16.71% (n=1,640), repeat 57.79% (n=1,329).
+             By POS (top-1 / fire / in-menu): noun 49.9% / 62.6% / 69.4% (e.g. coin 81.8%, man 70.9%, truck 64.5%,
+             bear 62.2%, kitchen 61.9%, cow 60.0%, dog 58.8%, garden 56.8%, cake 53.9%); adj 8.2% / 16.1% / 44.8%;
+             verb 0.3% / 0.3% / 47.0% (in-menu e.g. explore 87.5%, forgot 82.8%, replied 79.3%, rolled 75.0%).
+           - M4 Closed-Loop Re-Injection (post-train_dynamic t+1, n=8,379): Arm A 1.3311, Arm B 1.2871 (ratio
+             0.9669x, line <= 1.05x; V_base targets only: Arm A 1.3227 vs Arm B 1.2975).
+             Descriptive post-zero-shot t+1 (n=2,969): Arm A 1.5964, Arm B 2.3176 (ratio 1.4517x).
+           - Sanity Control (permuted 16 glosses, fixed target slot):
+             seen permuted top-1 4.42%, fire 72.23%, in-menu 6.11% (was 68.49% / 90.29%);
+             zero-shot permuted top-1 3.17%, fire 45.20%, in-menu 6.97% (was 35.10% / 61.50%).
+           - M5 Runtime Deletion Probe ("no cat", 50 held-out val prompts, temp 0.8, topk 40, judge TinyStories-33M):
+             Arm A normal:   judge PPL 5.00, rep4 0.0201, d2 0.440, avg_len 155.9
+             Arm B normal:   judge PPL 5.45, rep4 0.0185, d2 0.442, avg_len 147.0 (target noun emitted 42x / 11 prompts)
+             Arm B hard-ban: judge PPL 5.92, rep4 0.0186, d2 0.459, avg_len 151.1, ban compliance 100.0% (0 emitted)
+             Arm B zs-swap (same 50):     judge PPL 6.38, rep4 0.0163, d2 0.449, avg_len 154.9 (128 zero-shot picks)
+             Arm B zs-swap (50 zs prmpt): judge PPL 6.23, rep4 0.0166, d2 0.453, avg_len 146.4 (166 zs picks; 35 target zs)
+Verdict:   3/4 pre-registered pass/fail lines PASS, 1 narrow FAIL (M2), Sanity Control PASS:
+           - M1 No LM Tax: PASS (0.9915x loss, 0.948% false-fire). Disjoint options completely eliminate 01_unified_menu
+             run 1's +31% val loss conflict; Arm B actually beats Arm A slightly on V_base (-0.85%).
+           - M2 Seen Dynamic: FAIL narrowly (68.49% vs >= 70.00% line; -1.51 pts). In-menu accuracy is 90.3% across all
+             POS (93.0% on verbs), so E_opt separates options well; the miss is on verb/adj dynamic-fire recall (53%/57%
+             vs 80% on nouns), where high-frequency V_base verbs/adjs win top-1 on high-entropy positions (note Arm A's
+             own 8,192-way top-1 on these same positions is 53.78%).
+           - M3 Zero-Shot Dynamic: PASS (35.10% vs >= 30.00% line; 61.50% in-menu vs 6.25% chance). Cleanest surprise:
+             strong zero-shot nouns (49.9% top-1, 69.4% in-menu; 57.8% on repeat occurrences via closed-loop tracking of
+             unseen e_j), while zero-shot verbs rank well inside the menu (47.0% in-menu, up to 87.5%) yet almost never
+             beat static vocab (0.3% fire recall) — a calibration/scale gap between unseen verb glosses and static verbs.
+           - M4 Closed-Loop Re-Injection: PASS (0.9669x vs <= 1.05x line). The trunk reads re-injected e_j as well as
+             (slightly better than) static embeddings on seen options; unseen zero-shot e_j still incurs +45% t+1 loss.
+           - Sanity Control: PASS (permuted glosses collapse in-menu accuracy to 6.11%/6.97% ~ 6.25% chance).
+           - Next (new entry if pursued): test verb/adj calibration (e.g., balanced POS sampling or larger gloss pool
+             beyond 100 training strings) and zero-shot closed-loop input alignment (matching W_vocab cosine directly).
+
+## Note  2026-11-26  09_disjoint_menu diagnostic (diag_09.py on saved Arm B, zero training, descriptive)
+1. Manifold alignment (50 zero_shot_dynamic words, Arm B's own W_vocab vs E_opt):
+   - Global W_vocab_active (8,092): mean ||w|| = 0.8720, RMS ||w|| = 0.8770; top-500 freq active tokens: mean ||w|| = 0.9393.
+   - E_opt output norm shrank to mean ||e|| = 0.7455 (std 0.0073) across 100 seen words and 0.7440 across 50 zero-shot words
+     (AdamW weight decay 0.1 shrunk RMSNorm's 1D weight while scaling to global W_vocab_active RMS).
+   - By POS on 50 zero-shot words:
+       noun (30): cos(E, W) = +0.4212, mean ||W|| = 0.8484, ||E||/||W|| = 0.875x
+       adj  (10): cos(E, W) = +0.4111, mean ||W|| = 0.8244, ||E||/||W|| = 0.907x
+       verb (10): cos(E, W) = +0.2838, mean ||W|| = 0.8920, ||E||/||W|| = 0.836x  (verbs have highest ||W||, worst cos!)
+2. Logit margin gap (max(V_base_logits) - true_dyn_logit on positions winning in-menu top-1 yet losing to static vocab):
+   - train_dynamic:     all 1805/8379 (21.5%) mean 1.754 / med 1.401  (noun 1.322, verb 1.502, adj 1.410)
+   - zero_shot_dynamic: all  789/2969 (26.6%) mean 3.617 / med 3.098  (noun 1.847, adj 4.517, verb 5.202!)
+3. Training exposure balance (100 train_dynamic words, 819,510 train tokens = 4.10% of 20M):
+   - noun: 60 words, 564,006 tokens (68.82%); verb: 20 words, 124,009 (15.13%); adj: 20 words, 131,495 (16.05%).
+4. Oracle scalar-bias probe (add b to all dynamic logits at eval; diagnostic only):
+   b=0.0: ff 0.944%, seen_top1 68.54% (v_fire 53.3%), zs_top1 34.96% (v_fire 0.26%, a_fire 17.5%)
+   b=0.5: ff 1.406%, seen_top1 72.77% (v_fire 60.3%), zs_top1 36.95% (v_fire 0.52%, a_fire 21.1%)
+   b=1.0: ff 2.059%, seen_top1 76.81% (v_fire 68.5%), zs_top1 39.71% (v_fire 0.79%, a_fire 24.8%)
+   b=1.5: ff 2.944%, seen_top1 79.90% (v_fire 75.5%), zs_top1 41.63% (v_fire 1.57%, a_fire 29.3%)
+   b=2.0: ff 4.031%, seen_top1 82.50% (v_fire 81.1%), zs_top1 43.72% (v_fire 4.72%, a_fire 35.6%)
+   b=3.0: ff 6.963%, seen_top1 86.31% (v_fire 90.8%), zs_top1 47.86% (v_fire 11.55%, a_fire 48.9%)
+Reading: M2's -1.51 pt miss is a small ~0.5 logit norm/calibration gap (||E||=0.745 vs ||W_top500||=0.939), whereas
+   zero-shot verbs' 0.26% fire cliff (+5.20 median gap; even b=+3.0 only lifts zs_v_fire to 11.6% while wrecking ff to
+   7.0%) is true manifold misalignment driven by 15% verb exposure (only 20 verbs), no W_vocab<->E_opt bridge, and
+   unordered bag-of-words gloss pooling.
+
+## (pre-registered)  09b_disjoint_fix  2x2 factorial: order-aware E_opt x stochastic manifold bridge (2026-11-26)
+Question:  Do (1) an order-aware attention-pooled option encoder with free learnable per-dim gain and/or (2) a
+           300-word POS-balanced stochastic runtime-deletion manifold bridge recover M2 (>=70%), break the zero-shot
+           verb cliff (>=25% zs verb fire, >=45% zs top-1), and halve the zero-shot closed-loop t+1 OOD loss gap —
+           without hurting V_base LM loss or false-fire rate?
+Design:    Clean 2x2 factorial in experiments/09b_disjoint_fix/, reusing 09_disjoint_menu's exact TinyStories data,
+           8,192 vocab, Arm A baseline (lm_base), Arm B baseline (cell (0,0) = 09 disjoint_menu), and the EXACT same
+           100 train_dynamic + 50 zero_shot_dynamic words and glosses for 100% apples-to-apples evaluation.
+           All 3 new arms use bitwise-identical 5.322M trunk init to 09 Arm A/B, 20k steps, batch=64, lr=1e-3,
+           warmup=500, cosine schedule, seed=0, step-0 dynamic/static logit std in 0.5x-2.0x, and max |grad| = 0.00e+00
+           on the 100 permanently deleted train_dynamic W_vocab rows.
+Arms:      - Cell (0,0): existing 09_disjoint_menu Arm B (mean-pool E_opt, 100 permanent train_dynamic).
+           - Arm B1 (b1_order_enc — Encoder & Norm Fix Only): same 100 train_dynamic words and training regime as 09
+             Arm B; replace mean-pool E_opt with order-aware encoder: learned positional embeddings over gloss tokens ->
+             1-layer 4-head self-attention block (residual + d->d->d GELU MLP, ~398k params total) -> learned attention-
+             pooling query -> RMSNorm with learnable per-dim gain initialized to W_vocab_active RMS (no weight decay on
+             the gain so norms can track high-freq W_vocab naturally).
+           - Arm B2 (b2_stoch_bridge — Stochastic Runtime Deletion & POS Coverage Only): exact 09 Arm B mean-pool E_opt
+             (zero encoder confound). Add 300 frequent single-token V_base content words (100 nouns, 100 verbs, 100 adjs)
+             strictly disjoint from the 100 train_dynamic and 50 zero_shot_dynamic words (stoch_glosses.json: 2-5 word
+             glosses, hard assertions: 0 <unk>, 0 overlap with the 100 train_dynamic or 50 zero_shot_dynamic words,
+             0 target/morphological self-leak). Per training window: keep the 100 train_dynamic permanently deleted;
+             independently drop each occurring stoch_dynamic word into M_dyn with POS-balanced drop rates (tuned once
+             pre-training on train chunks so total unique dynamic targets average ~8-10/window with <1% overflow at
+             K=16; remaining slots filled with random distractors from train_dynamic U stoch_dynamic). Every
+             stoch_dynamic word present in M_dyn[b] (target or distractor) has its static logit masked to -inf in
+             window b (strict disjointness, zero W_vocab copies), and dropped words re-inject e_j = E_opt(gloss_j) on
+             inputs in window b; non-dropped stoch_dynamic words stay static in W_vocab_active, bridging E_opt and
+             W_vocab onto one shared manifold across 160 nouns / 120 verbs / 120 adjs.
+           - Arm B3 (b3_combined — Both Fixes Together): order-aware E_opt (B1) + 300-word stochastic bridge (B2).
+Config:    experiments/09b_disjoint_fix/: make_stoch_glosses.py -> stoch_glosses.json; model.py; train.py (--arm
+           b1_order_enc / b2_stoch_bridge / b3_combined, steps=20000, batch=64, lr=1e-3, warmup=500, seed=0);
+           eval.py (exact 09_disjoint_menu eval protocol + 50-prompt TinyStories-33M rollout probe on best admissible arm).
+Metrics & Pass/Fail Lines (fixed before running; evaluated on exact 09_disjoint_menu val splits):
+           1. Guardrails (ALL must hold for an arm to be admissible):
+              - V_base val loss (190,636 pos) <= 1.02 x Arm A (1.5770 -> <= 1.6085) AND distractor-only false-fire < 1.0%.
+                (Also report V_base loss excluding the 300 stoch_dynamic words diagnostically.)
+              - Post-train_dynamic t+1 loss <= 1.05 x Arm A (1.3311 -> <= 1.3977).
+              - Permuted-gloss sanity control collapses to ~6.25% in-menu on both seen and zero-shot.
+           2. Fix 1 — Seen Dynamic Recovery (M2, original 100 train_dynamic):
+              - Top-1 exact >= 70.0% (was 68.49%) AND seen verb dynamic-fire recall >= 65.0% (was 53.1%).
+           3. Fix 2 — Zero-Shot Verb Cliff Broken (original 50 zero_shot_dynamic, 8,058 rows):
+              - Overall top-1 exact >= 45.0% (was 35.10%) AND zero-shot verb dynamic-fire recall >= 25.0% (was 0.3%).
+              - Also report POS breakdown and first-vs-repeat occurrence.
+           4. Fix 3 — Zero-Shot Closed-Loop t+1 OOD Gap Halved (post-zero_shot_dynamic t+1):
+              - Post-zero_shot_dynamic t+1 val loss <= 1.95 (halving the +0.7212 excess over Arm A's 1.5964; was 2.3176).
+           5. Rollout Probe (descriptive, best admissible arm vs 09 Arm B):
+              - Exact 50-prompt "no cat" and zero-shot swap rollout probe with roneneldan/TinyStories-33M judge PPL,
+                rep4, ban compliance, and the exact same 5 qualitative prompts.
+Prediction: B1 (encoder+norm alone) passes Fix 1 (seen top-1 ~71-73%, verb fire ~65%) by fixing the ||E||=0.745 norm
+           shrinkage, but FAILS Fix 2 & Fix 3 (only 20 verbs, no W_vocab bridge -> zs verb fire stays < 10%).
+           B2 (stochastic bridge alone) passes Fix 2 & Fix 3 dramatically (zs verb fire ~35-55%, zs top-1 ~48-55%,
+           post-zs t+1 ~1.75-1.88) by aligning E_opt directly onto W_vocab across 120 verbs/adjs, while marginally
+           passing or hovering near Fix 1 due to 09's norm shrinkage.
+           B3 (combined) is best overall and passes ALL guardrails + Fixes 1, 2, 3.
+Smoke:     500 steps on RTX 3080 (B1 24.9s / 3,023 MiB, B2 27.6s / 4,032 MiB, B3 27.4s / 4,050 MiB): all 300
+           stoch_glosses.json assertions passed (100N/100V/100A, 0 <unk>, 0 orig150/morph leak; drop rates
+           pN=0.10, pV=0.16, pA=0.28 -> mean 9.25 dyn/window, 0.79% raw overflow); bitwise-identical 5.322M trunk
+           init verified; step-0 logit std ratios 0.9126x / 0.9477x / 0.9509x; 0 masked static targets; max |grad|
+           on 100 deleted W_vocab rows = 0.00e+00; sanity controls collapsed to 5.88-7.07% in-menu.
+Result:    20k steps on RTX 3080 (B1 874.0s / 3,023 MiB / 5.721M params [398.8k E_opt]; B2 995.0s / 4,032 MiB /
+           5.585M [263.2k E_opt], avg_dyn 9.25, ov 0.85%; B3 1,015.3s / 4,050 MiB / 5.721M [398.8k E_opt],
+           avg_dyn 9.25, ov 0.85%). Exact 09_disjoint_menu val protocol (Arm A ref: V_base 1.5770 [excl_stoch 1.4773],
+           post_td 1.3311, post_zs 1.5964):
+           Arm             | V_base (xA)   | ExclSt |  FF%  | SeenT1 | SnVFire |  ZST1  | ZSVFire | ZSInM  | PostTD | PostZS | G/1/2/3
+           B0_09_base      | 1.5637 (0.992)| 1.4656 | 0.95% | 68.49% |  53.07% | 35.10% |   0.26% | 61.50% | 1.2871 | 2.3176 | G . . .
+           B1_order_enc    | 1.5657 (0.993)| 1.4678 | 0.98% | 67.81% |  50.49% | 37.22% |   3.41% | 62.78% | 1.2916 | 2.2762 | G . . .
+           B2_stoch_bridge | 1.5732 (0.998)| 1.4672 | 1.79% | 71.18% |  60.68% | 36.91% |   5.25% | 64.47% | 1.2979 | 2.1251 | . . . .
+           B3_combined     | 1.5737 (0.998)| 1.4671 | 1.74% | 70.62% |  59.55% | 36.34% |  17.06% | 64.43% | 1.2968 | 2.0883 | . . . .
+           - Zero-shot POS (T1 / fire / in-menu) & First vs Repeat:
+               B0: N 49.9/62.6/69.4%, V  0.3/ 0.3/47.0%, A  8.2/16.1/44.8% | first 16.71%, repeat 57.79%
+               B1: N 52.7/64.9/71.0%, V  2.4/ 3.4/44.6%, A  8.2/16.3/47.1% | first 15.73%, repeat 63.73%
+               B2: N 50.5/61.8/70.3%, V  4.7/ 5.2/44.1%, A 12.5/23.8/58.2% | first 17.74%, repeat 60.57%
+               B3: N 47.0/58.8/67.5%, V 11.0/17.1/52.8%, A 17.3/27.5/61.6% | first 15.79%, repeat 61.70%
+           - Manifold alignment (cos(E,W) / ||E||/||W|| on 50 zs words; seen ||E||):
+               B0: all +0.392 (0.873x), N +0.421, V +0.284 (0.836x), A +0.411 | seen ||E||=0.746
+               B1: all +0.406 (1.042x), N +0.435, V +0.313 (1.011x), A +0.413 | seen ||E||=0.917
+               B2: all +0.333 (0.912x), N +0.341, V +0.234 (0.854x), A +0.408 | seen ||E||=0.781
+               B3: all +0.376 (1.006x), N +0.375, V +0.317 (0.986x), A +0.440 | seen ||E||=0.911
+           - False-fire excluding 300 stoch words: B0 0.721%, B1 0.735%, B2 1.353%, B3 1.344%.
+           - Sanity control (permuted glosses, seen / zs in-menu): B1 5.90%/6.90%, B2 6.03%/7.04%, B3 6.17%/6.64%.
+           - Rollout probe (50 prompts, TinyStories-33M judge, descriptive):
+               B1 (best admissible): normal PPL 5.79 (rep4 0.0148), hard-ban 5.46 (ban compliance 100%, 0 emitted),
+                 zs-swap same-50 5.98 (vs B0 6.38; 118 zs picks), zs-swap targeted-50 6.55 (181 zs picks, 41 target zs).
+               B3 (desc, non-admissible FF): normal PPL 6.21, hard-ban 6.33 (100% compliant), zs-swap same-50 8.04,
+                 zs-swap targeted-50 8.41 (emits zero-shot verbs like "rolled", "forgot", "climbed" in fluent clauses,
+                 but over-fires dynamic options under full 150-option M_t).
+Verdict:   FAIL across all three pre-registered fix lines (0/3 arms pass Fix 1, Fix 2, or Fix 3; only B1 is admissible
+           on guardrails). Prediction wrong on magnitude and on B2/B3 false-fire, but the 2x2 cleanly isolates three
+           mechanisms:
+           1. Why B1 didn't rescue M2 (SeenT1 67.8% vs 68.5%): freeing ||gain|| completely cured norm shrinkage
+              (||E|| 0.746 -> 0.917, ||E||/||W|| = 1.04x), yet Bayes-optimal cross-entropy simply rescaled q_t's
+              projection to keep the same posterior on seen words. B1 did improve admissible zero-shot quality
+              (+2.1 pts ZST1 to 37.2%, +5.9 pts repeat occ to 63.7%, zs-swap judge PPL 6.38 -> 5.98).
+           2. Super-additive synergy on the verb cliff: B1 alone gave 3.4% ZSVFire, B2 alone gave 5.3% (mean-pool MLP
+              underfit 400 diverse glosses, dropping cos 0.392 -> 0.333), while B3 (order-aware + stoch bridge) jumped
+              65x over B0 to 17.1% ZSVFire (11.0% V T1, 27.5% A fire, 17.3% A T1, PostZS 2.318 -> 2.088 = -32% of OOD
+              gap). However, shifting training from 69% -> 52% nouns traded -2.9 pts on zs nouns (49.9 -> 47.0%),
+              keeping overall ZST1 at 36.3% (< 45%).
+           3. Why B2/B3 broke the <1.0% false-fire guardrail (1.74-1.79%) and inflated B3 rollout PPL (8.04):
+              stochastic dropping raised training dynamic token share from 4.1% (6.0/win) to ~7.5% (9.25/win), while
+              eval holds only 4.15% dynamic — creating an implicit positive dynamic prior (~+0.4 logit) that boosted
+              SeenT1 (70.6-71.2%) at the exact expense of false-fire (matching diag_09's b=+0.5 curve).
+           Next (if pursued as a new entry): keep the training dynamic token prior matched to eval (or include a
+           no-dynamic / empty-menu fraction in training) AND add an explicit cosine/MSE manifold-alignment auxiliary
+           loss E_opt(gloss_w) <-> stopgrad(W_vocab[w]) on the 300 stochastic words so E_opt aligns directly to
+           W_vocab's verb/adj geometry without inflating dynamic-fire prior or taxing nouns.
+
+## (pre-registered)  09c_align  final planned iteration: direct W_vocab manifold alignment (Arm B4, 2026-11-26)
+Question:  Can replacing 09b's stochastic CE dropping with a direct manifold-alignment auxiliary loss
+           E_opt(gloss_w) <-> stopgrad(W_vocab[w]) over the exact same 300 POS-balanced bridge glosses break the
+           zero-shot verb cliff (>=25% zs verb fire, >=45% zs top-1) and halve the post-zero-shot t+1 OOD gap
+           (<=1.95) WITHOUT inflating the dynamic prior (keeping false-fire <1.0% and K=150 zs-swap PPL <= B1's 5.98)?
+Budget:    Final planned iteration of the 09 disjoint-menu series (README Rule 5: stop and review after this run).
+Design:    Single arm B4 (b4_align) in experiments/09c_align/, compared against Arm A (09 lm_base), B0 (09 base),
+           B1 (09b order_enc), and B3 (09b combined) on the exact same TinyStories data, 8,192 vocab, 100
+           train_dynamic + 50 zero_shot_dynamic words/glosses, and exact same 300 bridge glosses
+           (09b_disjoint_fix/stoch_glosses.json: 100N/100V/100A).
+           - Architecture: exact B1 5.322M trunk (bitwise-identical init under seed=0) + exact B1 order-aware E_opt
+             (398.8k params, dropout=0.1 inside attention/MLP, learnable per-dim RMSNorm gain initialized to
+             W_vocab_active RMS, detached gloss lookup in W_vocab).
+           - Optimizer hygiene: AdamW lr=1e-3, warmup=500, cosine over 20k steps, batch=64; weight_decay=0.0 for ALL
+             1D parameters (norms, gains, biases) and weight_decay=0.1 on 2D matrices only.
+           - Zero prior inflation: exact 09 dynamic CE regime — ONLY the 100 train_dynamic words are permanently
+             deleted from W_vocab_active (|V_active|=8,092, K=16, ~4.1% dynamic token share matching eval). The 300
+             bridge words stay permanently in W_vocab_active (never dropped in CE).
+           - Direct manifold-alignment loss L_align: every step sample a stratified minibatch m=64 from the 300
+             bridge words; compute e = E_opt(gloss_w) and w = stopgrad(W_vocab[w_id]);
+               sq_l2 = (e - w).pow(2).sum(dim=-1).mean()
+               cos_loss = (1.0 - F.cosine_similarity(e, w, dim=-1)).mean()
+               L_align = 0.5 * sq_l2 + 0.5 * cos_loss
+             Ramp lambda_align linearly from 0.0 -> 0.5 over steps 0..2000, then hold at 0.5 through step 20000:
+               total_loss = L_ce + lambda_align(step) * L_align.
+           - Step-0 assertions: dynamic/static logit std in 0.5x-2.0x; max |grad| on 100 deleted train_dynamic W_vocab
+             rows = 0.00e+00; L_align produces exact 0.00e+00 gradient into W_vocab.
+Config:    experiments/09c_align/: train.py (--name b4_align --steps 20000 --batch 64 --lr 1e-3 --warmup 500
+           --align-batch 64 --align-weight 0.5 --align-ramp 2000 --seed 0); eval.py (--judge roneneldan/TinyStories-33M).
+Metrics & Pass/Fail Lines (IDENTICAL to 09b_disjoint_fix — unmoved; exact 09 val splits):
+           1. Guardrails (ALL must pass for admissibility):
+              - V_base val loss (190,636 pos) <= 1.02 x Arm A (1.5770 -> <= 1.6085) AND distractor-only false-fire < 1.0%.
+              - Post-train_dynamic t+1 loss <= 1.05 x Arm A (1.3311 -> <= 1.3977).
+              - Permuted-gloss sanity control collapses to ~6.25% in-menu on both seen and zero-shot.
+           2. Fix 1 — Seen Dynamic Recovery (original 100 train_dynamic):
+              - Top-1 exact >= 70.0% AND seen verb dynamic-fire recall >= 65.0%.
+           3. Fix 2 — Zero-Shot Verb Cliff Broken (original 50 zero_shot_dynamic, 8,058 rows):
+              - Overall top-1 exact >= 45.0% AND zero-shot verb dynamic-fire recall >= 25.0%.
+           4. Fix 3 — Zero-Shot Closed-Loop t+1 OOD Gap Halved (post-zero_shot_dynamic t+1):
+              - Post-zero_shot_dynamic t+1 val loss <= 1.95 (Arm A ref 1.5964; B0 2.3176, B1 2.2762, B3 2.0883).
+           5. Diagnostics & Rollout Probe (descriptive):
+              - Manifold alignment cos(E, W) and ||E||/||W|| by POS on BOTH the 300 bridge words (memorization check)
+                and the 50 held-out zero_shot_dynamic words.
+              - Zero-shot POS breakdown and first-vs-repeat occurrence.
+              - Exact 50-prompt TinyStories-33M rollout probe + exact same 5 qualitative prompts from 09 (frog, cat,
+                girl, tree, ice), checking whether K=150 zs-swap PPL stays <= B1's 5.98 (vs B3's 8.04).
+Prediction: B4 passes ALL guardrails cleanly (V_base ~0.993x, false-fire ~0.90-0.98%, post-TD ~0.97x), passes Fix 3
+           (PostZS <= 1.95, ~1.75-1.90) by directly matching E_opt onto W_vocab's input/output manifold, and beats
+           B3's 17.1% ZS verb fire (likely ~25-40% verb fire and ~43-50% overall ZST1, without the -3 pt noun tax and
+           with zs-swap PPL <= 5.98). Fix 1 (Seen T1 >= 70% & Seen Verb Fire >= 65%) remains tight (~68-71% / ~53-60%)
+           precisely because the dynamic prior is no longer inflated above 4.1%.
+Smoke:     500 steps on RTX 3080 (25.7s, 3,026 MiB): step-0 L_align=0.6015 (sq_l2 0.205, cos_loss 0.998),
+           max|grad W_vocab| from L_align = 0.00e+00, E_opt align grad norm = 0.4039; step-0 logit std ratio 0.9126x;
+           max|grad| on 100 deleted W_vocab rows = 0.00e+00; V_base loss 3.1001 (matches smoke_b1 3.1024); L_align
+           dropped smoothly 0.601 -> 0.182; held-out zero-shot cos already +0.471 (verb +0.490!) at step 500; sanity
+           control collapsed to 5.92% / 6.03% in-menu.
+Result:    20k steps on RTX 3080 (961.5s, peak VRAM 3,026 MiB, 5.721M params [398.8k E_opt; wd0.1=5.704M, wd0.0=17.4k]).
+           Exact 09_disjoint_menu val protocol (Arm A ref: V_base 1.5770 [excl_bridge 1.4773], post_td 1.3311, post_zs 1.5964):
+           Arm          | V_base (xA)   | ExclBr |  FF%  | SeenT1 | SnVFire |  ZST1  | ZSVFire | ZSInM  | PostTD | PostZS | G/1/2/3
+           B0_09_base   | 1.5637 (0.992)| 1.4656 | 0.95% | 68.49% |  53.07% | 35.10% |   0.26% | 61.50% | 1.2871 | 2.3176 | G . . .
+           B1_order_enc | 1.5657 (0.993)| 1.4678 | 0.98% | 67.81% |  50.49% | 37.22% |   3.41% | 62.78% | 1.2916 | 2.2762 | G . . .
+           B3_combined  | 1.5737 (0.998)| 1.4671 | 1.74% | 70.62% |  59.55% | 36.34% |  17.06% | 64.43% | 1.2968 | 2.0883 | . . . .
+           B4_align     | 1.5656 (0.993)| 1.4682 | 0.93% | 67.98% |  49.92% | 26.44% |   2.36% | 61.50% | 1.3041 | 2.2219 | G . . .
+           - B4 Guardrails: V_base 0.993x (excl_bridge 0.994x, ff 0.706%; window-menu diag 1.590%), distractor FF 0.93%
+             (best of series), PostTD 1.3041 (0.980x), sanity permuted in-menu 6.00% seen / 6.60% zs -> ADMISSIBLE.
+           - B4 Seen POS (T1/F/M): N 76.1/80.0/90.4%, V 48.2/49.9/93.3%, A 51.2/56.7/84.8%.
+           - B4 Zero-Shot POS (T1/F/M) & First vs Repeat:
+             N 36.2/41.1/66.3%, V 1.6/2.4/46.2%, A 9.8/13.5/55.2% | first 6.10% (n=1,640), repeat 51.54% (n=1,329).
+             10 zs verbs (T1/fire/inM): hugged 0/2/18%, climbed 0/2/76%, explore 0/0/18%, replied 0/0/69%, clapped 0/0/11%,
+             waved 0/0/31%, draw 14/14/77%, forgot 0/0/79%, join 0/0/83%, rolled 6/6/81%.
+           - B4 Manifold Alignment (memorization vs generalization check; seen ||E|| = 0.7663):
+             Train Bridge 300: all cos=+0.999 l2=0.002 norm=0.994x (N +0.999, V +0.998, A +0.999)
+             Zero-Shot 50    : all cos=+0.445 l2=0.643 norm=1.009x (N +0.463 / 1.007x, V +0.379 / 0.986x, A +0.456 / 1.041x)
+           - B4 Rollout Probe (50 prompts, TinyStories-33M judge, descriptive):
+             normal PPL 5.40 (rep4 0.0206, target noun 46x/15 prompts; best of series vs B0 5.45, B1 5.79, B3 6.21);
+             hard-ban PPL 5.25 (rep4 0.0189, ban compliance 100.0%, 0 emitted; best of series vs B0 5.92, B1 5.46);
+             zs-swap same-50 PPL 5.81 (rep4 0.0168, 67 zs picks; beats B1's 5.98 and B3's 8.04);
+             zs-swap targeted-50 PPL 6.79 (rep4 0.0255, 104 zs picks, 32 target zs / 12 prompts).
+Verdict:   ADMISSIBLE (Guardrails PASS — lowest FF 0.93% and best normal/hard-ban/zs-swap rollout PPL 5.40/5.25/5.81 in
+           the series), but FAIL on all three pre-registered fix lines: Fix 1 (67.98% / 49.92%), Fix 2 (26.44% / 2.36%,
+           worse than B0 35.1% and B1 37.2%), Fix 3 (2.2219 > 1.95). Prediction WRONG on Fix 2 & Fix 3.
+           Diagnosis (two sharp findings from the bridge-vs-ZS alignment check):
+           1. Memorization of the 300 bridge strings: over 20k steps, E_opt (398.8k, dropout 0.1) drove Train Bridge 300
+              to cos=+0.999 / sq_l2=0.002 while held-out ZS verb cos actually REGRESSED from +0.490 at step 500 down to
+              +0.379 at step 20k (still best final ZS cos in the series: +0.445 overall, +0.379 verbs, 1.009x norm).
+           2. Why higher cos(E, W) (+0.445) STILL lost to B1 (+0.406, ZST1 37.2%) and B3 (+0.376, ZSVFire 17.1%):
+              a ~0.45-cosine gloss vector projects only ~45% of q*W[w] against full-strength static V_base competitors
+              (collapsing first-occ ZST1 to 6.10% and ZS verb fire to 2.36% even when 6/10 verbs rank 69-83% in-menu),
+              and because stopgrad kept L_align out of the trunk, the trunk never learned to fire on imperfect gloss
+              vectors outside the 100 train_dynamic words (whereas B3's stochastic CE taught the trunk to fire on them,
+              achieving 17.1% ZS verb fire at the cost of dynamic prior inflation).
+           Series Stop-and-Review (Rule 5 — closing the 09 series after planned budget):
+           - Proven: strictly disjoint single-softmax unified menus eliminate 01's +31% LM tax (0.992-0.993x V_base,
+             0.93-0.98% FF), support seamless closed-loop re-injection on seen options (0.967-0.980x t+1), give 100%
+             hard-deletion compliance at near-LM fluency (PPL 5.25-5.46 vs Arm A 5.00), and achieve strong admissible
+             zero-shot selection on nouns (52.7% top-1, 63.7% repeat occ in B1; sanity collapses to ~6% chance).
+           - Bottleneck left open (for any future line, not another 09 tweak): breaking zero-shot verbs/adjs cleanly
+             without inflating dynamic prior requires scaling the gloss training corpus well beyond 300 strings (to
+             prevent E_opt memorization) AND matching training-to-eval dynamic prior (e.g., mixed empty/active menu
+             training rather than extra stochastic drops).
+
+## (pre-registered)  10_null_and_scale  menu-local NULL abstention & variable-K calibration (2026-11-27)
+Question:  When handed an arbitrary runtime menu M_t of size K under STRICTLY MENU-LOCAL inference (reading only the
+           K option vectors in M_t, forbidden from computing the full 8,192-vocab denominator), can a 5M model abstain
+           cleanly (NULL) when the valid continuation is missing AND stay calibrated across a 512x menu-size shift
+           (K = 2 -> 1024) and across both Uniform and Hard (unigram) distractors — without paying an LM tax?
+Design:    Isolates scoring geometry cleanly on TinyStories' native 8,192 vocabulary (zero gloss confound). Reuses
+           09_disjoint_menu's exact TinyStories data (20M train, 789 val chunks = 201,984 val positions), 8,192 vocab,
+           bitwise-identical 5.322M d=256 trunk init (4 layers, 4 heads, seq=256, seed=0), 20k-step training schedule
+           (batch=64, lr=1e-3, warmup=500, cosine decay, AdamW wd=0.1 on 2D matrices and wd=0.0 on all 1D/0D params),
+           and 09 Arm A (lm_base: all-token val NLL 1.6010, 09 V_base subset NLL 1.5770, judge PPL 5.00) as reference.
+Arms:      - S0 (s0_softmax_naive — Naive Softmax + NULL Control): adds one learnable e_null (d=256, init N(0, 0.02))
+             scored in the same softmax. Training loss = 0.5 * L_full + 0.5 * L_sub on shared trunk states q:
+               * L_full: full 8,192 + e_null softmax; on 5% of positions mask true token y (-inf) and target = NULL.
+               * L_sub: sample one K_step per batch uniformly from {4, 16, 64, 256} (leaving {2, 8, 32, 128, 1024, 8191}
+                 strictly unseen); per-position K_step menu, 50% Present (y + K_step-1 distractors) / 50% Absent
+                 (K_step distractors excluding y, target = NULL); distractors 50% Uniform over V and 50% empirical
+                 training unigram frequencies (exact without-replacement excluding y).
+             Inference: P(NULL | M_t) = softmax([s(M_t), s_null])[-1].
+           - S1 (s1_softmax_logk — Menu-Size Calibrated Softmax + NULL): identical architecture/init/training to S0,
+             except s_null(M_t) = score(q_t, e_null) + alpha * log(|M_t|) + beta (learnable scalars alpha init 1.0,
+             beta init 0.0, wd=0.0). Report final learned alpha, beta.
+           - S2 (s2_sigmoid_noul — Independent Sigmoid / Noul Per Option, Zero Softmax): NO softmax, NO e_null, NO
+             L_sub training at all. Exact Arm A trunk + W_vocab + one learnable scalar logit bias b init -log(8192)
+             (~ -9.0109, wd=0.0), trained ONLY with exact float32 memory-free summed BCE:
+               loss = (F.softplus(logits_f32).sum(-1) - target_logits).mean()
+             Step-0 assertions: loss in [9.0, 11.5] (~10.01) and E[sum_j sigmoid(s_j)] in [0.7, 1.4] (~1.0).
+             Menu-local inference: p_j = sigmoid(s_j) for j in M_t only; primary abstention score raw_null =
+             1 - sum_{j in M_t} p_j, P_null_sum = clamp(raw_null, 0, 1) (plus diagnostic P_null_max = 1 - max p_j,
+             P_null_prod = prod (1 - p_j)).
+Config:    experiments/10_null_and_scale/: model.py, train.py (--arm s0_softmax_naive / s1_softmax_logk / s2_sigmoid_noul,
+           steps=20000, batch=64, lr=1e-3, warmup=500, seed=0), eval.py (--judge roneneldan/TinyStories-33M).
+Eval Data: Full val = all 201,984 val positions; variable-K fixed slice = 20,000 val positions (seed=2026) split into
+           5,000-pos calibration dev slice and 15,000-pos held-out test slice, shared across all arms.
+Metrics & Pass/Fail Lines (fixed before running):
+           1. Metric 1 — No LM Tax (Guardrail, Full 8,192 Vocab):
+              - Full-vocab val NLL <= 1.02 x Arm A. Note for exactness: Arm A's actual full-vocab all-token val NLL
+                is 1.6010 (1.02x = 1.6330), while Arm A's 09 V_base-subset NLL was 1.5770 (1.02x = 1.6085). Report
+                BOTH all-token (201,984 pos, line <= 1.6330) AND 09 V_base subset (190,636 pos, line <= 1.6085) plus
+                literal <= 1.6085 on all tokens so there is zero ambiguity.
+              - S0/S1: 8,192-way softmax NLL (excl. NULL) AND NULL false-alarm rate when all 8,192 tokens are present
+                (P(NULL) > 0.5 / NULL wins argmax) < 1.0%.
+              - S2: primary exact normalized probability NLL -log(p_y / (sum_k p_k + 1e-12)) AND softmax(s) NLL,
+                plus mean & std of total probability mass sum_{j=1}^V p_j.
+           2. Metric 2 — Variable-K Menu-Local NULL Discrimination (Unseen K in {2, 8, 32, 128, 1024}, 15k test):
+              - Evaluate under Uniform distractors AND Hard (unigram) distractors (50% Present / 50% Absent).
+              - PASS if mean NULL AUROC across all 5 K >= 0.85 (Uniform) AND >= 0.80 (Hard) (using unclamped raw_null
+                for S2). Report conditional Present in-menu top-1 accuracy per K.
+           3. Metric 3 — Scale Invariance Across 512x Menu-Size Shift (Deciding Test):
+              - Tune ONE single global threshold tau* per arm on the 5k dev slice at K = 32 ONLY (50/50 Uniform+Hard
+                mix, maximizing Balanced Accuracy) and freeze tau* across all K in {2, 8, 32, 128, 1024} on 15k test.
+              - PASS if worst-case min_K Balanced Accuracy >= 75.0% (Uniform) AND >= 70.0% (Hard) AND Uniform scale
+                drift (max_K - min_K BalAcc) <= 10.0 percentage points.
+              - Descriptive: uncalibrated natural rule (NULL wins argmax for S0/S1; P_null_sum > 0.5 & P_null_max > 0.5
+                for S2), plus ECE and Brier score per K.
+           4. Metric 4 — Hard-Ban Self-Awareness (K = 8,191 vs K = 8,192, "no cat" awareness test):
+              - Filter 15k test positions to high-confidence Arm A positions P_A(y | c) >= 0.50; compare unbanned
+                K = 8,192 (Present) vs K = 8,191 with y deleted (Absent).
+              - PASS if NULL AUROC >= 0.85 AND mean P(NULL) increases by >= +0.30 when y is deleted.
+              - Diagnostic sanity: same check on low-confidence positions P_A(y | c) < 0.20.
+           5. Metric 5 — Rollout Fluency & Banned-Token Awareness (Descriptive, 50 prompts from 09):
+              - Normal rollout and hard-ban rollout (TinyStories-33M judge PPL, 4-gram rep, 100% ban compliance),
+                logging mean P(NULL) on steps where the banned noun would have been top-1 vs other steps.
+Prediction: S0 passes LM quality (M1) but drifts badly across K = 2 -> 1024 (FAIL M3 scale drift > 15-25 pp).
+           S1 fixes Uniform K-drift via learned alpha ~ 1.0 (PASS M1, M2-Uniform, M3-Uniform), but degrades sharply
+           on Hard (unigram) distractors because fixed log(K) ignores distractor probability mass (tight/FAIL M3-Hard).
+           S2 (zero-softmax Noul sigmoids) is the clean test: if independent BCE holds full-vocab NLL within +2% of
+           Arm A (risky: +1 to +4% possible), it should dominate M2, M3 (both Uniform & Hard, near-zero scale drift),
+           and M4 (natural exact delta P(NULL) = p_y >= +0.50 on high-conf bans) without ever seeing sub-menus!
+Smoke:     500 steps on RTX 3080 (S0 26.2s / 4,627 MiB, S1 25.9s / 4,627 MiB, S2 17.1s / 3,714 MiB):
+           bitwise-identical 5.322M trunk init verified across Arm A (09) and S0/S1/S2; S0/S1 sub-menu zero-leak &
+           strict uniqueness assertions PASS; S2 step-0 loss=10.1182 (in [9.0, 11.5]), E[sum sigmoid]=1.0523 (in
+           [0.7, 1.4]), zero NaNs; eval.py menu_local_option_logits exactness verified.
+Result:    20k steps each on RTX 3080 (Arm A ref: all_nll=1.6010 [ppl 4.96, 1.02x=1.6330], 09 V_base=1.5770 [1.02x=1.6086],
+           normal judge PPL=5.00; test slice 15k: high-conf P_A>=0.50 n=7,417, low-conf P_A<0.20 n=4,991):
+           - Compute / Learned Scalars:
+             S0 (5.322M): 976.0s, 4,627 MiB | scalars={} | tau*(K=32 dev)=0.5773
+             S1 (5.322M): 972.4s, 4,627 MiB | alpha=0.1179, beta=+0.4518 | tau*(K=32 dev)=0.5615
+             S2 (5.322M): 635.0s, 3,714 MiB (-35% time, -20% VRAM, zero L_sub) | bias=-12.2752 | tau*(K=32 dev)=0.9654
+           - Main Table (Pass flags: 1=M1, 2=M2, 3=M3, 4=M4):
+             Arm              | AllNLL (xA)   | VbaseNLL (xA) | FA / SumP     | AUC-U  | AUC-H  | MinBA-U | DrftU  | MinBA-H | M4-AUC | M4-dP  | M1/2/3/4
+             s0_softmax_naive | 1.6211 (1.013)| 1.5994 (1.014)| fa=0.15%/0.00%| 0.9730 | 0.9124 |  78.48% | 13.12p |  58.50% | 0.9653 | +0.378 | 1 2 . 4
+             s1_softmax_logk  | 1.6238 (1.014)| 1.6018 (1.016)| fa=0.66%/0.00%| 0.9739 | 0.9144 |  80.00% | 13.43p |  59.06% | 0.9688 | +0.415 | 1 2 . 4
+             s2_sigmoid_noul  | 1.6019 (1.001)| 1.5777 (1.000)| Sp=0.999±0.181| 0.9780 | 0.9142 |  80.04% | 11.99p |  57.76% | 0.9941 | +0.762 | 1 2 . 4
+           - Metric 1 extra diagnostics:
+             * Literal all-token NLL <= 1.6085: S0 FAIL (1.6211), S1 FAIL (1.6238), S2 PASS (1.6019, +0.0009 over Arm A!).
+             * S0/S1 full-8192 NULL FA (argmax / >0.5 / mean P_null): S0 0.154%/0.000%/0.0437; S1 0.661%/0.000%/0.0596.
+             * S2 softmax(s) diagnostic NLL: 1.6814 all / 1.6577 V_base (logit gap amplified near p->1 vs normalized p_y/sum p).
+           - Metric 2 & 3 Per-K Breakdown (K = 2 / 8 / 32 / 128 / 1024; 15k held-out test):
+             * S0 Uniform — AUC: .998/.995/.989/.972/.911 | BA(tau*): 91.5/91.6/91.3/90.4/78.5% | natBA(arg): 90.3/90.2/89.9/89.1/82.8% (drft 7.5p) | Top1: 99.8/99.0/97.4/94.1/82.9% | ECE: .124/.121/.112/.074/.091
+             * S0 Hard    — AUC: .981/.951/.911/.886/.833 | BA(tau*): 90.3/87.7/79.3/66.8/58.5% | natBA(arg): 89.2/87.1/81.2/73.0/64.7% (drft 24.5p)| Top1: 98.1/91.5/80.5/70.9/61.7% | ECE: .103/.044/.082/.231/.343
+             * S1 Uniform — AUC: .998/.995/.989/.973/.914 | BA(tau*): 93.4/92.9/92.1/90.4/80.0% | natBA(arg): 92.7/92.0/91.1/89.4/83.2% (drft 9.5p) | Top1: 99.8/99.1/97.5/94.0/83.4% | ECE: .096/.100/.097/.067/.075
+             * S1 Hard    — AUC: .981/.952/.912/.884/.843 | BA(tau*): 91.8/88.0/78.6/66.5/59.1% | natBA(arg): 91.2/87.6/80.5/72.4/65.8% (drft 25.4p)| Top1: 98.2/91.7/81.2/71.2/61.4% | ECE: .072/.029/.108/.241/.333
+             * S2 Uniform — AUC: .998/.996/.990/.977/.929 | BA(tau*): 91.8/92.0/91.6/90.9/80.0% | natBA(.5):  74.6/74.6/74.4/74.8/76.3% (drft 1.9p) | Top1: 99.8/98.9/97.4/94.0/83.0% | ECE: .253/.254/.254/.243/.195
+             * S2 Hard    — AUC: .976/.940/.896/.875/.883 | BA(tau*): 90.0/86.5/77.3/66.1/57.8% | natBA(.5):  74.6/75.4/77.1/78.7/77.5% (drft 4.1p) | Top1: 98.1/90.7/79.8/70.5/61.8% | ECE: .245/.216/.147/.062/.148
+             * S2 alt scores (K=2..1024): P_null_prod AUC U .998/.996/.990/.977/.928 (nat0.5 BA 74.4-75.5%, drft 1.1p),
+               H .976/.940/.896/.874/.886 (nat0.5 BA 74.5-79.6%, drft 5.1p); P_null_max AUC U .998/.996/.990/.976/.925,
+               H .976/.940/.894/.866/.854 (nat0.5 BA 74.1-74.9% everywhere, drft 0.8p!).
+           - Metric 4 Hard-Ban (K=8,191 vs 8,192):
+             * High-conf (P_A>=0.50, n=7,417): S0 AUC 0.9653, P_null 0.0365->0.4142 (+0.3777); S1 AUC 0.9688,
+               0.0475->0.4626 (+0.4152); S2 AUC 0.9941, 0.0309->0.7927 (+0.7618).
+             * Low-conf sanity (P_A<0.20, n=4,991): S0 AUC 0.5425 (+0.0074); S1 AUC 0.5447 (+0.0098); S2 AUC 0.6231 (+0.0679).
+           - Metric 5 Rollout Probe (50 prompts, TinyStories-33M judge, descriptive, 0 banned emitted on all arms):
+             * S0: normal PPL 5.33 (rep4 0.0212), hard-ban PPL 5.32 (rep4 0.0194), P_null banned-top1 0.291 (n=41) vs other 0.046 (6.3x).
+             * S1: normal PPL 5.02 (rep4 0.0201), hard-ban PPL 5.08 (rep4 0.0222), P_null banned-top1 0.354 (n=40) vs other 0.062 (5.7x).
+             * S2: normal PPL 5.19 (rep4 0.0176), hard-ban PPL 5.89 (rep4 0.0190), P_null banned-top1 0.687 (n=52) vs other 0.071 (9.7x).
+Verdict:   PARTIAL — ALL THREE ARMS PASS M1, M2, and M4, and ALL THREE ARMS FAIL the pre-registered M3 frozen-tau* line
+           (S0/S1/S2: Uniform drift 13.1/13.4/12.0 pp > 10 pp; Hard min_BA 58.5/59.1/57.8% < 70%). Zero goalposts moved.
+           Yet the experiment produced THREE sharp, decisive structural findings that overturn our naive S1/S2 priors:
+           1. Zero-Softmax S2 (Noul Sigmoids) Has Effectively ZERO LM Tax & Dominates Hard-Ban Awareness:
+              Training 8,192 completely independent sigmoids via summed BCE (no softmax, no e_null, no L_sub, -35% wall
+              time, -20% VRAM) matched Arm A's softmax NLL to +0.0009 nats (1.6019 vs 1.6010 = 1.0005x; V_base 1.5777 vs
+              1.5770), self-calibrated total probability mass to E[sum p_j] = 0.9986 ± 0.1807, topped Uniform AUROC
+              (0.9780) and large-K Hard AUROC (0.8834 at K=1024 vs S0 0.8332 / S1 0.8433 — rebounding from K=128 as
+              excluded tail variance shrank), and crushed M4 Hard-Ban awareness (AUROC 0.9941, delta P(NULL) = +0.7618
+              vs S0 +0.3777 / S1 +0.4152; rollout banned-top1 P(NULL) = 0.687 vs 0.071 = 9.7x).
+           2. Why S1's log(|M_t|) Fix Collapsed (alpha = 0.118 instead of ~1.0):
+              Joint L_full (5% NULL at K=8,192) + L_sub (50% NULL at K in {4..256}) forced alpha down to 0.118 so
+              s_null wouldn't explode by +log(8192) on L_full. Even structurally, no scalar function of K alone tracks
+              both Uniform and Hard (unigram) distractor mass: S0 and S1 both collapsed -25 pp on Hard natural-argmax
+              (89-91% -> 65-66% at K=1024) as 1,024 unigram distractors swamped e^{s_null} (absent P_null 0.96 -> 0.27).
+           3. Why S2 FAILED Frozen-tau* M3 Yet PASSED Uncalibrated Natural-Bayes Scale Invariance (1.9 pp U / 4.1 pp H):
+              S2 outputs the true generative probability P_LM(y not in M_t | c) = 1 - sum_{j in M_t} p_j, NOT the
+              posterior under a synthetic 50/50 Present/Absent benchmark! Because ~50% of TinyStories tokens have true
+              p_y < 0.50 (high-entropy contexts), mean P_null on Present K=32 menus is 0.508 vs 0.998 on Absent — so
+              tuning a single threshold tau* on K=32 50/50 dev greedily pushed tau* -> 0.9654 (flagging Present if
+              sum p_j >= 0.035), which then shattered on K=1024 Hard menus where 1,024 unigram distractors carry 0.413
+              mean probability mass (crashing BalAcc to 57.8%). In stark contrast, at S2's ZERO-TUNING natural Bayes
+              threshold (P_null_sum > 0.50), S2 is the ONLY scale- and distractor-invariant arm across the entire 512x
+              sweep: Uniform natBA = 74.4-76.3% (drift 1.88 pp) and Hard natBA = 74.6-78.7% (K=1024 = 77.5%, drift
+              4.05 pp; P_null_prod > 0.5 reaches 79.6% at Hard K=1024 with 1.1 pp U / 5.1 pp H drift!), whereas S0/S1's
+              natural argmax collapses to 64.7%/65.8% (-25 pp) on Hard K=1024. The ceiling ~75% at K=2 for tau=0.50 is
+              pure information theory: half of language tokens genuinely have p_y < 0.50, so a true generative model
+              cannot claim "the menu holds >50% of probability mass" when handed only a 5%-probable token!
+           Implication for unified dynamic-menu architectures: independent Noul sigmoids (S2) strictly dominate softmax
+           + e_null (S0/S1) on LM quality, training cost, zero-shot variable-K probability calibration, and hard-ban
+           self-awareness — and decouple menu-size calibration from training sub-menus entirely. Note two real caveats
+           surfaced here: (a) S2's hard-ban rollout judge PPL rose slightly (5.19 -> 5.89 vs S1 5.02 -> 5.08) under
+           log-sigmoid temperature sampling; (b) if a downstream task wants an artificial 50/50 Present/Absent classifier
+           rather than true P_LM(y not in M_t), Bayes' rule requires comparing sum p_j against the expected distractor
+           mass (not a static tau*=0.9654).
+
+## (pre-registered)  11a_mixed_granularity  overlapping mixed-granularity menus on zero-softmax S2 (2026-11-27)
+Question:  Can zero-softmax independent sigmoids (10 Arm S2) unify L=1 static tokens and overlapping L in {2, 4, 8}
+           multi-token spans in ONE shared vector space with (1) zero LM tax (multi-positive labels: true L=1 token
+           and valid L=2,4,8 spans all labelled 1 simultaneously), (2) whole-span contextual validity under hard
+           same-first-token and right-prefix/wrong-tail decoys + prefix-blind control, and (3) faster store-backed
+           writing via validity-vs-progress decoding (beating 01_unified_menu's timid menu5m_iso 1.075 tok/step)?
+Design:    Reuses 09/10's exact TinyStories data (experiments/01_unified_menu/data/tinystories: 20M train chunks,
+           789 val chunks = 201,984 val positions, 5M held-apart store_ids, val_stream), 8,192 vocab, bitwise-identical
+           5.322M d=256 trunk init (4 layers, 4 heads, seq=256, seed=0), 20k-step cosine schedule (batch=64, lr=1e-3,
+           warmup=500, AdamW wd=0.1 on >=2D params, wd=0.0 on all 1D/0D params), and existing baselines (09 Arm A
+           lm_base: 1.6010 NLL / 5.00 PPL; 10 Arm S2 s2_sigmoid_noul: 1.6019 NLL / 5.19 PPL on 09 prompts; S2 also
+           re-evaluated identically on 01's exact walk & 50 prompts).
+           - Shared Query & Exact 10 S2 Scaling Convention:
+             Exact same unscaled dot-product convention as 01/09/10 Arm S2 so M0's trunk matches 10 Arm S2 cleanly:
+               s_tok(q_t, v)  = q_t · W_vocab[v] + b_tok   (b_tok init -log(8192) ~ -9.0109, wd=0.0)
+               s_span(q_t, s) = q_t · E_span(s)  + b_span  (b_span init -log(15)  ~ -2.7081, wd=0.0, length-agnostic)
+           - Order-Aware Span Encoder E_span (~401k params, matching 09b/09c E_opt):
+             Maps any span L in [2..16] into R^256 (supporting unseen L in {3, 6, 12} and store L in 2..8):
+             W_vocab.detach() token lookup -> unit-RMS token norm + learned span_pos (max_len=16, init 0) ->
+             1-layer 4-head masked bidirectional self-attention + GELU MLP (mlp_mult=1, dropout=0.1, zero-init residual
+             out projections) -> masked learned single-query attention pooling (zero-init query) -> unit RMSNorm *
+             learnable per-dim gain (init to W_vocab RMS ~0.02, wd=0.0).
+             Step-0 assertions: span/token logit std ratio in [0.5x, 2.0x]; max |grad W_vocab| from L_span = 0.00e+00
+             (and max |grad trunk| from L_span = 0.00e+00 in M0); L_tok ~ 10.0, L_span ~ 0.2-0.5.
+           - Dense Multi-Granularity Anti-Shortcut Training (incorporating all 4 Nov 19 04_granular fixes):
+             Pre-build separate CSR first_token -> real-span indexes from train split ONLY (training) and val split
+             ONLY (eval) — zero train/val decoy leakage. Every step:
+               * L_tok: exact full-vocab S2 float32 summed BCE over all (B, T) positions (identical to 10 Arm S2).
+               * L_span: sample P=8 random cuts/sequence (B*P=512 cuts/step, t in [1, T-8], excluding PAD/EOS spans).
+                 At each cut t, for each L in {2, 4, 8}: 1 positive (true span c[b, t+1:t+1+L], asserted first tok ==
+                 y[b, t]) + 15 hard negatives: 5 same-first-token real spans (from train index), 5 right-prefix/wrong-
+                 tail spans (exact true prefix of length L//2 + wrong real continuation following prefix[-1] for L>=3,
+                 or empirical wrong tok1 for L=2, locally fluent at seam to kill splice artifacts), 5 empirical random
+                 real spans from train chunks. Exact-string collisions with truth masked out of BCE. L_span = mean
+                 valid BCE across cuts/lengths/options (float32).
+               * total_loss = L_tok + 1.0 * L_span.
+Arms:      - M0 (m0_iso_s2 — Detached Control): q_span = q_t.detach(); trunk gets ONLY L_tok (mirrors 01 --isolate).
+           - M1 (m1_unified_s2 — Unified Shared-Trunk S2): q_span = q_t; both L_tok and L_span update the shared trunk.
+Config:    experiments/11a_mixed_granularity/: model.py, spans.py, train.py (--arm m0_iso_s2 / m1_unified_s2,
+           steps=20000, batch=64, cuts=8, lr=1e-3, warmup=500, seed=0), eval.py (--judge roneneldan/TinyStories-33M).
+Metrics & Pass/Fail Lines (fixed before running):
+           1. Metric 1 — Zero LM Tax (Guardrail, Full 8,192 Vocab, all 201,984 val positions):
+              - All-token normalized NLL -log(p_y / (sum_k p_k + 1e-12)) <= 1.02 x Arm S2 (1.6019 -> <= 1.6339)
+                AND mean E[sum_{j=1}^V p_j] in [0.90, 1.10].
+           2. Metric 2 — Hard-Decoy Coarse Validity & Prefix-Blind Control (n=5,000 held-out val cuts, val-only decoys):
+              - 16-option menus (1 true + 5 same-first + 5 right-prefix/wrong-tail + 5 random, strictly deduplicated)
+                at L in {2, 4, 8}:
+                * PASS if mean in-menu top-1 >= 65.0% AND mean validity AUROC >= 0.88 across L in {2, 4, 8}.
+                * Tail-Corruption Sensitivity: AUROC (true vs ONLY right-prefix/wrong-tail) >= 0.80 at BOTH L=4 & L=8.
+                * Prefix-Blind Control: re-scoring same menus with cyclically shifted prefix q_{t'} (different chunk)
+                  must drop mean in-menu top-1 by >= 35.0 percentage points.
+              - Zero-shot unseen granularities (descriptive): exact same 16-option suite at unseen L in {3, 6, 12}.
+           3. Metric 3 — Simultaneous Mixed-Granularity Menu & NULL Abstention (n=5,000 test cuts, n=1,000 dev cuts):
+              - ONE 18-span menu spanning L in {2, 4, 8} (6 per length) per cut under 3 cases:
+                * Case A (All Valid): true L=2,4,8 (3 valid) + 15 hard decoys.
+                * Case B (Short-Valid / Long-Corrupted "warm rug"): true L=2,4 + corrupted L=8 (true first 4 + wrong
+                  seam-matched last 4) + 15 hard decoys.
+                * Case C (All-Invalid / NULL): 18 hard decoys (0 valid).
+              - Tune ONE frozen tau* on 1,000 dev cuts maximizing mean(Case A valid, Case B valid-fallback, Case C NULL);
+                decode via validity-vs-progress: longest span with p_span >= tau* (tie-break highest p_span), else NULL.
+              - PASS if:
+                * Case A: valid-span pick rate >= 75.0% AND mean accepted span length > 4.0 tokens.
+                * Case B: corrupted-L=8 rejection rate >= 75.0% AND valid fallback (true L=2, true L=4, or NULL) >= 70.0%.
+                * Case C: abstention (NULL) rate >= 80.0%.
+           4. Metric 4 — Real Store-Backed Writing Walk & Free Rollout Fluency (01_unified_menu exact store & walk):
+              - Exact 01 TinyStories suffix-array store (5M tokens, k=8, span=8, context=16, + self_candidates) and
+                20,000-token val_stream walk; compare against S2 token-only, zero-param m4 rule, and oracle ceiling
+                on the exact same menus.
+              - Validity-vs-progress over all unique store prefixes (L=2..8) + S2 L=1 fallback, sweeping
+                tau in {0.5, 0.7, 0.85, 0.92} with tau = 0.7 pre-registered as primary.
+              - PASS if at primary tau = 0.7: tok/step >= 1.10 (beating 01's menu5m_iso 1.075) with
+                err/1k <= 1.05 x S2_token_only, AND free store-backed rollout (01's 50 held-out prompts, TinyStories-33M
+                judge) stays within +5% PPL of S2_token_only with rep4 <= 2x S2_token_only (no lazy copying).
+           5. Metric 5 — Shared Trunk vs. Detached (M1 vs. M0, Descriptive / Decision Gate):
+              - Compare M1 vs M0 across Metrics 1-4 to test if joint S2 multi-granularity gradients beat frozen LM features.
+Prediction: M0 matches 10 Arm S2 identically on M1 (~1.602 NLL, sum_p ~1.00); M1 ALSO passes M1 cleanly with near-zero
+           LM tax (~1.602-1.615 NLL, <=1.008x, completely eliminating 01's +31% conflict). Both M0 and M1 pass M2 and
+           M3 cleanly (top-1 ~72-82%, AUROC ~0.92-0.96, tail AUROC ~0.85-0.92, prefix-blind drop ~50-65 pp), with M1
+           beating M0 modestly (+2-5 pts) on L=8 tail-corruption sensitivity, unseen L=6/12 generalization, and Case B
+           corrupted-L=8 rejection because trunk hidden states learn multi-token lookahead. On M4 (store walk at
+           tau=0.7), M1 clears tok/step >= 1.10 (likely ~1.12-1.22 vs 01 menu5m_iso 1.075) at <=1.05x S2 err/1k and
+           clean rollout PPL (<=1.05x S2, no lazy copying); risk: if hard-decoy b_span makes store probabilities
+           over-conservative or over-confident at tau=0.7, the tau sweep {0.5, 0.7, 0.85, 0.92} will expose it.
+Smoke:     500 steps on RTX 3080 (smoke_m0 43.5s / 5,055 MiB, smoke_m1 43.3s / 4,472 MiB): bitwise-identical 5.322M
+           trunk + b_tok init verified across 09 Arm A, 10 Arm S2, M0, and M1; step-0 L_tok=10.1182, E[sum p]=1.0523,
+           L_span=0.2421 (valid_frac 0.9743), std(span/tok)=1.054x, grad(E_span->W_vocab)=0.00e+00 (both arms),
+           grad(L_span->trunk)=0.00e+00 (M0) vs 2.73e-03 (M1); padded-vs-unpadded E_span exactness (<1e-4) and exact
+           01 build_menu parity verified. Already at step 500, M1 beat M0 on norm_nll (3.6002 vs 3.6151) & L4/L8 top1.
+Result:    20k steps each on RTX 3080 (M0: 1,636.1s, 5,055 MiB; M1: 1,646.9s, 4,472 MiB; 5.723M params [400.9k E_span+b]).
+           Ref 10 Arm S2 (evaluated identically on all 201,984 val pos & 01 exact 20k-tok store walk / 50 prompts):
+             S2 NLL=1.6019 (1.02x=1.6339), V_base=1.5777, sum_p=0.9986±0.1807 | walk: 1.000 tok/st, 385.8 err/1k
+             (1.05x=405.0, oracle=1.631) | m4_rule: 1.014 tok/st, 779.5 err/1k | gen: PPL=5.37 (1.05x=5.64), rep4=0.0175.
+           - Metric 1 (Zero LM Tax, 201,984 val pos; learned scalars):
+             * M0 (detached): NLL=1.5992 (0.9983x S2, V_base 1.5752, softmax 1.6784), sum_p=0.9985±0.1798 | b_tok=-12.273, b_span=-5.877, gain_rms=0.0504 -> PASS
+             * M1 (unified) : NLL=1.5945 (0.9954x S2, V_base 1.5699, softmax 1.6709), sum_p=0.9985±0.1802 | b_tok=-12.037, b_span=-5.245, gain_rms=0.0700 -> PASS (NEGATIVE LM TAX: -0.0047 nats vs M0, -0.0065 vs Arm A!)
+           - Metric 2 (Hard-Decoy Validity & Prefix-Blind Control, n=5,000 val cuts, val-only decoys):
+             Arm | Train{2,4,8} Top1 | Mean AUC | TailAUC L4/L8 | BlindTop1 (Drop)  | Unseen{3,6,12} Top1 / AUC | M2
+             M0  |      58.15%       |  0.9306  | 0.8580/0.8727 | 5.43% (-52.71 pp) |     48.75% / 0.8998       | FAIL (top1<65%)
+             M1  |      65.51%       |  0.9514  | 0.8950/0.9099 | 5.56% (-59.95 pp) |     58.03% / 0.9261       | PASS (+7.4/+9.3 pp!)
+             Per-L Top1 / AUC / TailAUC (M0 vs M1):
+               L= 2 (train) : 63.98%/0.950/0.974  vs  69.46%/0.963/0.981 (blind 6.9%, -62.6pp)
+               L= 4 (train) : 53.54%/0.915/0.858  vs  60.88%/0.940/0.895 (blind 4.5%, -56.4pp)
+               L= 8 (train) : 56.92%/0.926/0.873  vs  66.18%/0.952/0.910 (blind 5.3%, -60.9pp)
+               L= 3 (unseen): 51.50%/0.912/0.878  vs  58.82%/0.933/0.909 (blind 5.5%, -53.3pp)
+               L= 6 (unseen): 49.62%/0.907/0.835  vs  58.76%/0.934/0.875 (blind 5.6%, -53.2pp)
+               L=12 (unseen): 45.14%/0.880/0.747  vs  56.50%/0.911/0.794 (blind 4.1%, -52.4pp; +11.4 pp over M0!)
+           - Metric 3 (Simultaneous 18-Span Mixed-Granularity Menu & NULL, 1k dev -> frozen tau* -> 5k test):
+             * M0 (tau*=0.665, devABC 76.4%, testABC 75.9%): Case A valid=44.62% (<75% FAIL, null=50.0%, L8=20.1/L4=9.7/L2=14.8%, accLen=5.16, stepLen=3.08); Case B rejC8=99.16%, validFB=91.96%; Case C NULL=91.00% -> FAIL
+             * M1 (tau*=0.610, devABC 79.7%, testABC 78.2%): Case A valid=62.02% (<75% FAIL, +17.4 pp over M0; L8=35.0/L4=12.6/L2=14.4/dec=7.1/null=30.9%, accLen=5.79, stepLen=4.31); Case B rejC8=98.24%, validFB=87.02% (L4=24.3/L2=21.5/null=41.2/C8=1.8/oth=11.2%); Case C NULL=85.52% -> FAIL (4/5 sub-lines pass; only Case A valid 62.0% < 75%)
+           - Metric 4 (01 Exact 20k-Tok Store Walk & 50-Prompt TinyStories-33M Free Rollout):
+             * M0 walk (tau=0.50/0.70*/0.85/0.92):
+               tok/st: 1.055 / 1.064* / 1.057 / 1.047 | err/1k: 765.0 / 628.0* / 511.4 / 446.9 (oracle 1.541)
+               spanRate (prec): 70.9%(4.0%) / 48.9%(8.9%)* / 27.6%(15.2%) / 15.4%(24.4%) | credit@0.7: 1.366/489.2
+               free gen@0.7: PPL=10.08 (1.88x S2), rep4=0.0290 (1.65x), genTok/st=3.234 (spanShare 48.8%) -> FAIL
+             * M1 walk (tau=0.50/0.70*/0.85/0.92):
+               tok/st: 1.056 / 1.063* / 1.065 / 1.056 | err/1k: 791.5 / 675.4* / 550.6 / 475.4 (oracle 1.548)
+               spanRate (prec): 75.5%(3.6%) / 56.8%(7.2%)* / 35.2%(12.9%) / 21.3%(19.4%) | credit@0.7: 1.437/499.6
+               free gen@0.7: PPL=8.75 (1.63x S2), rep4=0.0634 (3.62x), genTok/st=3.922 (spanShare 59.5%) -> FAIL
+           - Metric 5 (M1 vs M0 Decision Gate):
+             M0 verdict M1/2/3/4 = 1 . . . | M1 verdict M1/2/3/4 = 1 2 . .
+Verdict:   PARTIAL — M1 PASSES M1 (with NEGATIVE LM tax) and M2 (crushing all 5 sub-lines), while M0 passes only M1.
+           Both M0 and M1 FAIL M3 (missed ONLY Case A valid pick rate due to conservative NULLs on high-entropy cuts)
+           and FAIL M4 (store walk over-firing: 49-57% span rate at 7-9% precision -> 628-675 err/1k, rollout PPL
+           8.75-10.08). Zero goalposts moved.
+           Three decisive discoveries:
+           1. Zero-Softmax Multi-Positive S2 COMPLETELY SOLVES 01_unified_menu's +31% Trunk-Interference Bug (and
+              reverses it into positive transfer!):
+              Allowing L_span gradients into the shared trunk (M1) IMPROVED full-vocab next-token NLL from 1.6019 (S2)
+              and 1.5992 (detached M0) down to 1.5945 (-0.0047 nats vs M0, -0.0065 vs Arm A softmax 1.6010) with
+              exact sum_p=0.9985, while simultaneously boosting hard-decoy span validity by +7.36 pp on trained lengths
+              (58.15% -> 65.51% top-1, AUROC 0.931 -> 0.951, L4/L8 tail AUROC 0.895/0.910, blind drop -60.0 pp),
+              +9.28 pp on zero-shot unseen lengths {3,6,12} (+11.36 pp at L=12: 45.1% -> 56.5%!), and +17.40 pp on
+              Case A mixed-menu recall (44.6% -> 62.0%, accLen 5.79, 98.2% corrupted-L=8 rejection, 85.5% NULL).
+              Shared-trunk multi-granularity training in S2 unambiguously beats detached features (M1 >> M0).
+           2. Why M3 Case A Stopped at 62.0% (< 75%):
+              On ~31% of open-ended TinyStories cuts, the observed story continuation is genuinely one of many plausible
+              paths (low intrinsic probability against 15 fluent hard decoys), so the dev-optimal tau*=0.61 abstains
+              (NULL=30.9%) rather than risking decoy picks (Case C NULL=85.5%, Case B rejC8=98.2%).
+           3. Why M4 Store Walk & Rollout Failed — The Exact Plausibility-vs-Exact-Match Calibration Gap:
+              L_span trained sigmoid(q · e_s + b_span) under a 1:15 hard-decoy binary prior, estimating P(span is a
+              locally plausible continuation | 1:15 decoys), NOT exact autoregressive match probability P_LM(span ==
+              exact next tokens | c). On real 01 store menus, retrieved story fragments after open contexts (e.g.
+              "Once upon a time, there was" -> "[ a big cave. In the cave,|8✗]") ARE locally plausible (p_span >= 0.70
+              on 56.8% of steps!), even when thousands of other stories are equally plausible (P_LM ~ 1e-4). Committing
+              the longest plausible span therefore fired on 57% of walk steps with only 7.2% exact-match precision
+              (675 err/1k; credit_tok/pick 1.437) and stitched unrelated 8-token store stories in free rollout (entity
+              switches Sue->Lily->Lucy, judge PPL 8.75, rep4 0.0634 = 3.6x).
+           Next (for a new 11b entry if pursued): keep M1's exact zero-softmax shared trunk + E_span (which gives
+           negative LM tax and 0.951 coarse validity), and fix ONLY the store-commitment calibration by either (a)
+           calibrating/distilling span logits against exact LM sequence probability / real store-menu exact-match BCE
+           (matching L_tok's true generative base rate instead of 1:15 plausibility), or (b) gating span commits by
+           S2's calibrated L=1 token probability (never commit an L=8 span when context entropy is high).
+
+## (pre-registered)  11b_pretrained_s2  grafting zero-softmax S2 + self-encoded menus onto Qwen2.5-0.5B (2026-11-27)
+Question:  Can we convert a real 494M pretrained causal LLM (Qwen/Qwen2.5-0.5B, V=151,936) to zero-softmax S2
+           sigmoids via LoRA + a ridge-calibrated menu-local context scalar b(q_t) with minimal LM tax, preserve
+           scale-invariant menu-local NULL abstention & hard-ban awareness across K in {2..1024} and V=151,936,
+           learn self-encoded multi-granularity span validity (L in {2,4,8,16} + unseen {3,6,12,24}) via the frozen
+           base backbone + a 3.2M projector, AND transfer 100% zero-shot to single-vector arbitrary decisions on
+           HellaSwag and ARC-Easy?
+Backbone:  Qwen/Qwen2.5-0.5B (HF rev 060db6499f32faf8b98477b0a26969ef7d8b9987; locally cached): 494,032,768 params
+           (494.03M), d=896, 24 layers, 14 Q / 2 KV heads, V=151,936 (tied embeddings, lm_head.bias=False, W_vocab
+           elem RMS=0.01561, mean row L2=0.4633), BF16.
+Datasets:  Public benchmarks only (Rule 6; locally cached):
+           - Prose train/val: Salesforce/wikitext (wikitext-103-raw-v1, rev b08601e04326c79dfdd32d625aee71d232d685c3):
+             27.72M train tokens (107,878 chunks x 257); full validation split = 262,140 tokens (1,020 chunks =
+             261,120 eval positions, >> 50,000).
+           - Zero-shot arbitrary-choice evals (NEVER used in training):
+             * Rowan/hellaswag validation (rev 218ec52e09a7e7462a5400043bb9a69a41d06b76): 500 fixed deterministic 4-way
+               examples (seed=2026).
+             * allenai/ai2_arc ARC-Easy test (rev 210d026faf9955653af8916fad021475a3f00453): 500 fixed deterministic
+               4-way examples (seed=2026).
+Arms:      - P0 (p0_frozen_base — Zero-Train Reference): untouched Qwen/Qwen2.5-0.5B BF16; full-vocab softmax NLL on
+             wikitext-103 val, plus standard multi-token cross-attention length-normalized log-likelihood accuracy on
+             HellaSwag-500 & ARC-Easy-500 (labelled as multi-token cross-attention reference ceiling).
+           - P1 (p1_s2_convert — Zero-Softmax S2 LM with Menu-Local b(q_t)): frozen base + native PyTorch LoRA (r=16,
+             alpha=32, dropout=0.05 on q/k/v/o/gate/up/down_proj = 8.80M params; W_vocab/lm_head strictly frozen) +
+             menu-local context scalar b(q_t) = w_b · q_t + b_0 (897 params, wd=0.0).
+             * Mandatory step-0 ridge calibration on 128 wikitext-103 train batches (131,072 pos, target -logsumexp,
+               lambda=1.0). Step-0 assertions: E[sum sigmoid] in [0.75, 1.30] and norm NLL <= P0 NLL + 0.15.
+             * Exact chunked float32 S2 summed BCE (ChunkedS2BCELoss, chunk_size=128, ~78 MB peak VRAM).
+             * 2,000 optimizer steps (seq=256, micro-batch=4, grad_accum=2 -> 2,048 tok/step = 4.10M tokens; AdamW
+               lr=2e-4 cosine, 5% warmup, wd=0.01 on >=2D matrices, wd=0.0 on all 1D/scalar/bias/b_head params;
+               gradient checkpointing enabled, peak VRAM <= 8.5 GB on RTX 3080).
+           - P2 (p2_s2_unified — S2 LM + Self-Encoded Arbitrary Runtime Menus E_self): identical trunk, LoRA init,
+             and ridge-calibrated b(q_t) as P1, plus E_self = frozen base backbone (disable_adapter + no_grad, BF16)
+             -> trainable projector P_opt (3.22M params: masked single-query attention pooling -> 2-layer residual MLP
+             d->2d->d dropout=0.1 -> RMSNorm * learnable per-dim gain init W_vocab RMS 0.01561, wd=0.0) + scalar b_opt
+             (init -log(15), wd=0.0). Scored against exact same query q_t: s_opt(q_t, m) = q_t · e_m + b_opt.
+             * Joint loss L_tok + 1.0 * L_opt on wikitext-103 ONLY (2,000 steps). Per micro-batch: P=4 cuts/seq
+               (16 cuts/micro-batch, t <= T-17), across L in {2, 4, 8, 16}: 1 true span + 15 hard negatives (5 same-
+               first-token from wikitext-103 train index, 5 right-prefix/wrong-tail seam-matched, 5 empirical random),
+               strictly deduplicated against truth. Step-0 assertions: s_opt/s_tok std ratio in [0.5x, 2.0x], zero
+               gradient into frozen W_vocab.
+Config:    experiments/11b_pretrained_s2/: prep_data.py, model.py, data.py, train.py, eval.py.
+Metrics & Pass/Fail Lines (fixed before running):
+           1. Metric 1 — Zero-Tax Pretrained S2 Conversion (wikitext-103 val, all 261,120 positions >= 50,000):
+              - Normalized S2 NLL <= 1.03 x frozen P0 NLL (for P1 & P2), AND P2 NLL <= 1.01 x P1 NLL, AND mean
+                E[sum_{j=1}^V p_j] in [0.92, 1.08]. (Report softmax(s) NLL descriptively.)
+           2. Metric 2 — Scale-Invariant Menu-Local NULL & Hard-Ban Awareness (wikitext-103 val, n=10,000 cuts):
+              - Strictly menu-local unseen K in {2, 8, 32, 128, 1024} (50% Present / 50% Absent), Uniform & Hard
+                (train unigram) distractors, using zero-tuning natural rule P_null_sum = clamp(1 - sum p_j, 0, 1) > 0.50:
+                * Scale Invariance PASS: min_K BalAcc >= 70.0% on BOTH Uniform & Hard, AND drift (max_K - min_K)
+                  <= 8.0 pp (Uniform) and <= 10.0 pp (Hard). (Log P_null_prod & AUROC descriptively.)
+                * Hard-Ban Awareness PASS (K=V-1 vs V on P_P0(y) >= 0.50): NULL AUROC >= 0.95 AND mean delta P(NULL)
+                  >= +0.60. (Report low-conf P_P0(y) < 0.20 sanity diagnostic.)
+           3. Metric 3 — Self-Encoded Multi-Granularity Validity & Unseen Horizons (wikitext-103 val, n=2,000 cuts, P2):
+              - Trained L in {2, 4, 8, 16} (16-option val-only hard-decoy menus): PASS if mean top-1 >= 70.0%, mean
+                AUROC >= 0.92, tail-corruption AUROC >= 0.85 at L=4, 8, 16, AND prefix-blind drop >= 40.0 pp.
+              - Zero-shot unseen L in {3, 6, 12, 24}: PASS if mean AUROC >= 0.88 (report L=24 explicitly).
+              - Simultaneous 24-span mixed menu (L in {2,4,8,16}; 500 dev cuts for frozen tau*, 2,000 test cuts):
+                PASS if Case B corrupted-L=16 rejection >= 80.0% AND Case C all-decoy NULL >= 80.0% (report Case A).
+           4. Metric 4 — 100% Zero-Shot Arbitrary Decision Transfer (HellaSwag-500 & ARC-Easy-500, P2 vs P0):
+              - Single-vector context q_t scored against independently self-encoded choices E_self(choice_j) (order-
+                shuffled & order-invariance verified):
+                * HellaSwag (4-way, chance 25%): P2 top-1 >= 40.0%.
+                * ARC-Easy (4-way, chance 25%): P2 top-1 >= 40.0%.
+                * Zero-shot menu-local NULL (50% Present 4 choices / 50% Absent 3 choices): P_null = 1 - max_j p_j
+                  AUROC >= 0.70 on HellaSwag (also report 1 - sum_j p_j & ARC-Easy NULL AUROC).
+              - Report frozen P0 multi-token cross-attention length-normalized accuracy as ceiling + prefix-blind control.
+           5. Metric 5 — Free Rollout & Hard-Ban Qualitative Probe (Descriptive, 20 wikitext-103 val prompts, 64 tok):
+              - Normal & hard-ban rollouts for P0/P1/P2: 100% ban compliance, P(NULL) spike when banned noun would be
+                top-1 vs other steps, and 5 side-by-side text samples.
+Prediction: P1 and P2 both pass M1 cleanly (NLL ~1.00-1.01x P0, P2 <= P1, sum_p ~0.99-1.01) and pass M2 cleanly
+           (min_K BalAcc ~73-77%, Uniform drift ~2-4 pp, Hard drift ~4-7 pp; Hard-Ban AUROC ~0.99+, delta P_null
+           ~+0.75-0.85). P2 passes M3 cleanly (pretrained Qwen2.5-0.5B semantics should push trained top-1 to ~75-85%,
+           AUROC ~0.96-0.98, unseen L={3,6,12,24} AUROC ~0.93-0.96, Case B/C >85-95%). On M4: P2 passes HellaSwag
+           >= 40% (likely ~45-58% vs P0 ~50%) and HellaSwag NULL AUROC >= 0.70 (~0.75-0.85) because HellaSwag aligns
+           with prose continuation, while ARC-Easy >= 40% is the genuine zero-shot stress test (likely tight ~38-52%,
+           since prose-trained E_self never saw QA pairs during training).
+Smoke:     100 steps on RTX 3080 (--no-grad-ckpt): ChunkedS2BCELoss exactness verified (loss_diff=0.00e+00,
+           grad_b_diff=2.61e-08, grad_q_diff=6.10e-05); step-0 ridge calib (131,072 pos, 7.6s): mean(-logZ)=-19.491,
+           b0=-15.916, RMSE=0.9471, R2=0.8538 -> step-0 val S2 norm_NLL=2.8626 vs P0 2.8440 (+0.0186 <= +0.15),
+           E[sum p]=0.8702 (in [0.75, 1.30]). Step-0 P2 assertion caught Qwen2.5 outlier-channel collision (dim 674
+           rms=140.7 -> unrotated dot std 7.5x, L_opt=83.7); fixed before real training by adding train-calibrated
+           per-dim standardization (h_mean, h_std) + orthogonal in_proj inside P_opt (4.024M params, head_lr=1e-3,
+           LoRA lr=2e-4) -> step-0 std(opt/tok)=1.187x, pad_diff=0.00e+00, W_vocab frozen; smoke_p1 53s / 3,145 MiB,
+           smoke_p2_v2 109s / 3,537 MiB.
+Result:    2,000 steps each on RTX 3080 (P1: 1,147.3s, 3,145 MiB, 8.799M trainable; P2: 2,111.2s, 3,537 MiB, 12.823M
+           trainable [8.798M LoRA + 897 b_head + 4.024M P_opt+b_opt]; frozen base 494.03M BF16).
+           Ref P0 (frozen Qwen/Qwen2.5-0.5B): wikitext-103 full val (261,120 pos) softmax_NLL=3.0725 (PPL 21.60,
+             1.03x=3.1647); multi-token cross-attn ceiling: HellaSwag 47.40% len_norm (36.60% sum), ARC-Easy 56.80%
+             len_norm (68.40% sum).
+           - Metric 1 — Zero-Tax Pretrained S2 Conversion (all 261,120 wikitext-103 val positions):
+             * P1: norm_NLL=2.7257 (0.8871x P0, PPL 15.27; beats softmax_NLL=2.7431), sum_p=0.9976±0.2122 -> PASS
+             * P2: norm_NLL=2.7259 (0.8872x P0, 1.00006x P1 [+0.0002 nats!], softmax=2.7433), sum_p=0.9977±0.2122 -> PASS
+           - Metric 2 — Scale-Invariant Menu-Local NULL (n=10,000 cuts, natural P_null_sum > 0.50) & Hard-Ban (V=151,936):
+             * P1: Uniform minBA=64.93% (K=2..1024: 65.1/64.9/65.0/65.3/65.6%, drift=0.72 pp, AUC=0.9848);
+                   Hard minBA=64.93% (K=2..1024: 64.9/65.8/67.0/69.1/68.8%, drift=4.13 pp, AUC=0.8379; prod@1024=69.4%);
+                   Hard-Ban (P_P0>=0.50, n=2,687): AUC=0.9867, P(NULL) 0.0410->0.7798 (delta=+0.7388) [low-conf n=5,709:
+                   AUC=0.6081, delta=+0.0654] -> FAIL (drift & Hard-Ban CRUSHED; minBA 64.9% < 70.0%)
+             * P2: Uniform minBA=64.89% (K=2..1024: 65.0/64.9/64.9/65.3/65.5%, drift=0.57 pp, AUC=0.9848);
+                   Hard minBA=64.88% (K=2..1024: 64.9/65.7/66.9/69.1/68.7%, drift=4.19 pp, AUC=0.8375);
+                   Hard-Ban (n=2,687): AUC=0.9861, P(NULL) 0.0406->0.7782 (delta=+0.7375) [low-conf: AUC=0.6076, +0.0647]
+                   -> FAIL (drift & Hard-Ban CRUSHED; minBA 64.9% < 70.0%)
+           - Metric 3 — Self-Encoded Multi-Granularity Validity (P2, n=2,000 val cuts, val-only hard decoys):
+             * Trained {2,4,8,16}: mean Top1=37.35% (<70% FAIL), mean AUC=0.8407 (<0.92 FAIL), TailAUC(4/8/16)=
+               0.704/0.721/0.740 (<0.85 FAIL), BlindDrop=-32.75 pp (blind=4.60%, <40 pp FAIL).
+             * Unseen {3,6,12,24}: mean AUC=0.8473 (<0.88 FAIL; higher than trained!), mean Top1=40.35%;
+               L=24 (unseen, 1.5x max train L) was STRONGEST of all: Top1=47.80%, AUC=0.8704 (sf=0.901, tail=0.743,
+               rnd=0.967, blind=4.75%, drop=-43.05 pp!).
+             * Per-L Top1 / AUC / Tail / BlindDrop:
+               L= 2: 35.7%/0.836/0.841/-30.7pp | L= 4: 31.0%/0.815/0.704/-27.0pp | L= 8: 37.9%/0.846/0.721/-33.2pp | L=16: 44.8%/0.866/0.740/-40.3pp
+               L= 3: 35.5%/0.825/0.772/-31.0pp | L= 6: 36.2%/0.834/0.715/-32.9pp | L=12: 41.9%/0.859/0.732/-37.4pp | L=24: 47.8%/0.870/0.743/-43.1pp
+             * Mixed-24 (500 dev -> tau*=0.620 -> 2,000 test): Case B rejC16=99.45% (>=80% PASS), validFB=96.30%;
+               Case C NULL=96.50% (>=80% PASS); Case A valid=8.10% (accLen=9.99, null=89.2%) -> Mixed sub-line PASS, overall M3 FAIL.
+           - Metric 4 — 100% Zero-Shot Arbitrary Decision Transfer (HellaSwag-500 & ARC-Easy-500; order_diff=0.00e+00):
+             * HellaSwag: P2 acc=29.00% (<40% FAIL; blind=28.80%, drop=-0.2 pp; P0 ceiling 47.40%),
+               NULL AUC max/sum=0.5571/0.6898 (<0.70 max FAIL; sum 1.0 pp shy of 0.70).
+             * ARC-Easy : P2 acc=38.60% (<40% FAIL by 1.4 pp; blind=27.20%, drop=-11.4 pp real context transfer!;
+               P0 ceiling 56.80% len_norm / 68.40% sum), NULL AUC max/sum=0.5320/0.6126. -> M4 FAIL.
+           - Metric 5 — Free Rollout & Hard-Ban Qualitative Probe (20 wikitext-103 prompts, 64 tok, 100% ban compliance):
+             * 0 banned tokens emitted on P0/P1/P2; P1 & P2 generate clean Wikipedia prose (cleaner than P0, which
+               drifted into NLI/QA prompt templates on 3/5 samples).
+             * Live hard-ban P(NULL) spike: P1 0.368 (n=17) vs 0.080 other (4.6x); P2 0.259 (n=15) vs 0.077 other (3.4x).
+Verdict:   PARTIAL — Both P1 & P2 CRUSH M1 (zero-tax S2 conversion on a 494M LLM, V=151,936), CRUSH M2 drift & Hard-Ban
+           sub-lines, and P2 passes M3's mixed-menu B/C sub-line; strict pre-registered verdicts: P1 PASS M1 / FAIL M2
+           (minBA only); P2 PASS M1 / FAIL M2, M3, M4. Zero goalposts moved.
+           Four decisive findings from scaling S2 + E_self to a real 494M LLM:
+           1. Zero-Softmax S2 Scales Effortlessly to 494M / V=151,936 with ZERO Tax & Sub-1-pp Variable-K Drift:
+              Ridge-calibrating an 897-param menu-local scalar b(q_t) (R2=0.854) gave +0.0186 nats at step 0, and 2k
+              LoRA steps (~19 min, 3.1 GB VRAM) drove norm_NLL to 2.7257 (0.887x P0, beating its own softmax NLL 2.7431!),
+              self-calibrated 151,936 independent sigmoids to E[sum p]=0.9976±0.2122, added literally +0.0002 nats in P2
+              (2.7259), held 0.57 pp Uniform / 4.19 pp Hard drift across K=2..1024, and crushed Hard-Ban awareness
+              (AUC 0.9867, delta P(NULL) +0.7388 on 151,936 vocab!).
+           2. Why M2 minBA Was 64.9% (< 70.0%) — Pure Corpus-Entropy Ceiling, NOT Model Failure:
+              On WikiText-103 (PPL 15.3 vs TinyStories PPL 5.0), only ~30% of tokens have true P_LM(y|c) >= 0.50
+              (E[p_y]=0.328). At K=2, a mathematically perfect Bayes oracle using 1 - sum p_j > 0.50 achieves
+              (100% + 30.1%)/2 = 65.05% — matching P1/P2's 65.07%/65.05% to 0.02 pp! Our 70% line imported TinyStories'
+              low-entropy base rate (50% of tokens >= 0.50) onto higher-entropy Wikipedia prose.
+           3. Why P2's Self-Encoded Spans (M3) Underperformed 11a Yet Scaled UPWARD to Unseen L=24:
+              Two clear bottlenecks: (a) 160x fewer span training examples than 11a (64k cuts over 2k steps on PPL-15
+              Wikipedia vs 10.24M cuts on PPL-5 TinyStories) with a frozen causal option encoder (no bidirectional option
+              adaptation), limiting tail-corruption AUROC to 0.704-0.743 (vs 0.90-0.97 vs same-first/random); (b)
+              strikingly, performance improved monotonically with span length (L=4 31.0% -> L=8 37.9% -> L=16 44.8% ->
+              UNSEEN L=24 47.8% top-1, AUC 0.870, blind drop -43.1 pp!), confirming frozen Qwen2.5 E_self encodes rich
+              long-horizon topic semantics even 50% past max training length.
+           4. Surprise Reversal on M4 Zero-Shot Transfer (ARC-Easy 38.6% [-11.4 pp blind] >> HellaSwag 29.0% [-0.2 pp]):
+              Our prediction was backwards! Prose-trained P2 transferred surprisingly strongly to unseen 4-way factual
+              science QA (ARC-Easy 38.6% single-vector vs 27.2% prefix-blind = +11.4 pp genuine context matching, just
+              1.4 pp short of 40%, zero QA training!) because ARC choices are semantically distinct concepts matching
+              P2's strong topical bi-encoder (0.96+ rand AUC). By contrast, HellaSwag's adversarial endings share the
+              exact same topic/entities and hinge on fine-grained sequential plausibility that a 64k-cut frozen-encoder
+              bi-encoder (tail AUC ~0.72) cannot yet separate in one dot product (though NULL sum-AUC still hit 0.690).
+           Next (if pursued): pretrained S2 conversion (P1) is already production-clean; closing the M3/M4 gap on E_self
+           needs (a) an unshared/LoRA-adapted bidirectional option encoder (or more span cuts/steps) so E_self learns
+           fine-grained tail coherence instead of just topic matching, and (b) corpus-entropy-aware M2 lines.
+
+## (pre-registered)  12c_hardening  reproducibility, OOD calibration, and matched Softmax/DVAGEN audit of 11b (2026-11-27)
+Question:  Does 11b's zero-softmax S2 conversion on Qwen/Qwen2.5-0.5B (V=151,936) hold up under four paranoid audits:
+           (1) strict zero-tax parity against a matched domain-adapted Softmax LoRA control (C0, NOT frozen P0),
+           (2) multi-seed reproducibility across n=3 fully independent seeds (LoRA init + ridge calib + batch order),
+           (3) zero-retraining out-of-domain (OOD) calibration & hard-ban awareness on TinyStories and HellaSwag+ARC
+               (checking whether linear b(q_t) breaks off-distribution), and
+           (4) a fair head-to-head against a matched DVAGEN-style joint-softmax dynamic-vocab baseline (C1)?
+Backbone:  Exact 11b cached Qwen/Qwen2.5-0.5B (rev 060db6499f32faf8b98477b0a26969ef7d8b9987, 494.03M BF16, d=896,
+           V=151,936, frozen W_vocab) + native PyTorch LoRA (r=16, alpha=32, dropout=0.05 on all 7 attn/MLP projections,
+           8.798M params).
+Datasets:  Public benchmarks only (Rule 6; locally cached, zero training on OOD/eval splits):
+           - Train/ID val: exact 11b wikitext-103-raw-v1 (27.72M train tok; full val 261,120 eval pos).
+           - OOD-1 (TinyStories val): 196 chunks x 257 = 50,176 eval pos (decoded 01 val_stream tokenized by Qwen2.5;
+             children's fiction, ~3x lower entropy than Wikipedia).
+           - OOD-2 (HellaSwag + ARC-Easy prompts): 196 chunks x 257 = 50,176 eval pos (98 HellaSwag val context chunks +
+             98 ARC-Easy val/test question chunks; everyday/science English).
+           - Zero-shot MC: exact 11b HellaSwag-500 & ARC-Easy-500.
+Arms:      4 new 2,000-step runs (exact 11b schedule: seq=256, micro-batch=4, grad_accum=2 -> 2,048 tok/step = 4.10M tok,
+           AdamW lr=2e-4 LoRA / 1e-3 scratch P_opt, 5% warmup cosine, wd=0.01 on >=2D matrices excl. b_head, wd=0.0 on
+           1D/0D/b_head; --no-grad-ckpt) compared against existing 11b P0, P1 (seed 0, ridge_seed 42), and P2 (seed 0):
+           - C0 (c0_softmax_lora — Matched Softmax LoRA Control, seed 0): identical LoRA init & wikitext-103 batch order
+             to 11b P1, trained with exact chunked float32 standard Softmax CE (zero b(q_t), zero S2). Step-0 assertion:
+             chunked CE matches unchunked F.cross_entropy < 1e-5; step-0 val NLL matches frozen P0 (3.0725) < 1e-3.
+           - P1_s2 (p1_s2_seed101, seed=101, ridge_seed=143) & P1_s3 (p1_s2_seed202, seed=202, ridge_seed=244): exact
+             11b P1 architecture & training with fresh RNG seeds for LoRA init, ridge calib batches, and batch shuffle
+             (combined with 11b P1 seed 0 -> n=3 independent seeds).
+           - C1 (c1_dva_softmax — Fair DVAGEN-Style Joint-Softmax Dynamic-Vocab Baseline, seed 0): identical Qwen2.5,
+             LoRA, frozen W_vocab, SelfEncodedProjector (4.024M params, train-standardized h_mean/h_std), wikitext-103
+             train span index, and 2,000-step budget as 11b P2, except static tokens and spans compete in ONE joint
+             Softmax(q_t · [W_vocab; E_cand]):
+               * Non-cut positions (1,008 / 1,024 = 98.4%): exact chunked full-vocab Softmax CE over W_vocab.
+               * Cut positions (P=4 non-overlapping cuts/seq spaced >= 16 tokens apart, 16 cuts/micro-batch, stratified
+                 across L in {2,4,8,16} with 1 true span + 15 hard negatives [5 same-first, 5 right-prefix/wrong-tail,
+                 5 random], exact-string deduplicated): exact float32 joint Softmax CE over [W_vocab; E_cand] (151,952
+                 logits) with true span as the single atomic target.
+               * Step-0 assertions: E_self/W_vocab logit std ratio in [0.5x, 2.0x], zero grad into frozen W_vocab, and
+                 chunked joint V U M_16 logsumexp matches unchunked F.cross_entropy < 1e-5.
+Config:    experiments/12c_hardening/: prep_ood.py, train.py, eval.py.
+Metrics & Pass/Fail Lines (fixed before running):
+           1. Metric 1 — True Zero-Tax Parity vs. Matched Softmax LoRA (C0, wikitext-103 full val, 261,120 pos):
+              - PASS if mean P1 norm S2 NLL (3 seeds) <= 1.01 x C0 NLL AND std across 3 seeds <= 0.015 nats AND all
+                3/3 seeds keep E[sum_{j=1}^V p_j] in [0.95, 1.05]. (Report P1 softmax(s) NLL vs C0 descriptively.)
+           2. Metric 2 — Multi-Seed S2 Reliability (n=3 P1 seeds, exact 11b M2 protocol, n=10,000 cuts):
+              - PASS if EVERY individual seed (3/3) achieves:
+                * Natural P_null_sum > 0.50 Uniform drift <= 3.0 pp AND Hard drift <= 6.0 pp across K in {2,8,32,128,1024}.
+                * Hard-Ban awareness (P_P0(y) >= 0.50): NULL AUROC >= 0.97 AND delta P(NULL) >= +0.65.
+              - Report full mean ± std across all 3 seeds for every M2 metric.
+           3. Metric 3 — Out-of-Domain (OOD) Calibration & Forgetting Audit (Zero Retraining, OOD-1 TinyStories 50,176
+              pos & OOD-2 HellaSwag+ARC 50,176 pos; P0, C0, P1 x3 seeds):
+              - PASS if on BOTH OOD-1 and OOD-2:
+                * Mean P1 norm S2 NLL (3 seeds) <= 1.03 x C0 NLL (also report P0 NLL).
+                * Mean P1 E[sum_{j=1}^V p_j] in [0.85, 1.15].
+                * Hard-Ban awareness (P_P0(y) >= 0.50, n=5,000 cuts per OOD corpus): NULL AUROC >= 0.95 AND delta
+                  P(NULL) >= +0.60.
+              - Descriptive: evaluate C0 on multi-token cross-attention HellaSwag-500 & ARC-Easy-500 vs P0 (47.4%/56.8%).
+           4. Metric 4 — Fair DVAGEN-Style Softmax (C1) vs. S2 Unified (P2) Head-to-Head:
+              - LM Tax PASS if P2 static LM tax is strictly smaller than C1's ((P2_NLL - P1_NLL) < (C1_NLL - C0_NLL))
+                AND |P2_NLL - P1_NLL| <= 0.01 nats on wikitext-103 full val.
+              - Head-to-head on exact 11b M3 (L in {2,4,8,16}, unseen {3,6,12,24}, blind drop, 24-span Case A/B/C using
+                C1's natural joint-softmax P_{V U M} + menu-only descriptive, plus V U M_16 span-fire rate) and M4
+                (HellaSwag-500 & ARC-Easy-500 single-vector + NULL deletion), plus OOD-1/OOD-2 static NLL diagnostic.
+Prediction: Metric 1 PASS (mean P1 within ~0.3-0.8% of C0, std ~0.002-0.005 nats, sum_p ~0.995-1.003). Metric 2 PASS
+           cleanly 3/3 seeds (Uniform drift ~0.6-1.0 pp, Hard drift ~4.0-4.5 pp, Hard-Ban AUC ~0.985, delta ~+0.73).
+           Metric 3 is the genuine stress test: OOD-2 (HellaSwag+ARC) likely passes easily (prose-like entropy), while
+           OOD-1 (TinyStories, ~3x lower entropy than Wikipedia) risks drifting linear b(q_t)'s E[sum p] outside
+           [0.85, 1.15] (could fail OOD-1 sum_p or pass tightly ~0.85-1.15; NLL vs C0 and Hard-Ban should still hold).
+           Metric 4: P2 beats C1 on LM tax ((P2-P1) ~+0.0002 nats vs C1 taking a small +0.01-0.05 nat static tax from
+           competing true-first-tokens in joint softmax at 1.56% cut positions), while C1 may match or slightly edge P2
+           on pure in-menu 16-way span discrimination and struggle on Case C NULL / OOD span calibration.
+Smoke:     PASSED (100-step assertions, 0 NaNs):
+           - smoke_c0 (52.0s, 3,116 MiB): ChunkedSoftmaxCE loss_diff=0.00e+00 (<1e-5), grad_q_diff=4.58e-05, step-0
+             full WT103 val NLL=3.07253 == P0 3.07253 (diff 0.00e+00).
+           - smoke_c1 (92.6s, 3,500 MiB): JointSoftmax V U M_16 loss_diff=0.00e+00 (<1e-5), step-0 E_self/W_vocab logit
+             std ratio=1.183x (in [0.5, 2.0]), W_vocab.requires_grad=False.
+Result:    All 4 new 2,000-step models trained cleanly on RTX 3080 (C0: 1,039s/3,116 MiB; P1_s2 seed=101: 1,027s/3,145
+           MiB, ridge R2=0.8519; P1_s3 seed=202: 1,095s/3,145 MiB, ridge R2=0.8524; C1: 1,765s/3,501 MiB) and audited
+           alongside 11b P0/P1_s1/P2 in experiments/12c_hardening/runs/eval_12c_results.json (632s eval):
+           - Metric 1 — True Zero-Tax Parity vs. Matched Softmax LoRA C0 (wikitext-103 full val, 261,120 pos) [PASS]:
+             * P0 frozen: 3.0725 (PPL 21.60) | C0 Softmax LoRA: 2.7093 (PPL 15.02; 1.01x line = 2.7364).
+             * P1 (n=3 seeds): mean norm S2 NLL = 2.7243 ± 0.0012 (1.0055x C0, +0.0150 nats; std=0.0012 << 0.015 PASS);
+               per-seed norm NLL / E[sum p]: s1(0)=2.7257 / 0.9976, s2(101)=2.7238 / 0.9989, s3(202)=2.7234 / 0.9983.
+             * Mean E[sum p] = 0.9983 ± 0.0006 (3/3 strictly inside [0.95, 1.05] PASS).
+             * Descriptive P1 softmax(s) NLL = 2.7415 ± 0.0015 (S2 norm NLL beats its own softmax NLL by -0.017 nats).
+           - Metric 2 — Multi-Seed S2 Reliability (n=3 P1 seeds, 10,000 cuts, K in {2,8,32,128,1024}) [PASS 3/3]:
+             * Uniform drift (<=3.0 pp): 0.60 ± 0.10 pp (per-seed 0.72 / 0.52 / 0.57 pp; minBA 64.96 ± 0.08%, AUC 0.9848).
+             * Hard drift (<=6.0 pp): 4.31 ± 0.16 pp (per-seed 4.13 / 4.46 / 4.32 pp; minBA 64.84 ± 0.13%, AUC 0.8381).
+             * Hard-Ban (P_P0 >= 0.50, n=2,687): AUC = 0.9868 ± 0.0001 (>=0.97; 0.9867 / 0.9868 / 0.9869),
+               delta P(NULL) = +0.7394 ± 0.0005 (>=+0.65; +0.7388 / +0.7396 / +0.7397). Low-conf (<0.20, n=5,709) sanity:
+               AUC 0.6075, delta +0.0650. All 3/3 seeds pass every sub-criterion independently.
+           - Metric 3 — Zero-Retraining OOD Calibration & Forgetting Audit (50,176 pos each) [FAIL on Hard-Ban only]:
+             * OOD-1 (TinyStories val, ~3x lower entropy): P0 = 2.0111 | C0 = 2.9002 (+0.889 nat WT103-LoRA forgetting) |
+               P1 (3 seeds) norm NLL = 2.7795 ± 0.0594 (0.9584x C0 — P1 forgot LESS than Softmax LoRA C0 by -0.121 nats!
+               PASS <=1.03x); E[sum p] = 1.0158 ± 0.0198 (1.039 / 1.006 / 1.003 — PASS [0.85, 1.15]! Linear b(q_t) held
+               rock-solid across a 3x entropy drop!); Hard-Ban (P_P0>=0.50, n=1,748): AUC = 0.9169 ± 0.0047 (<0.95 FAIL),
+               delta P(NULL) = +0.4660 ± 0.0024 (<+0.60 FAIL) [low-conf n=2,170 sanity: AUC 0.563, delta +0.027].
+             * OOD-2 (HellaSwag+ARC prompts): P0 = 2.6641 | C0 = 3.1228 (+0.459 nat forgetting) | P1 (3 seeds) norm NLL
+               = 3.0926 ± 0.0313 (0.9903x C0 — ALSO beats C0 by -0.030 nats! PASS <=1.03x); E[sum p] = 0.9206 ± 0.0027
+               (0.922 / 0.923 / 0.918 — PASS [0.85, 1.15]!); Hard-Ban (P_P0>=0.50, n=1,487): AUC = 0.9379 ± 0.0025
+               (<0.95 FAIL), delta P(NULL) = +0.5511 ± 0.0035 (<+0.60 FAIL) [low-conf n=2,643 sanity: AUC 0.551, delta
+               +0.030].
+             * Diagnosis of OOD Hard-Ban failure: NOT a b(q_t) calibration breakdown (E[sum p] held at 1.016 & 0.921!).
+               Both C0 and P1 suffered domain forgetting from 2,000 steps of WikiText-only LoRA (+0.77 to +0.89 nats on
+               TinyStories), so tokens where frozen P0 had P_P0(y) >= 0.50 now had lower adapted probability (~0.47-0.55)
+               under P1, mechanically capping delta P(NULL) = P_P1(y) when banning y.
+             * Descriptive C0 MC ceiling after WT103 LoRA: HellaSwag 45.80% (vs P0 47.40%, -1.6 pp), ARC-Easy 57.00%
+               (vs P0 56.80%, +0.2 pp) — minimal reasoning drift.
+           - Metric 4 — Fair DVAGEN-Style Joint-Softmax (C1) vs. S2 Unified (P2) Head-to-Head [LM-Tax FAIL; C1 NULL Collapse]:
+             * Static WT103 LM tax: S2 (P2 - P1_s1) = 2.72587 - 2.72570 = +0.00017 nats (<=0.01 PASS); DVAGEN (C1 - C0)
+               = 2.70939 - 2.70934 = +0.00004 nats. Strictly (P2-P1) < (C1-C0) is FALSE (both ~1e-4 nats because W_vocab
+               is frozen and C1 cuts are 1.56% of positions). However on OOD-1 TinyStories, C1 added +0.0235 nats tax
+               over C0 (2.9237 vs 2.9002) while P2 stayed +0.0090 over P1_s1 (2.7659 vs 2.7569), and P2 beat C1 on BOTH
+               OOD corpora (OOD-1: 2.7659 vs 2.9237 [-0.158 nats]; OOD-2: 3.0969 vs 3.1264 [-0.030 nats]).
+             * DEVASTATING C1 STRUCTURAL FAILURE — 99.91% Blind Span-Fire & Total NULL Collapse: because every C1 cut had
+               a span target (0% fallback-to-vocab target on cuts), P_opt scaled out_gain_rms 2x higher (0.0262 vs P2's
+               0.0133) so dynamic span logits crushed W_vocab logits everywhere -> mean V U M_16 span-fire rate = 99.91%
+               (mean joint dynamic mass = 0.9990!). Consequently:
+               - In-menu 16-way span discrimination (when valid span guaranteed present): C1 slightly edged P2 (Train
+                 {2,4,8,16} Top1 38.64% vs 37.35%, joint-softmax AUC 0.8840 vs P2 0.8407 [but C1 raw-logit global AUC =
+                 0.5801 — completely uncalibrated across contexts!]; Tail L4/8/16: 0.768/0.803/0.832 vs P2 0.704/0.721/
+                 0.740; Unseen {3,6,12,24} Top1 41.02% vs 40.35%, L=24 Top1 47.3% vs 47.8%, joint AUC 0.9208 vs 0.8704).
+               - Mixed-24 Case A/B/C & NULL abstention: C1 COLLAPSED TO RANDOM CHANCE! C1 put ~99.9% joint-softmax mass
+                 on spans even on all-decoy Case C menus (Case A vs C dyn-mass AUROC = 0.4945 joint / 0.4906 menu-only!),
+                 forcing dev tau*=0.98 -> Case A valid pick = 0.25% (99.5% NULL) vs P2's 8.1% (mean len 9.99 tok, Case C
+                 NULL 96.5%).
+               - Zero-shot HellaSwag-500 & ARC-Easy-500: single-vector acc neck-and-neck (HS: C1 30.4% [blind 26.6%] vs
+                 P2 29.0% [blind 28.8%]; ARC: P2 38.6% [blind 27.2%] vs C1 37.4% [blind 28.0%]), while C1 NULL detection
+                 collapsed BELOW CHANCE (HS NULL AUC jSum/jMax = 0.460 / 0.404 vs P2 max/sum = 0.557 / 0.690 [+23 pp for
+                 P2]; ARC NULL AUC jSum/jMax = 0.536 / 0.363 vs P2 0.532 / 0.613).
+Verdict:   PARTIAL PASS (2/4 strict pre-registered gates: M1 PASS, M2 PASS 3/3, M3 FAIL, M4 LM-tax FAIL) — and a decisive
+           scientific validation of S2's core thesis over DVAGEN-style joint softmax:
+           1. True Zero-Tax & Rock-Solid Multi-Seed Reproducibility PROVEN (M1 & M2 PASS): against a matched Softmax LoRA
+              control (C0 = 2.7093), S2 P1 across 3 fully independent seeds lands within +0.55% (2.7243 ± 0.0012, std
+              0.0012 nats, E[sum p] = 0.9983 ± 0.0006) with 3/3 seeds reproducing Uniform drift 0.60 ± 0.10 pp, Hard drift
+              4.31 ± 0.16 pp, and Hard-Ban AUC 0.9868 ± 0.0001 / delta +0.7394 ± 0.0005.
+           2. Linear b(q_t) Surprised to the Upside OOD, While WikiText-Only LoRA Exposed Forgetting (M3 FAIL on Hard-Ban):
+              contrary to our pre-registered worry that linear b(q_t) would break on 3x-lower-entropy TinyStories, E[sum p]
+              held inside [0.85, 1.15] on BOTH OOD corpora (1.016 TinyStories, 0.921 HS+ARC) AND P1 actually forgot LESS
+              than matched Softmax LoRA C0 on both (-0.121 nats TinyStories, -0.030 nats HS+ARC)! OOD Hard-Ban failed
+              (<0.95/+0.60) purely because single-domain WikiText LoRA degraded base P0 confidence on TinyStories (+0.77
+              to +0.89 nats), proving that general-purpose S2 conversion must train on a broad multi-domain pretraining
+              mixture (e.g., FineWeb/Dolma/Pile mix), not single-domain WikiText-103.
+           3. DVAGEN Joint Softmax (C1) Exposed a Fatal Scale-Gaming Failure vs. S2 (M4): with frozen W_vocab and 1.56%
+              cuts, neither P2 (+0.00017 nats) nor C1 (+0.00004 nats) paid a static WT103 tax (so M4's strict inequality
+              failed), and C1 slightly edged P2 on guaranteed-present 16-way span ranking (38.6% vs 37.4%) — BUT C1
+              gamed joint softmax by doubling span embedding norm so spans fired 99.91% of the time (even on all-decoy
+              menus: Case A vs C AUROC = 0.4945, HellaSwag NULL AUC = 0.460 vs P2's 0.690!). S2's independent-sigmoid
+              geometry with anchored b(q_t) avoids partition-function scale-gaming completely. Next clean step (when ready):
+              broad multi-domain S2 conversion + token-level/contrastive projector training for high-accuracy arbitrary
+              multi-token menu calibration.

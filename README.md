@@ -41,7 +41,14 @@ A fourth, for the FPGA line:
 
 ## Rules
 
-1. **Fix the metric before running.** Write it in `LOG.md` first.
+1. **Fix the metric and commit before running.** Every future experiment follows
+   two non-negotiable steps:
+   - **(a) Pre-registration commit:** Write the pre-registered entry (fixed
+     metrics and pass/fail lines) in `LOG.md`, then commit (and push once a
+     private remote is attached) a dedicated `prereg: <exp_name>` commit BEFORE
+     launching any training script. Never alter thresholds after seeing results.
+   - **(b) Provenance stamping:** Stamp `git_sha` (`git rev-parse HEAD`) and RNG
+     seeds into every saved `eval_*_results.json`.
 2. **Ceilings are labelled as ceilings.** Oracle numbers and pass@k never get
    compared to real results as if they were real results.
 3. **Equal-compute comparisons.** A model that searches gets compared to a
