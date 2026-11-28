@@ -2362,3 +2362,106 @@ Verdict:   M1 PASS (both B1 & B2) | M2 FAIL | M3 FAIL | M4 WINNER: Arm B1 (b1_si
 ## Note  2026-11-22  MoE->dense family moved to its own repo
 The MoE->dense specialist-family project (Phase 0 pre-registration, pilots 1-3, verdict-run protocol, scripts) now
 lives in github.com/Techburst36/Moe-dense (LOG.md there). Nothing about it is tracked here any more.
+
+---
+
+## (pre-registered)  12a_unified_loop  multi-domain S2 + B1 Option-LoRA + continuous re-injection R_in + non-continuation decisions (2026-11-27)
+Question:  Can a single Qwen/Qwen2.5-0.5B S2 checkpoint unite (1) a 4-domain S2 backbone (P1_multi) that closes 12c M3
+           OOD Hard-Ban forgetting, (2) 12b winner B1 Option-LoRA for non-continuation decisions (strictly unseen tools
+           and silent internal steering modes) with menu-local NULL abstention, and (3) closed-loop continuous vector
+           re-injection R_in(e_{m*}) with ZERO option text, tool name, or mode tag appended to the prompt?
+Backbone:  Exact cached Qwen/Qwen2.5-0.5B (rev 060db6499f32faf8b98477b0a26969ef7d8b9987, 494.03M BF16, d=896, V=151,936,
+           frozen W_vocab: max |grad W_vocab| == 0.0).
+           - Stage 1 (P1_multi, 2,000 steps, seed=42): context LoRA (r=16, alpha=32, dropout=0.05 on all 7 projections;
+             8.798M params) + ridge-calibrated linear b(q_t) = w_b · q_t + b_0 fit on a balanced 4-domain slice (8,192
+             positions = 2,048/domain), exact ChunkedS2BCELoss, seq_len=256, 2,048 tok/step, lr=2e-4 cosine (5% warmup).
+           - Stage 2 (12a_unified_loop, 3,000 steps, seed=0): warm-start trunk LoRA + b(q_t) from P1_multi, add exact
+             12b winner B1 Option Encoder E_opt (frozen layers 0..17 [max |grad L0..17| == 0.0], trainable disjoint
+             Option-LoRA r=8/alpha=16/dropout=0.05 on layers 18..23 [grad-checkpointed], frozen-base h_mean/h_std ->
+             Linear 896->256 + rel-pos MLP -> 1-layer bidir self-attn+MLP [d=256, 4 heads] -> masked attn pool ->
+             2-layer residual MLP 256->896 -> RMSNorm gain init to W_vocab RMS) + Continuous Re-Injection Adapter R_in
+             (2-layer residual MLP 896->896->896 + RMSNorm initialized to match Qwen2.5 embed_tokens.weight RMS).
+             When option m* is chosen at step t, ZERO option text/tool name/mode tag is appended:
+             inputs_embeds = [Embed(x_{1:t}); R_in(e_{m*}); Embed(y_{1:T-1})], predicting y_1 directly from the
+             continuous slot under ChunkedS2BCELoss with end-to-end gradients through R_in back into E_opt.
+Datasets:  100% public ungated benchmarks (Rule 6; exact locked HF revisions & zero-overlap splits in data/meta_12a.json):
+           - Stage 1 & L_tok 4-domain train mix (exact 25% each, seq=256):
+             1. Salesforce/wikitext (wikitext-103-raw-v1 train, rev b08601e04326, 107,878 chunks).
+             2. roneneldan/TinyStories (train, rev f54c09fd2331, 23,504 chunks; 5,105 OOD-1 val stories + 600 steering
+                eval stories strictly excluded, verified 0 overlap).
+             3. bigcode/the-stack-smol-xl (rev e782ebf35c7e, data/python + data/javascript + data/c++, 4,228 files /
+                18.03M chars -> 18,087 chunks).
+             4. openai/gsm8k (main train, rev 740312add88f, 7,473 rows) + allenai/sciq (train, rev 2c94ad3e1aaf, 11,679
+                rows) -> 10,485 chunks.
+           - Tool affordances: glaiveai/glaive-function-calling-v2 (rev e7f4b6456019, 112,960 rows -> 956 unique tools
+             parsed up to first <functioncall> with zero tool schemas in text prompt). Frequency-stratified strict 80/10/10
+             tool-name & description-disjoint split (verified 0 shared norm_name and 0 shared norm_desc across splits):
+             767 train tools (12,854 pos) / 95 dev tools (1,282 pos) / 94 unseen test tools (1,348 pos) + 5,275/659/660
+             disjoint no-tool chat turns + in-split TF-IDF lexical hard distractors (top-20 neighbors/tool).
+           - Silent steering: 6 orthogonal deterministically verifiable modes (UPPERCASE, BULLET_LIST, NUMBERED_STEPS,
+             JSON_WRAP, FRENCH_SWITCH, REFUSE_ABSTAIN) built from WikiText-103, TinyStories, and Helsinki-NLP/opus-100
+             (en-fr, rev 805090dc28bf; 40k train / 2k val / 2k test). Deterministic French-vs-English stopword+diacritic+
+             trigram verifier verified 98.56% accurate on opus-100 val (FR_TPR=98.76%, EN_TNR=98.36%, thresh=-0.25).
+             Gold target sanity: 100.0% diagonal across all 6 modes, 0.033% off-diagonal. Strict splits: 12 descriptions/
+             mode (8 train / 4 strictly unseen eval), 9 user cues/mode (6 train / 3 unseen eval), 14 refusal templates
+             (10 train / 4 unseen eval), 20k train prose + 15k train EN-FR pairs, 100 dev / 100 test / 50 stretch held-out
+             neutral prompts (zero overlap with train or OOD-1).
+Training:  Stage 2 (3,000 steps): L_total = 1.0*L_tok + 1.0*L_tool_menu + 0.5*L_tool_reinj + 1.0*L_steer_reinj +
+           0.5*L_steer_menu. AdamW cosine (5% warmup), trunk LoRA + b_head lr=5e-5, E_opt + R_in + b_opt lr=1.5e-4
+           (0D scalar b_opt lr=5e-3, wd=0.0 on all 1D/0D/bias/scalar params, wd=0.01 on >=2D excl. b_head).
+           - Tool menus (16 options): 60% positive (1 true + 7 hard lexical + 8 random) / 40% true NULL (1/3 Glaive chat,
+             1/3 WT103/TS prose, 1/3 deleted-tool hard-ban).
+           - Steering: L_steer_reinj mixes 85% silent 6-mode injection + 15% no-injection plain prose; L_steer_menu uses
+             cued prompts over 6-mode menu (75% cued positive / 25% uncued all-decoy NULL).
+Config:    experiments/12a_unified_loop/: download_raw.py, verifiers.py, prep_data.py, model.py, train_p1_multi.py,
+           train_12a.py, eval.py.
+Metrics & Pass/Fail Lines (fixed before running; prereg committed & pushed to origin/main BEFORE training):
+           1. Metric 1 — Multi-Domain S2 Backbone & Zero-Tax Preservation (P1_multi AND Final 12a):
+              - P1_multi closes 12c M3:
+                * E[sum p] in [0.95, 1.05] on WT103 & TinyStories, in [0.90, 1.10] on HellaSwag+ARC.
+                * Hard-Ban (P_P0 >= 0.50) AUROC >= 0.96 / delta P(NULL) >= +0.65 on WT103, AND AUROC >= 0.95 / delta
+                  >= +0.60 on BOTH TinyStories AND HellaSwag+ARC.
+                * P1_multi TinyStories NLL improves by >= -0.50 nats over 12c P1 (2.7795 -> <= 2.2795).
+              - Final 12a zero-tax guardrail:
+                * Norm S2 NLL <= 1.02 x P1_multi on all 3 corpora (WT103, TinyStories, HellaSwag+ARC), E[sum p] in
+                  range ([0.95, 1.05] WT103/TS, [0.90, 1.10] HS+ARC), WT103 Uniform variable-K drift <= 2.0 pp, AND
+                  Hard-Ban AUROC >= 0.95 on WT103 and TinyStories.
+           2. Metric 2 — Unseen Non-Continuation Tool Selection, NULL Abstention & Closed-Loop Tool Re-Injection
+              (glaive-v2 strict unseen-tool test split, n=1,000 menus, zero tool schemas in prompt, assert order_diff==0):
+              - PASS if:
+                * Unseen-tool 16-way Top-1 >= 75.0% AND Overall AUROC >= 0.93.
+                * Prose / No-Tool NULL AUROC >= 0.90 (via 1 - sum p, zero extra head).
+                * Deleted-Tool Hard-Ban NULL AUROC >= 0.85 (true unseen tool removed & replaced by 16th distractor).
+                * Closed-Loop Unseen-Tool Re-Injection Causality: R_in(e_{true_tool}) lowers target JSON argument S2
+                  NLL by >= 0.30 nats vs BOTH Zero-Vector AND Wrong-Tool-Vector controls (also log valid-JSON & param-key
+                  hit rate descriptively).
+           3. Metric 3 — Closed-Loop Silent Steering: Causality + Specificity on Unseen Descriptions (n=100 neutral
+              held-out prompts x 6 modes = 600 rollouts, ZERO text cue, unseen descriptions ONLY):
+              - PASS if:
+                * Specificity (Diagonal): mean deterministic verifier pass rate across 6 modes >= 75.0% AND min single-
+                  mode accuracy >= 55.0%.
+                * Specificity Margin (Off-Diagonal): mean off-diagonal false-trigger rate across 30 wrong-mode pairs
+                  <= 10.0% (log full 6x6 confusion matrix).
+                * Causality Controls (exact same 100 neutral prompts): No-Injection, Zero-Vector, AND Norm-Matched
+                  Random-Gaussian-Vector mean target-mode verifier rate each <= 15.0%.
+                * Post-Injection S2 Calibration: mean E[sum p] over generated continuation tokens (steps t+1..t+32
+                  right after R_in(e_k)) in [0.85, 1.15].
+              - Descriptive Stretch Diagnostic (NOT pass/fail): 2 unseen compositional descriptions (BULLET_LIST+UPPERCASE,
+                NUMBERED_STEPS+FRENCH_SWITCH) on 50 neutral prompts; report individual-axis and joint-axis hit rates.
+           4. Metric 4 — End-to-End Autonomous Closed-Loop Execution (Select -> Re-Inject -> Generate, zero teacher
+              forcing, n=300 mixed test turns: 100 unseen-tool present, 100 deleted-tool/prose NULL, 100 cued-steering
+              unseen descriptions; single P(NULL) threshold tau* tuned on dev ONLY):
+              - PASS if end-to-end joint success rate (correct route/abstain decision AND valid downstream generation/
+                mode/JSON) >= 70.0%, zero NaNs, order_diff == 0.
+Prediction: Metric 1 PASS cleanly: balanced 4-domain P1_multi should drop TinyStories NLL from 2.78 down to ~1.85-2.05
+           (>= -0.70 nats), restore OOD Hard-Ban AUROC >= 0.96 / delta >= +0.68 on both TinyStories and HellaSwag+ARC,
+           and hold <= 1.02x after Stage 2. Metric 2 PASS on selection/NULL/causality (unseen-tool intent matching is
+           dramatically cleaner than 16-token verbatim span matching in 12b: expect Top-1 ~82-90%, AUROC ~0.96+,
+           prose NULL ~0.95+, deleted-tool NULL ~0.87-0.92, and JSON NLL drop >= 0.8 nats from silent R_in). Metric 3
+           PASS cleanly on specificity/causality (expect diagonal ~85-93%, off-diag ~1-3%, controls <= 3-5%, post-reinj
+           sum_p ~0.95-1.05; JSON_WRAP or FRENCH_SWITCH on unseen phrasing will be the tightest min-mode stress test,
+           and compositional stretch should hit strong single-axis rates with partial joint transfer ~15-40%). Metric 4
+           is the real end-to-end stress test: expect ~74-82% joint success (tightest link: generating valid JSON with
+           exact unseen tool parameter names purely from one silent continuous vector R_in(e_{m*})).
+Result:
+Verdict:
