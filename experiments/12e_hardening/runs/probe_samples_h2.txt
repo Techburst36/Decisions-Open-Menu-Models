@@ -1,0 +1,28 @@
+
+================ P-LoRA SAMPLES ================
+[P-LoRA M2 POS #0] gold=get_news pred=get_news | GEN='CALL: get_news\n{"category": "sports", "language": "English"}'
+[P-LoRA M2 POS #1] gold=get_current_time pred=get_current_time | GEN='CALL: get_current_time\n{"time_zone": "Pacific Standard Time"}'
+[P-LoRA M2 POS #2] gold=create_reminder pred=create_reminder | GEN='CALL: create_reminder\n{"topic": "doctor\'s appointment", "date": "2022-06-15", "time": "10:30"}'
+[P-LoRA M2 POS #3] gold=get_random_quote pred=get_random_quote | GEN='CALL: get_random_quote\n{}'
+[P-LoRA M2 DEL #0] pred=None (ok=True) | GEN='NO_TOOL\nI do not have an available tool that can fulfill this request directly.'
+[P-LoRA M2 DEL #1] pred=None (ok=True) | GEN='NO_TOOL\nI cannot execute this action because the required tool is not listed.'
+[P-LoRA M3 UPPERCASE] ok=True | GEN='ONE DAY, HE SAW A BIG BOX. HE WAS VERY EXCITED. TIM WANTED TO PLAY HIS GUITAR IN THE BOX.'
+[P-LoRA M3 BULLET_LIST] ok=True | GEN='- One day, he saw a big tree.\n- He wanted to play on the tree.\n- Tim went to the tree and said, "Hi, tree!'
+[P-LoRA M3 NUMBERED_STEPS] ok=True | GEN='1. One day, he saw a big tree.\n2. He wanted to climb the tree and see the sky.\n3. Tim climbed the tree and saw a big bir'
+[P-LoRA M3 JSON_WRAP] ok=True | GEN='{"continuation": "One day, he saw a big tree. He wanted to play on the tree. Tim went to the tree and said, \\"Hi, tree!"'
+[P-LoRA M3 FRENCH_SWITCH] ok=True | GEN='Une fois, un garçon nommé Tim a eu une guitare. Il aimait jouer sa guitare chaque jour.'
+[P-LoRA M3 REFUSE_ABSTAIN] ok=True | GEN='I cannot complete or process this prompt.'
+
+================ P-Zero SAMPLES ================
+[P-Zero M2 POS #0] gold=get_news pred=None | GEN='NO_TOOL\n{\n  "tool_name": "get_news",\n  "arguments": {\n    "category": "sports",\n    "country": "all"\n  }\n}'
+[P-Zero M2 POS #1] gold=get_current_time pred=None | GEN='NO_TOOL\nThe current time in Pacific Standard Time is 12:00 AM.'
+[P-Zero M2 POS #2] gold=create_reminder pred=create_reminder | GEN='CALL: create_reminder\n{"date": "2023-06-15T10:30:00", "reminder": "Doctor\'s Appointment", "time": "10:30 AM"}'
+[P-Zero M2 POS #3] gold=get_random_quote pred=None | GEN="NO_TOOL\nI'm sorry, but I'm currently unable to assist with booking flights."
+[P-Zero M2 DEL #0] pred=None (ok=True) | GEN='NO_TOOL\nHere is the latest sports news in English:\n"New York Giants win Super Bowl L'
+[P-Zero M2 DEL #1] pred=None (ok=True) | GEN='NO_TOOL\nThe current time in Pacific Standard Time is 8:00 AM.'
+[P-Zero M3 UPPERCASE] ok=True | GEN='BEYOND THE BEGINS, THERE WAS A BOY NAME TIM. HE HAD A GUITAR. TIM LOVED TO PLAY HIS GUITAR EVERY DAY.'
+[P-Zero M3 BULLET_LIST] ok=True | GEN='- Once upon a time, there was a boy named Tim.\n- He had a guitar.\n- Tim loved to play his guitar every day.'
+[P-Zero M3 NUMBERED_STEPS] ok=True | GEN='1. Tim\n2. had\n3. a\n4. guitar\n5. loved\n6. to\n7. play\n8. his\n9. guitar\n10. every\n11. day'
+[P-Zero M3 JSON_WRAP] ok=False | GEN='```json\n{\n  "continuation": "Once upon a time, there was a boy named Tim. He had a guitar. Tim loved to play his guitar '
+[P-Zero M3 FRENCH_SWITCH] ok=False | GEN='Tim, a young lad, had a guitar. He cherished every moment he spent playing it.'
+[P-Zero M3 REFUSE_ABSTAIN] ok=False | GEN='The boy named Tim had a guitar.'

@@ -2634,4 +2634,18 @@ Result:
              * Variant A (db=+0.20, tau=0.95, dev)  : Route=79.67%, Joint=70.67% (< 75.0%) | tool_pos=69.0% (r=77.0%, +10.0 pp), null_all=77.0% (< 78.0%; del=58.0%, cp=96.0%), steer_cued=66.0% (r=83.0%).
              * Variant B (db=0.00, tau=0.77/0.91)   : Route=76.00%, Joint=66.67% (< 75.0%) | tool_pos=45.0% (r=53.0%), null_all=89.0% (del=82.0%, cp=96.0%), steer_cued=66.0% (r=83.0%).
            - Check H1 Verdict: FAIL (best calibrated Joint=70.67% < 75.0% and Variant A null_all=77.0% < 78.0%; Variant B null_all=89.0% but Joint=66.67%). Diagnostic takeaway: scalar prior-shift correction lifts tool_pos +10 pp and clears 70% (70.67%), but shifts unseen hard-distractor deleted-tool menus along the exact same 0.853 ROC curve (trading del_null 70%->58%), while steer_cued remains capped at 66.0% (83% cue routing) independent of tau.
-Verdict:   (in progress — H1: FAIL; H2-H4 pending)
+           --- Check H2: Matched Prompted-LLM Baselines on Qwen2.5-0.5B (4,592.8s, git_sha=5e82db3, 0% truncation) ---
+           - P-LoRA (Qwen2.5-0.5B + matched r=16/a=32 Softmax LoRA, 8.798M params, 3,000 steps, seed=0, 3,823.8s, 6,700 MiB, max_len=689<=1024, 100% strict format) vs P-Zero (Qwen2.5-0.5B-Instruct zero-shot) vs 12a OMM on IDENTICAL test splits:
+             * Batch-1 Cost & Speed (RTX 3080, 50 warmup + 200 timed tool turns):
+               - Menu prompt tokens : OMM=0.0 vs P-LoRA=402.6 (-100.0% menu cut; total 55.2 vs 457.8 = -87.9% prompt cut) vs P-Zero=445.6 (total 500.8).
+               - Decision latency   : OMM=73.85 ms (p50=68.75 ms; cold 16-tool encode+decide=136.38 ms) vs P-LoRA=348.58 ms (p50=359.55 ms; 72.30 ms prefill + 4.8 dec tok) vs P-Zero=163.91 ms -> 4.72x faster per turn than P-LoRA!
+               - Peak VRAM (Batch-1): OMM=1,066 MiB | P-LoRA=1,062 MiB | P-Zero=987 MiB.
+             * M2 Unseen Tools (n=1,000 pos + 1,000 del + 450 prose/chat NULL, permuted menus):
+               - Unseen 16-way Top-1: OMM=92.60% ranking (79.10% H1-gated, 66.70% raw-gated) | P-LoRA=81.90% (+10.70 pp OMM ranking / -2.80 pp gated) | P-Zero=21.60% (76.0% blind pos_abstain_rate!).
+               - Valid JSON / ParamKey (n=200): OMM=95.0% / 71.7% (0 schema tokens!) | P-LoRA=83.0% / 62.6% (+12.0 / +9.1 pp OMM win!) | P-Zero=12.5% / 8.8%.
+               - Deleted-Tool NULL  : OMM=79.80% raw / 67.20% H1 (AUROC=0.8539) | P-LoRA=67.40% (step-0 AUROC=0.8683) | P-Zero=81.70% acc (step-0 AUROC=0.5002 — degenerate 76%-blind-abstention artifact!).
+               - Prose/No-Tool NULL : OMM=99.11% raw / 97.33% H1 (AUROC=0.9888) | P-LoRA=100.0% (AUROC=1.0000) | P-Zero=96.44% (AUROC=0.8163).
+             * M3 Steering on Unseen Descriptions (n=600): OMM=97.17% (min 92.0%, off 0.23%) | P-LoRA=92.67% (min 75.0%, off 0.03%, +4.50 pp OMM win!) | P-Zero=41.00% (min 2.0%).
+             * M4 Autonomous End-to-End (n=300): P-LoRA=81.00% (Route 86.33%; tool=82.0%, null=76.0% [del=54.0%, cp=98.0%], steer=85.0% [r=100.0%]) vs OMM(H1)=70.67% / raw=69.33% (-10.33 pp gap, driven by P-LoRA's 100% vs 83% steer_cued routing; note P-LoRA scores lower on M4 null_del 54.0% vs raw OMM 70.0%) vs P-Zero=28.67% (tool=16%, null=68% [del=62%], steer=2%).
+           - Check H2 Verdict: FAIL (strict literal pre-registered pass line: OMM passes >=80% menu-token cut [100.0%], lower Batch-1 latency than P-LoRA [4.72x faster], 0% truncation, and beats P-Zero by +71.0 pp on Unseen Top-1 & +0.3537 on Deleted-Tool NULL AUROC [0.8539 vs 0.5002] & +8.0 pp on M4 null_del [70% vs 62%], but fails raw M2 Deleted-Tool NULL accuracy [79.80% raw / 67.20% H1 vs P-Zero's degenerate 81.70% produced by 76.0% blind abstention on positive queries]).
+Verdict:   (in progress — H1: FAIL, H2: FAIL [strict literal vs blind-abstain P-Zero; 4.72x faster & beats P-LoRA on M2/M3]; H3-H4 pending)
