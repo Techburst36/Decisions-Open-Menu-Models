@@ -35,6 +35,8 @@ runs/*/checkpoints/
 !**/runs/eval_results.json
 !runs/eval_*_results.json
 !**/runs/eval_*_results.json
+!runs/h[1-4]_*.json
+!**/runs/h[1-4]_*.json
 !runs/probe_samples.txt
 !**/runs/probe_samples.txt
 !runs/probe_samples_*.txt

@@ -2552,3 +2552,75 @@ Verdict:   PARTIAL PASS (1/4 strict pre-registered gates: M3 CRUSHING PASS; M1 F
               (a) explicit positive/negative calibration weighting on L_tool_menu (so unseen positives peak near p~0.85
               instead of ~0.40, separating cleanly from deleted-tool NULLs), and (b) multi-slot R_in (or compositional
               steering mixes) to unlock both exact unseen parameter-key spelling and zero-shot 2-axis steering composition.
+
+---
+
+## (pre-registered)  12e_hardening  publication hardening pass: H1 calibration, H2 prompted LLM baselines, H3 SmolLM3-3B scale/family, H4 3-seed reproducibility (2026-11-28)
+Question:  Does the 09 -> 12a Open-Menu Autoregressive Decision Model (OMM) architecture survive four publication-grade
+           hardening audits on public benchmarks (Rule 6):
+           - H1: Was 12a's 2-turn M4 miss (69.33% vs 70.0%) pure seen-vs-unseen b_opt prior shift (recoverable strictly
+                 via dev-only calibration with zero retraining and order_diff==0)?
+           - H2: How does 12a OMM compare head-to-head on identical test splits — in BOTH quality AND Batch-1 prompt
+                 tokens / wall-clock decision latency / VRAM — against matched standard Softmax prompted LLMs
+                 (P-Zero Qwen2.5-0.5B-Instruct and P-LoRA Qwen2.5-0.5B trained 3,000 steps on identical 12a splits)?
+           - H3: Does the full two-stage OMM recipe (H3a P1_multi + H3b 12a_unified_loop) replicate at 6.2x scale on a
+                 completely distinct model family (HuggingFaceTB/SmolLM3-3B-Base: 3.08B, 36L, d=2048, V=128,256, GQA+NoPE)?
+           - H4: Do 12a's headline results reproduce tightly across 3 independent Stage-2 seeds (seed 0 [existing 12a
+                 from P1_multi seed 42] + fresh seeds 1337 and 2027)?
+Pre-Flight: Verified BEFORE pre-registration (transformers=5.20.2, torch=2.14.1+cu130, RTX 3080 10 GiB, zero package upgrades):
+           - H2 Instruct model: Qwen/Qwen2.5-0.5B-Instruct (sha 7ae557604adf67be50417f59c2c2f167def9a775, 494.03M BF16)
+             loaded cleanly offline.
+           - H3 Backbone #2 LOCKED: HuggingFaceTB/SmolLM3-3B-Base (sha d78a42f79198603e614095753484a04c10c2b940,
+             SmolLM3ForCausalLM, 3,075.10M params, L=36, d=2048, V=128,256, tied embeddings, GQA+NoPE, natively bilingual
+             EN/FR). Passed 10-step BF16 smoke test (microbatch=1, grad_accum=8, seq=256, gradient_checkpointing=True,
+             ChunkedS2BCELoss chunk=64): peak_alloc=7.778 GiB <= 9.2 GiB (peak_reserved=7.863 GiB, 3.34s/step, 0 NaNs,
+             frozen W_vocab grad=None). Option-LoRA slice locked to top 6 layers (30..35), strictly freezing layers 0..29
+             during option encoding.
+Datasets:  Exact 12a public ungated benchmarks and zero-overlap splits (experiments/12a_unified_loop/data/; re-tokenized
+           with SmolLM3-3B tokenizer for H3 with identical split boundaries and zero eval overlap).
+Config:    experiments/12e_hardening/: preflight_download.py, preflight_smoke.py, h1_calibration.py, h2_prompted_baseline.py,
+           h3_scale_backbone2.py, h4_multiseed_12a.py. Each check writes a git_sha+seed-stamped JSON under runs/ and is
+           logged, committed, and pushed to origin/main incrementally upon completion.
+Metrics & Pass/Fail Lines (fixed before running; prereg committed & pushed to origin/main BEFORE H1):
+           1. Check H1 — Unseen-Tool b_opt Prior-Shift Calibration Audit (eval-only on existing 12a checkpoint, dev-only fit):
+              - Report P(NULL), max p_m, and raw logit distributions on seen train tools (n=500), unseen dev tools (n=500),
+                unseen test tools (n=1,000), and NULL menus (prose/no-tool + deleted-tool on dev & test).
+              - Fit strictly on dev ONLY: Variant A (single scalar delta_b_tool on tool options only + dev tau*; assert
+                order_diff==0 & identical M2 AUROC) and Variant B (separate dev (tau_tool*, tau_steer*) with zero shift).
+              - PASS if either dev-calibrated variant reaches M4 test joint success >= 75.0% (n=300) while keeping
+                null_all accuracy >= 78.0% and order_diff == 0.
+           2. Check H2 — Matched Prompted-LLM Baselines on Qwen2.5-0.5B (P-Zero Instruct + P-LoRA 3,000-step Softmax LoRA):
+              - Identical 12a test splits (M2 n=1,000 unseen tools, M3 n=600 steering, M4 n=300 autonomous); assert 0%
+                target-tool truncation in P-LoRA; Batch-1 RTX 3080 timing (50 warmup + timed test passes).
+              - PASS if 12a OMM cuts menu-prompt token overhead by >= 80% (0 menu tokens in prompt) AND achieves lower
+                per-turn decision latency (ms/turn) than P-LoRA, while beating P-Zero on BOTH Unseen-Tool 16-way Top-1
+                AND Deleted-Tool NULL accuracy (report exact accuracy delta vs P-LoRA honestly).
+           3. Check H3 — Scale + Second Model Family Replication (HuggingFaceTB/SmolLM3-3B-Base, 3.08B):
+              - H3a (P1_multi, 2,000 steps, seed=42): PASS if on WT103, TinyStories, AND HellaSwag+ARC: E[sum p] in
+                [0.95, 1.05] ([0.90, 1.10] OOD-2), Hard-Ban AUROC >= 0.95 on all 3 corpora (>= 0.96 WT103), WT103
+                Uniform drift <= 2.0 pp, AND static S2 norm NLL <= 1.02 * P0 (native Softmax baseline) on WT103 & TS.
+              - H3b (Full 12a_unified_loop, 3,000 steps, Option-LoRA layers 30..35 + R_in; abort cleanly to H4 ONLY if
+                smoke test exceeds 9.2 GiB VRAM):
+                * M1: WT103 & TinyStories NLL <= 1.02 * H3a, Hard-Ban AUROC >= 0.95 on WT103 & TS, E[sum p] in range.
+                * M2: Unseen-Tool 16-way Top-1 >= 75.0%, AUROC >= 0.93, Prose NULL >= 0.90, Deleted-Tool NULL >= 0.80,
+                  order_diff == 0.
+                * M3: Silent Steering diagonal mean >= 75.0%, off-diag <= 10.0%, all 3 controls <= 15.0%, post-R_in
+                  E[sum p] in [0.85, 1.15].
+                * M4: Dev-calibrated autonomous joint success >= 70.0%.
+           4. Check H4 — 3-Seed Reproducibility of 12a_unified_loop on Qwen2.5-0.5B (existing Stage-2 seed 0 from
+              P1_multi seed 42 + fresh Stage-2 seeds 1337 and 2027, exact locked 12a code):
+              - PASS if across all 3 seeds:
+                * min Silent Steering diagonal >= 90.0%, max off-diag <= 5.0%, max control <= 5.0%, all post-R_in
+                  E[sum p] in [0.90, 1.10].
+                * min Unseen-Tool Top-1 >= 88.0%, min AUROC >= 0.97, min Prose NULL >= 0.95, min Deleted-Tool NULL >= 0.80.
+                * std across 3 seeds <= 3.0 pp on Unseen-Tool Top-1 AND Silent Steering diagonal.
+                * WT103 and TinyStories NLL <= 1.01 * P1_multi on all 3 seeds, order_diff == 0 everywhere.
+Prediction: H1 PASS cleanly (~76-81% M4 joint success with null_all >= 80% once seen-vs-unseen tool prior shift is corrected
+           on dev). H2 PASS cleanly (OMM uses 0 vs ~450-550 menu prompt tokens [100% reduction] and is ~3-5x faster per
+           turn than P-LoRA; beats P-Zero strongly on unseen-tool Top-1 & Deleted-Tool NULL; P-LoRA with full cross-attention
+           over all 16 serialized tool schemas in text will likely edge OMM on exact unseen parameter-key spelling and
+           possibly slightly on M2/M4 accuracy at 4x latency/prompt cost). H3a PASS cleanly on SmolLM3-3B-Base; H3b should
+           fit under 9.2 GiB with microbatch=1 + stream-by-stream backward and PASS M1-M4 (potentially stronger unseen param
+           key hit and steering thanks to 3B bilingual EN/FR capacity). H4 PASS tightly across all 3 seeds (std ~0.5-1.5 pp).
+Result:
+Verdict:
