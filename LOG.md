@@ -2623,4 +2623,15 @@ Prediction: H1 PASS cleanly (~76-81% M4 joint success with null_all >= 80% once 
            fit under 9.2 GiB with microbatch=1 + stream-by-stream backward and PASS M1-M4 (potentially stronger unseen param
            key hit and steering thanks to 3B bilingual EN/FR capacity). H4 PASS tightly across all 3 seeds (std ~0.5-1.5 pp).
 Result:
-Verdict:
+           --- Check H1: Unseen-Tool b_opt Prior-Shift Calibration Audit (eval-only, 216.5s, git_sha=3ef077f) ---
+           - Distribution Audit (seen vs unseen tool logits & P(NULL); zero retraining on unified_12a seed 0):
+             * Seen train tools (n=500)  : Top-1=91.00%, AUROC=0.9953, true_logit=+2.03±2.08 (p50=+2.07), max_neg=-3.13, max_p=0.810, P(NULL)=0.107 (p50=0.011) | DelNULL P(NULL)=0.783 (max_lg=-2.86) | ProseNULL P(NULL)=0.994 (max_lg=-7.13).
+             * Unseen dev tools (n=500)  : Top-1=92.00%, AUROC=0.9851, true_logit=-1.42±2.08 (p50=-1.52), max_neg=-4.57, max_p=0.309, P(NULL)=0.645 (p50=0.743) | DelNULL P(NULL)=0.933 (max_lg=-4.40) | ProseNULL P(NULL)=0.992 (max_lg=-6.94).
+             * Unseen test tools (n=1000): Top-1=92.60%, AUROC=0.9878, true_logit=-1.16±2.13 (p50=-1.13), max_neg=-4.29, max_p=0.346, P(NULL)=0.602 (p50=0.687) | DelNULL P(NULL)=0.912 (max_lg=-4.18) | ProseNULL P(NULL)=0.993 (max_lg=-7.27).
+             -> Confirms a massive -3.19 to -3.45 logit seen-vs-unseen downward shift (margin shrinks +5.16 -> +3.13 logits) despite higher unseen ranking accuracy (92.60% vs 91.00%).
+           - Dev-Only Calibration vs Raw 12a on Untouched M4 Test (n=300; order_diff=0.0 across all variants; Variant A M2 AUROC diff=0.0):
+             * Raw 12a (db=0.00, tau=0.91)          : Route=78.67%, Joint=69.33% | tool_pos=59.0% (r=67.0%), null_all=83.0% (del=70.0%, cp=96.0%), steer_cued=66.0% (r=83.0%).
+             * Variant A (db=+0.20, tau=0.95, dev)  : Route=79.67%, Joint=70.67% (< 75.0%) | tool_pos=69.0% (r=77.0%, +10.0 pp), null_all=77.0% (< 78.0%; del=58.0%, cp=96.0%), steer_cued=66.0% (r=83.0%).
+             * Variant B (db=0.00, tau=0.77/0.91)   : Route=76.00%, Joint=66.67% (< 75.0%) | tool_pos=45.0% (r=53.0%), null_all=89.0% (del=82.0%, cp=96.0%), steer_cued=66.0% (r=83.0%).
+           - Check H1 Verdict: FAIL (best calibrated Joint=70.67% < 75.0% and Variant A null_all=77.0% < 78.0%; Variant B null_all=89.0% but Joint=66.67%). Diagnostic takeaway: scalar prior-shift correction lifts tool_pos +10 pp and clears 70% (70.67%), but shifts unseen hard-distractor deleted-tool menus along the exact same 0.853 ROC curve (trading del_null 70%->58%), while steer_cued remains capped at 66.0% (83% cue routing) independent of tau.
+Verdict:   (in progress — H1: FAIL; H2-H4 pending)
