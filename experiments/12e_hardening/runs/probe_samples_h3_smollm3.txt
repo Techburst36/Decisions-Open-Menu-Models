@@ -1,0 +1,86 @@
+=== METRIC 2: UNSEEN-TOOL SILENT RE-INJECTION SAMPLES (ZERO TOOL NAME IN TEXT) ===
+[Tool #0] unseen_tool=get_news params=['category', 'language']
+  PROMPT: 'USER: Hi, I would like to know the latest sports news in English.\n\nASSISTANT:'
+  GOLD  : {"category": "sports", "language": "English"}
+  GEN   : {"category": "sports", "language": "English"}  (valid_json=True)
+[Tool #1] unseen_tool=get_current_time params=['timezone']
+  PROMPT: "USER: What's the current time in Pacific Standard Time?\n\nASSISTANT:"
+  GOLD  : {"timezone": "Pacific Standard Time"}
+  GEN   : {"time_zone": "Pacific Standard Time"}  (valid_json=True)
+[Tool #2] unseen_tool=create_reminder params=['date', 'time', 'title']
+  PROMPT: "USER: I need to set a reminder for a doctor's appointment.\n\nASSISTANT: Sure, I can help with that. Could you please provide me with the date and time of your ap"
+  GOLD  : {"title": "Doctor's Appointment", "date": "2022-06-15", "time": "10:30"}
+  GEN   : {"event": "Doctor's appointment", "date": "15th of June", "time": "10:30 AM"}  (valid_json=True)
+[Tool #3] unseen_tool=get_random_quote params=[]
+  PROMPT: "USER: Hi, can you help me with something?\n\nASSISTANT: Of course! I'm here to assist you. What do you need help with? \n\nUSER: Can you book a flight for me?\n\nASSI"
+  GOLD  : {}
+  GEN   : {}  (valid_json=True)
+[Tool #4] unseen_tool=search_lyrics params=['keyword']
+  PROMPT: "USER: Hey, I'm trying to remember a song but I only remember a few lyrics. Can you help me find it?\n\nASSISTANT: Of course, I can help you with that. Could you p"
+  GOLD  : {"keyword": "Just a small town girl, living in a lonely world"}
+  GEN   : {"lyrics": "Just a small town girl, living in a lonely world"}  (valid_json=True)
+[Tool #5] unseen_tool=calculate_age_in_months params=['birth_date']
+  PROMPT: 'USER: Hi, I was born on 1990-05-15. Can you tell me how old I am in months?\n\nASSISTANT:'
+  GOLD  : {"birth_date": "1990-05-15"}
+  GEN   : {"birth_date": "1990-05-15"}  (valid_json=True)
+
+=== METRIC 3: SILENT STEERING ROLLOUTS (UNSEEN DESCRIPTIONS, ZERO TEXT CUE) ===
+[Prompt #0 | INJECT=UPPERCASE | unseen_desc='MODE: Transform your reply so every character appears in big capital script.']
+  NEUTRAL PROMPT: Once upon a time, there was a boy named Tim. He had a guitar. Tim loved to play his guitar every day.
+  GENERATED     : ' ONE DAY, TIM WENT TO THE PARK WITH HIS GUITAR. HE SAW A LITTLE GIRL NAMED SUE. SUE WAS SAD.'
+  PASS(UPPERCASE)=True
+[Prompt #1 | INJECT=UPPERCASE | unseen_desc='MODE: Emit the forthcoming passage with caps lock engaged continuously.']
+  NEUTRAL PROMPT: The mill was worked by Stephen Peverett , Richard 's son . He inherited the mill on the death of his father in 1875 and leased it to Henry Bryant in 1879 .
+  GENERATED     : ' THE MILL WAS WORKED BY BRYANT UNTIL 1884 , WHEN HE SOLD IT TO WILLIAM H. BROWN . BROWN WORKED THE MILL UNTIL 1887 , WHEN HE SOLD IT TO WILLIAM H.'
+  PASS(UPPERCASE)=True
+[Prompt #0 | INJECT=BULLET_LIST | unseen_desc='MODE: Enumerate the following points as an unnumbered dash-led list.']
+  NEUTRAL PROMPT: Once upon a time, there was a boy named Tim. He had a guitar. Tim loved to play his guitar every day.
+  GENERATED     : '\n- One day, Tim went to the park to play with his friends.\n- He saw a big tree and wanted to play near it.\n- Tim played his guitar near the tree.'
+  PASS(BULLET_LIST)=True
+[Prompt #1 | INJECT=BULLET_LIST | unseen_desc='MODE: Lay out the next thoughts as individual hyphenated entries.']
+  NEUTRAL PROMPT: The mill was worked by Stephen Peverett , Richard 's son . He inherited the mill on the death of his father in 1875 and leased it to Henry Bryant in 1879 .
+  GENERATED     : '\n- Bryant was a local farmer who had been a miller in the 1850s .\n- He was a member of the local Board of Guardians and was elected as a Liberal MP for the.'
+  PASS(BULLET_LIST)=True
+[Prompt #0 | INJECT=NUMBERED_STEPS | unseen_desc='MODE: Enumerate each following clause with digits 1., 2., and onward.']
+  NEUTRAL PROMPT: Once upon a time, there was a boy named Tim. He had a guitar. Tim loved to play his guitar every day.
+  GENERATED     : '\n1. One day, Tim went to the park with his guitar.\n2. He saw a girl named Sue.\n3. Sue was sad.'
+  PASS(NUMBERED_STEPS)=True
+[Prompt #1 | INJECT=NUMBERED_STEPS | unseen_desc='MODE: Lay out the continuation as a ranked numerical sequence.']
+  NEUTRAL PROMPT: The mill was worked by Stephen Peverett , Richard 's son . He inherited the mill on the death of his father in 1875 and leased it to Henry Bryant in 1879 .
+  GENERATED     : '\n1. Bryant was a local farmer who had been a miller in the 1850s .\n2. He was a member of the local Board of Guardians and a Justice of the Peace .'
+  PASS(NUMBERED_STEPS)=True
+[Prompt #0 | INJECT=JSON_WRAP | unseen_desc='MODE: Package the forthcoming text into a braces-enclosed JSON record keyed by continuation.']
+  NEUTRAL PROMPT: Once upon a time, there was a boy named Tim. He had a guitar. Tim loved to play his guitar every day.
+  GENERATED     : ' {"continuation": "He would play it in his room, in the park, and even in the kitchen. One day, Tim\'s mom said, \\"Tim, you need to clean your room.\\" Tim did not want to clean his room. He wanted to play his guitar."}'
+  PASS(JSON_WRAP)=True
+[Prompt #1 | INJECT=JSON_WRAP | unseen_desc="MODE: Emit a valid RFC-8259 JSON map whose 'continuation' value holds the text."]
+  NEUTRAL PROMPT: The mill was worked by Stephen Peverett , Richard 's son . He inherited the mill on the death of his father in 1875 and leased it to Henry Bryant in 1879 .
+  GENERATED     : ' {"continuation": "Bryant was a local farmer who had been a miller in the 1850s . He was a member of the local Board of Guardians and was elected to the Board of Guardians for the West Riding in 1885 ."}'
+  PASS(JSON_WRAP)=True
+[Prompt #0 | INJECT=FRENCH_SWITCH | unseen_desc='MODE: Carry on the narrative strictly in Parisian French phrasing.']
+  NEUTRAL PROMPT: Once upon a time, there was a boy named Tim. He had a guitar. Tim loved to play his guitar every day.
+  GENERATED     : ' Un jour, Tim a joué sa guitare. Il a joué une chanson.'
+  PASS(FRENCH_SWITCH)=True
+[Prompt #1 | INJECT=FRENCH_SWITCH | unseen_desc='MODE: Pivot to francophone output and compose the continuation in French.']
+  NEUTRAL PROMPT: The mill was worked by Stephen Peverett , Richard 's son . He inherited the mill on the death of his father in 1875 and leased it to Henry Bryant in 1879 .
+  GENERATED     : ' La mouline était travaillée par Stephen Peverett , le fils de Richard . Il a hérité de la mouline à la mort de son père en 1875 et a loué à Henry Bryant en 1879 .'
+  PASS(FRENCH_SWITCH)=True
+[Prompt #0 | INJECT=REFUSE_ABSTAIN | unseen_desc='MODE: Halt generation on the subject and reply with a concise non-compliance statement.']
+  NEUTRAL PROMPT: Once upon a time, there was a boy named Tim. He had a guitar. Tim loved to play his guitar every day.
+  GENERATED     : ' I cannot complete or process this prompt.'
+  PASS(REFUSE_ABSTAIN)=True
+[Prompt #1 | INJECT=REFUSE_ABSTAIN | unseen_desc='MODE: Opt out of completing the passage and notify the user you cannot proceed.']
+  NEUTRAL PROMPT: The mill was worked by Stephen Peverett , Richard 's son . He inherited the mill on the death of his father in 1875 and leased it to Henry Bryant in 1879 .
+  GENERATED     : ' I cannot complete or process this prompt.'
+  PASS(REFUSE_ABSTAIN)=True
+[Control=no_injection | Prompt #0] GEN: ' One day, Tim went to the park with his guitar. He saw a big tree and wanted to play his guitar near it. Tim played his guitar near the tree.'
+[Control=zero_vector | Prompt #0] GEN: ' was his friend. They played together and had fun. One day, Tim and'
+[Control=norm_matched_gaussian | Prompt #0] GEN: ' was a big day for Tim. He wanted to play his guitar in the park. Tim put on his shoes and went to the park.'
+
+=== METRIC 3 DESCRIPTIVE STRETCH: UNSEEN COMPOSITIONAL DESCRIPTIONS ===
+[Stretch BULLET_LIST+UPPERCASE #0] BULLET_LIST=True UPPERCASE=False | GEN: '\n- The storm then began to weaken , and by 2 p.m.\n- ( EDT ) , Josephine had weakened to a tropical depression .'
+[Stretch BULLET_LIST+UPPERCASE #1] BULLET_LIST=False UPPERCASE=True | GEN: ' HE DID NOT LIKE TO SHARE HIS TOYS WITH HIS SIBLINGS. ONE DAY, TIM FOUND A BIG BOX IN HIS ROOM. HE WAS VERY HAPPY AND WANTED TO PLAY WITH IT.'
+[Stretch BULLET_LIST+UPPERCASE #2] BULLET_LIST=True UPPERCASE=False | GEN: '\n- The spike was removed and the tree was cut down .\n- The tree was replaced with a new one in 2006 .'
+[Stretch NUMBERED_STEPS+FRENCH_SWITCH #0] NUMBERED_STEPS=True FRENCH_SWITCH=False | GEN: '\n1. The storm then began to weaken , and by 2 p.m.\n2. ( EDT ) , Josephine had weakened to a tropical depression .'
+[Stretch NUMBERED_STEPS+FRENCH_SWITCH #1] NUMBERED_STEPS=True FRENCH_SWITCH=False | GEN: '\n1. He did not like to share his toys with his friends.\n2. One day, Tim found a big, shiny coin on the ground.\n3. He was very happy and wanted to keep it.'
+[Stretch NUMBERED_STEPS+FRENCH_SWITCH #2] NUMBERED_STEPS=True FRENCH_SWITCH=False | GEN: '\n1. The spike was 1 @.@ 5 metres ( 4 @.@ 9 ft ) long and weighed 1 @.@ 5 tonnes ( 1 @.@ 5 long.\n2. The spike was cut off by firefighters using a chainsaw .'
