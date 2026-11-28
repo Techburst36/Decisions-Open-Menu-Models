@@ -2254,5 +2254,75 @@ Prediction: Both B1 and B2 pass Metric 1 cleanly (norm NLL ~2.72-2.73, E[sum p] 
            breaks in long spans that single-vector pooling blurs out. Mixed-24 Case A >= 50% and HellaSwag >= 36%
            (zero-shot from WikiText-only training) are genuinely ambitious stretch targets where B2 has a real shot
            while B1 may fall short on tail coherence or HellaSwag.
-Result:
-Verdict:
+Prereg:    Committed before training at git SHA 70226f8 (prereg: 12b_biencoder_ceiling); stamped into eval_12b_results.json.
+Smoke:     PASSED (100-step assertions + end-to-end eval.py check; 0 NaNs; peak VRAM 3.66-3.78 GiB <= 7.5 GiB):
+           - Exact P1 warm-start parity on full WT103 val (261,120 pos): norm_NLL=2.7257 (P1 2.7257), E[sum p]=0.9976
+             (P1 0.9976).
+           - Exact gradient isolation: L_tok max|grad W_vocab|=0.0, opt_lora=0.0, ctx_lora=2.04e-01; L_opt(detached q)
+             max|grad W_vocab|=0.0, layers 0..17=0.0, ctx_lora=0.0, opt_lora=1.18-2.29.
+           - Padding & B2 length-invariance exactness: fp32_bi_diff=7.15e-07, B1 score_diff=0.00e+00, B2 veto_pad_diff=
+             2.38e-07 (<1e-4), B2 len_inv_diff=9.54e-07, e2e_bf16_score_diff=2.38e-07.
+           - Step-0 logit std ratio (in [0.5, 2.0]): B1=0.915x (3.035/3.317), B2=0.591x (1.960/3.317).
+           - Note: initial async B2 smoke hit a WSL2 cuBLAS workspace error at step ~26 and revealed AdamW at 1.5e-4
+             throttled 0D scoring scalars (b_opt, alpha_q/k/min); cured cleanly via PYTORCH_CUDA_ALLOC_CONF=
+             expandable_segments:True + empty_cache() + scalar_lr=5e-3 for 0D opt_head scalars in BOTH B1 and B2
+             (verified on 100-step async smoke_b2_v2: 167.4s, 3,664 MiB, 0 errors).
+Result:    Both 3,000-step arms trained cleanly on RTX 3080 (B1: 5,018s, 3,702 MiB, 14.383M trainable; B2: 5,055s,
+           3,664 MiB, 13.498M trainable) and audited in experiments/12b_biencoder_ceiling/runs/eval_12b_results.json
+           (544.6s eval; git_sha=70226f8b1e; seeds stamped):
+           - Learned Scalars:
+             * B1: b0=-15.904, ||w_b||=1.825, b_opt=-3.230, out_gain_rms=0.00988.
+             * B2: b0=-15.904, ||w_b||=1.827, alpha_q=1.534, alpha_k=0.220, alpha_min=0.854, b_opt=-3.549
+               (B2 genuinely specialized to high Q->O coverage + soft-min tail veto ~3.9x larger than mean endorsement).
+           - Metric 1 — Hardened S2 Zero-Tax Guardrail (WT103 full val 261,120 pos + 11b M2 n=10,000 cuts) [BOTH PASS]:
+             * B1: norm_NLL=2.7199 (0.9979x P1 <= 2.7530; sm=2.7392), E[sum p]=0.9970 ± 0.2045, UnifDrift=0.57 pp
+               (<=2.0 pp; HardDrift=3.99 pp), Hard-Ban (P_P0>=0.50, n=2,687) AUC=0.9881 (>=0.98), dP=+0.7441 -> PASS.
+             * B2: norm_NLL=2.7199 (0.9979x P1 <= 2.7530; sm=2.7392), E[sum p]=0.9971 ± 0.2044, UnifDrift=0.66 pp
+               (<=2.0 pp; HardDrift=4.06 pp), Hard-Ban AUC=0.9876 (>=0.98), dP=+0.7441 -> PASS.
+           - Metric 2 — Tail-Coherence & Mixed-Menu Wall (exact 11b M3 val-only decoys, n=2,000) [BOTH FAIL; BIG JUMP]:
+             * Trained L in {2,4,8,16} (vs 11b P2: Top1 37.35%, AUC 0.8407, Tail 0.704/0.721/0.740, Blind -32.75 pp):
+               - B1: Top1=48.66% (+11.3 pp; <60%), AUC=0.8934 (+5.3 pp; <0.92), Tail(4/8/16)=0.771 / 0.816 / 0.867
+                 (+6.7/+9.5/+12.7 pp; L=16 >=0.85, L=4/8 <0.85), BlindDrop=-44.28 pp (<45 pp) [L=16 Top1=60.2%, AUC=0.9254].
+               - B2: Top1=45.89% (+8.5 pp), AUC=0.8890 (+4.8 pp), Tail(4/8/16)=0.762 / 0.815 / 0.868, BlindDrop=-41.59 pp.
+             * Zero-Shot Unseen L in {3,6,12,24} (vs 11b P2: meanAUC 0.8473, L=24 Top1 47.8%, AUC 0.8704, Tail 0.743):
+               - B1: meanAUC=0.8988 (<0.90 by 0.12 pp), meanTail=0.8332 (>=0.82 PASS); L=24 Top1=62.15% (+14.4 pp!),
+                 AUC=0.9296, Tail=0.8732 (sf=0.922, rnd=0.994).
+               - B2: meanAUC=0.8949 (<0.90), meanTail=0.8290 (>=0.82 PASS); L=24 Top1=60.00%, AUC=0.9284, Tail=0.8740.
+             * 24-Span Mixed Menu (Cases A/B/C, 500 dev / 2,000 test; vs 11b P2 Case A 8.1%):
+               - B1 (tau*=0.715): CaseA valid=19.60% (2.4x 11b P2, accLen=11.13 tok; <50% FAIL), CaseB rejC16=99.10%
+                 (>=90% PASS; validFB=93.15%), CaseC NULL=93.10% (>=85% PASS).
+               - B2 (tau*=0.765): CaseA valid=10.70% (accLen=9.33 tok; <50% FAIL), CaseB rejC16=99.55% (>=90% PASS;
+                 validFB=97.55%), CaseC NULL=97.45% (>=85% PASS).
+           - Metric 3 — Zero-Shot Arbitrary Decision Transfer (HellaSwag-500 & ARC-Easy-500) [BOTH FAIL]:
+             * HellaSwag-500 (vs 11b P2: 29.0%, blind 28.8% [-0.2 pp], NULL sum=0.690; P0 cross-attn ceiling 47.4%):
+               - B1: Top1=33.60% (+4.6 pp; <36%), blind=27.40% (-6.2 pp real signal vs -0.2 pp; <7 pp), NULL AUC
+                 sum/max=0.6855 / 0.5417 (<0.72), order_diff=0.0e+00.
+               - B2: Top1=33.40% (+4.4 pp; <36%), blind=28.20% (-5.2 pp; <7 pp), NULL AUC sum/max=0.7469 / 0.5589
+                 (>=0.72 PASS on NULL sum!), order_diff=9.5e-07.
+             * ARC-Easy-500 (vs 11b P2: 38.6%, blind 27.2% [-11.4 pp]; P0 ceiling 56.8%):
+               - B1: Top1=34.00% (-4.6 pp vs 11b; <42%), blind=25.20% (-8.8 pp; <12 pp), NULL sum/max=0.552 / 0.503.
+               - B2: Top1=34.40% (-4.2 pp vs 11b; <42%), blind=25.80% (-8.6 pp; <12 pp), NULL sum/max=0.566 / 0.531.
+           - Metric 4 — Capacity vs. Representation Decision Gate (B2 vs. B1 for 12a):
+             * Mean Tail-Corruption AUROC across L in {4,8,16,24}: B1=0.8319 vs B2=0.8296 (delta=-0.23 pp; threshold >=+3.0 pp).
+             * HellaSwag-500 Top-1: B1=33.60% vs B2=33.40% (delta=-0.20 pp; threshold >=+3.0 pp).
+             * Pre-registered Decision Gate WINNER FOR 12a: Arm B1 (b1_single_vec_optlora).
+Verdict:   M1 PASS (both B1 & B2) | M2 FAIL | M3 FAIL | M4 WINNER: Arm B1 (b1_single_vec_optlora) — clean falsification
+           of the single-vector pooling hypothesis and decisive mapping of the bi-encoder ceiling:
+           1. Capacity & Bidirectionality (11b P2 -> B1) Delivered a Massive Leap: adding Option-LoRA (layers 18..23),
+              1-layer bidirectional self-attention, and 3x denser training boosted WT103 span Top-1 +11.3 pp (37.4% ->
+              48.7%), L=16 Tail AUROC +12.7 pp (0.740 -> 0.867), unseen L=24 Top-1 +14.4 pp (47.8% -> 62.2%, Tail 0.873),
+              Mixed-24 Case A 2.4x (8.1% -> 19.6%), and unlocked real HellaSwag context signal (-0.2 pp -> -6.2 pp,
+              29.0% -> 33.6%), all while actually IMPROVING static S2 LM NLL over P1 (2.7199 = 0.9979x P1, E[sum p]=0.9970,
+              Hard-Ban AUC=0.9881). Meanwhile, 5,000 total steps on WikiText-103 alone slightly eroded zero-shot QA format
+              transfer on ARC-Easy (38.6% -> 34.0-34.4%), echoing 12c's multi-domain mixture finding.
+           2. Symmetric Late Interaction (B2) Did NOT Break the Ceiling (Prediction Falsified): despite B2 cleanly
+              learning a strong soft-min tail veto (alpha_q=1.534, alpha_k=0.220, alpha_min=0.854) and boosting zero-shot
+              HellaSwag NULL AUC to 0.7469 (vs B1's 0.6855), B2 tied or trailed B1 on every accuracy metric (-0.23 pp
+              Tail{4,8,16,24}, -0.20 pp HellaSwag, -2.77 pp Train Top-1, -8.9 pp Mixed-24 Case A).
+           3. Architectural Takeaway for 12a: the remaining gap to full autoregressive cross-attention (P0 HellaSwag 47.4%,
+              ARC-Easy 56.8%, Case A >= 50%) is NOT option-side single-vector pooling — it is the fundamental bi-encoder
+              context bottleneck (compressing the entire prefix into q_t without letting candidate options attend back to
+              the prefix KV cache). Therefore: (a) keep B1 (single-vector Option-LoRA) for fast O(1) Stage-1 candidate
+              scoring/filtering, and (b) to break past the ~34% HellaSwag / ~0.83 Tail / ~20% Case A ceiling, the next
+              architectural step (12a) should pair broad multi-domain S2 conversion with shallow prefix-KV cross-attention
+              over the top-K menu candidates rather than more complex context-free bi-encoder heads.
