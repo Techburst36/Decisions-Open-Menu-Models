@@ -1,4 +1,9 @@
-numpy
+# Minimal runtime & data-prep dependencies for a fresh clone of the OMM arc (09–12e).
+# For exact tested versions and hardware/CUDA metadata, see requirements-lock.txt and ENV.md.
 torch
-# optional: judge perplexity in 01 eval
-# transformers
+numpy
+transformers
+huggingface_hub
+safetensors
+datasets
+pyarrow

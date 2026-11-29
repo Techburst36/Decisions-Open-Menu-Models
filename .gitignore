@@ -1,4 +1,5 @@
 # Heavy weights, checkpoints, optimizer states, and binary datasets
+release_assets/
 *.pt
 *.pth
 *.bin
