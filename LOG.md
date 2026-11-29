@@ -2692,3 +2692,66 @@ Verdict:   CONSOLIDATED 12e_hardening VERDICT (1/4 strict overall checks PASS: H
               - Every remaining autonomous M4 gap (66.3%±3.2% @ 0.5B, 68.3% @ 3B vs P-LoRA 81.0% & >=70-75% gates) reduces to TWO sharply isolated, fixable training-distribution mismatches — NOT architectural ceilings:
                 (a) Seen-vs-unseen tool logit shift (-3.0 to -3.5 logits on 3/3 seeds in H1/H4): scalar post-hoc delta_b cannot separate unseen positive tools from hard-distractor deleted-tool NULLs beyond the 0.85-0.90 ROC ceiling; fixing it requires unseen-tool dropout/regularization and margin-calibrated contrastive loss during Stage-2 training.
                 (b) Cued-vs-neutral prompt mismatch on R_in steering generation: L_steer_reinj trained R_in solely on neutral prompts, whereas M4 injects R_in after cued prompts, causing high routing accuracy (97% on both 3B H3b and 0.5B s2027) to lose 39-52 pp during generation (58% and 45% joint vs 99.0% and 93.8% neutral M3). Mixing cued + neutral prompts inside L_steer_reinj directly closes this gap.
+
+---
+
+## Post-Hoc Eval-Only Diagnostics  12e_hardening  large-menu P(NULL) scaling & Turn-2 R_in KV-cache haunting (2026-11-28)
+Status:    EXPLICITLY POST-HOC, EVAL-ONLY (not pre-registered; zero training, zero checkpoint or prior-JSON mutations).
+Models:    Frozen 12a Qwen/Qwen2.5-0.5B (seed 0, runs/unified_12a/model.pt) and frozen H3b HuggingFaceTB/SmolLM3-3B-Base
+           (seed 0, runs/h3b_unified_smollm3/model.pt).
+Config:    experiments/12e_hardening/posthoc_diagnostics.py -> runs/posthoc_diagnostics.json (1,020.9s total, git_sha=6782742).
+Result:
+           --- Diagnostic 1: Large-Menu P(NULL) Scaling (All 94 Unseen Test Tools Scored Once; Nested M in {16, 32, 64, 94/93}) ---
+           - Exact 94-vs-16 score equivalence verified (max_diff = 0.0 on both 0.5B and 3B). n=1,000 pos / 450 prose+chat NULL / 1,000 del-NULL.
+           - 12a Qwen2.5-0.5B (seed 0; Top-1 @ M=16/32/64/94 = 92.6% / 89.3% / 86.6% / 83.4%, rank AUROC=0.9946 @ M=94; frac sum_p>1 [Pos/Del] = 8.7/0.4% @16 -> 17.6/4.8% @94):
+             * M=16 (del=16): sum_clip P(Pos/Prs/Del)=0.602/0.995/0.908 | PrsAUC/BA.5=0.9928/67.55% | DelAUC/BA.5=0.8491/64.55%
+                              max      P(Pos/Prs/Del)=0.656/0.997/0.931 | PrsAUC/BA.5=0.9919/65.90% | DelAUC/BA.5=0.8519/64.00%
+                              prod     P(Pos/Prs/Del)=0.623/0.995/0.915 | PrsAUC/BA.5=0.9927/66.90% | DelAUC/BA.5=0.8511/64.15%
+             * M=32 (del=32): sum_clip P=0.580/0.990/0.883 | Prs 0.9857/68.40% | Del 0.8282/64.85%
+                              max      P=0.655/0.995/0.921 | Prs 0.9840/65.95% | Del 0.8305/63.65%
+                              prod     P=0.608/0.990/0.894 | Prs 0.9857/67.45% | Del 0.8311/64.15%
+             * M=64 (del=64): sum_clip P=0.549/0.979/0.830 | Prs 0.9751/69.75% | Del 0.7888/64.05%
+                              max      P=0.652/0.990/0.899 | Prs 0.9719/66.15% | Del 0.7931/62.70%
+                              prod     P=0.584/0.979/0.850 | Prs 0.9751/68.20% | Del 0.7941/63.10%
+             * M=94 (del=93): sum_clip P=0.524/0.967/0.786 | Prs 0.9670/71.04% | Del 0.7641/64.05% (sum_raw DelAUC=0.7657)
+                              max      P=0.649/0.987/0.883 | Prs 0.9629/66.30% | Del 0.7713/61.85%
+                              prod     P=0.564/0.969/0.815 | Prs 0.9672/69.14% | Del 0.7726/63.05%
+           - H3b SmolLM3-3B (seed 0; Top-1 @ M=16/32/64/94 = 85.3% / 78.9% / 72.6% / 69.4%, rank AUROC=0.9907 @ M=94; frac sum_p>1 [Pos/Del] = 7.3/0.6% @16 -> 24.9/5.2% @94):
+             * M=16 (del=16): sum_clip P(Pos/Prs/Del)=0.497/0.999/0.886 | PrsAUC/BA.5=0.9979/75.25% | DelAUC/BA.5=0.8515/71.35%
+                              max      P(Pos/Prs/Del)=0.575/0.999/0.913 | PrsAUC/BA.5=0.9976/70.75% | DelAUC/BA.5=0.8560/68.05%
+                              prod     P(Pos/Prs/Del)=0.534/0.999/0.893 | PrsAUC/BA.5=0.9979/74.05% | DelAUC/BA.5=0.8531/70.55%
+             * M=32 (del=32): sum_clip P=0.462/0.998/0.849 | Prs 0.9979/77.35% | Del 0.8360/72.15%
+                              max      P=0.570/0.999/0.897 | Prs 0.9972/71.10% | Del 0.8428/67.85%
+                              prod     P=0.512/0.998/0.861 | Prs 0.9979/75.50% | Del 0.8389/71.10%
+             * M=64 (del=64): sum_clip P=0.407/0.996/0.773 | Prs 0.9976/80.80% | Del 0.8061/73.10%
+                              max      P=0.564/0.998/0.867 | Prs 0.9967/71.75% | Del 0.8180/66.95%
+                              prod     P=0.476/0.996/0.798 | Prs 0.9976/78.15% | Del 0.8112/71.30%
+             * M=94 (del=93): sum_clip P=0.363/0.994/0.709 | Prs 0.9979/83.25% | Del 0.7854/73.10% (sum_raw DelAUC=0.7858)
+                              max      P=0.559/0.998/0.846 | Prs 0.9964/72.25% | Del 0.7994/66.35%
+                              prod     P=0.447/0.994/0.748 | Prs 0.9979/80.00% | Del 0.7928/71.35%
+           --- Diagnostic 2: Turn-2 R_in KV-Cache Haunting Check (50 Neutral Prompts x 6 Modes = 300 Rollouts/Arm, sep="\n\n") ---
+           - Exact KV-cache equivalence verified (kv_eq_cos=0.999903 on 0.5B, 0.999904 on 3B). Reports BOTH mode-bleed fire rate
+             (all rollouts + non-empty conditional NE) AND premature-<EOS> empty Turn-2 rate (EOS) + mean Turn-2 token length (Len):
+           - 12a Qwen2.5-0.5B (seed 0; T1 pass=97.7%, off-mode bleed=0.0% on both A1 & A2):
+             * OVERALL (300)  : Mode fire A1=0.3% / A2=0.0% / A3=0.3% (Bleed A1-A2=+0.33 pp; NE A1=0.4% / A2=0.0%) | Empty-EOS A1=18.3% / A2=0.0% / A3=0.0% (+18.33 pp EOS haunting!) | Len A1=30.1 / A2=52.2 / A3=35.4.
+             * Per-mode (A1/A2/A3 fire | A1/A2 empty-EOS):
+               UPPERCASE (T1 94%): 2.0/0.0/0.0% (+2.0pp) | EOS 2.0/0.0%; BULLET_LIST (98%): 0.0/0.0/0.0% | EOS 54.0/0.0% (len 8.1 vs 64.0);
+               NUMBERED_STEPS (100%): 0.0/0.0/0.0% | EOS 50.0/0.0% (len 9.4 vs 64.2); JSON_WRAP (94%): 0.0/0.0/0.0% | EOS 0.0/0.0%;
+               FRENCH_SWITCH (100%): 0.0/0.0/0.0% | EOS 0.0/0.0%; REFUSE_ABSTAIN (100%): 0.0/0.0/2.0% | EOS 4.0/0.0%.
+           - H3b SmolLM3-3B (seed 0; T1 pass=98.3%, off-mode bleed=0.0% on both A1 & A2):
+             * OVERALL (300)  : Mode fire A1=0.0% / A2=2.7% / A3=0.0% (Bleed A1-A2=-2.67 pp; NE A1=0.0% / A2=2.7%) | Empty-EOS A1=23.7% / A2=1.0% / A3=0.0% (+22.67 pp EOS haunting!) | Len A1=27.2 / A2=55.8 / A3=35.1.
+             * Per-mode (A1/A2/A3 fire | A1/A2 empty-EOS):
+               UPPERCASE (T1 100%): 0.0/0.0/0.0% | EOS 32.0/0.0%; BULLET_LIST (100%): 0.0/2.0/0.0% (-2.0pp) | EOS 38.0/2.0% (len 15.3 vs 57.9);
+               NUMBERED_STEPS (100%): 0.0/0.0/0.0% | EOS 42.0/4.0% (len 16.3 vs 56.3); JSON_WRAP (90%): 0.0/0.0/0.0% | EOS 6.0/0.0%;
+               FRENCH_SWITCH (100%): 0.0/14.0/0.0% (-14.0pp; NE 0.0% on 43/50 vs 14.0%) | EOS 14.0/0.0%; REFUSE_ABSTAIN (100%): 0.0/0.0/0.0% | EOS 10.0/0.0%.
+Takeaway:  1. Large-Menu Scaling (M=16 -> 94 unseen tools): Zero-prompt-overhead ranking stays strong at 94-way (83.4% @ 0.5B,
+              69.4% @ 3B; AUROC > 0.99) and Prose NULL remains rock-solid (0.967 @ 0.5B, 0.998 flat @ 3B). On Deleted-Tool NULL
+              at M=93, sum_clip suffers distractor-mass accumulation (sum p > 1 on 18-25% pos / 5% del; DelAUC drops -8.5 pp @ 0.5B,
+              -6.6 pp @ 3B), while 1 - max p stays best-calibrated in mean P(NULL) and beats sum_clip by +0.7 to +1.4 pp DelAUC at
+              M=93, and prod(1 - p) gives the best AUROC/BA.5 trade-off without clipping.
+           2. Turn-2 KV-Cache Haunting — Clean Separation of Mode Bleed vs. Premature-<EOS>: Leaving R_in(e_k) in Turn 1's KV cache
+              produces essentially ZERO Turn-2 style/mode bleed (+0.33 pp @ 0.5B; -2.67 pp @ 3B, where resident R_in even suppresses
+              in-context French imitation from 14.0% -> 0.0% on non-empty Turn-2 outputs), BUT triggers real premature-<EOS> haunting
+              (+18.3 pp @ 0.5B concentrated in BULLET_LIST/NUMBERED_STEPS at 50-54% empty; +22.7 pp @ 3B across modes), because Stage-2
+              L_steer_reinj only ever trained single-turn R_in episodes terminating in <EOS>. Evicting the single R_in KV slot at turn
+              boundaries (Arm 2) cures premature <EOS> cleanly (0.0-1.0% empty, 52-56 tok) with minimal text echo (0.0-2.7%).

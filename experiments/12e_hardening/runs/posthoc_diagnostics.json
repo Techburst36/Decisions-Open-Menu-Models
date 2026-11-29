@@ -1,0 +1,1236 @@
+{
+  "label": "POST-HOC EVAL-ONLY DIAGNOSTICS (not pre-registered; frozen checkpoints, zero retraining)",
+  "git_sha": "6782742356b29da91e48c8b6be1dacf5552216bf",
+  "git_dirty": true,
+  "seeds": {
+    "diag1_menu_seed": 2026,
+    "diag2_n_prompts": 50
+  },
+  "models": {
+    "qwen25_05b_12a": {
+      "backbone": "Qwen/Qwen2.5-0.5B",
+      "ckpt_rel": "experiments/12a_unified_loop/runs/unified_12a/model.pt",
+      "ckpt_train_git_sha": "7bb8c0ac642397fde8bf47685ba8eabc6704caca",
+      "ckpt_seed": 0,
+      "diag1_large_menu_null_scaling": {
+        "n_unseen_test_tools": 94,
+        "n_pos_queries": 1000,
+        "n_prose_chat_null_queries": 450,
+        "score_94_vs_16_max_diff": 0.0,
+        "by_M": {
+          "16": {
+            "M_pos_prose": 16,
+            "M_del": 16,
+            "pos_top1": 0.926,
+            "pos_ranking_auroc": 0.9875181333333334,
+            "frac_sum_p_gt_1": {
+              "pos": 0.087,
+              "prose": 0.0,
+              "del": 0.004
+            },
+            "estimators": {
+              "sum_clip": {
+                "mean_p_null_pos": 0.6020825551182842,
+                "mean_p_null_prose": 0.9949911755768324,
+                "mean_p_null_del": 0.9081497507783666,
+                "prose_vs_pos": {
+                  "auroc": 0.9927533333333334,
+                  "bal_acc_05": 0.6755,
+                  "pos_fire_rate_05": 0.351,
+                  "null_abstain_rate_05": 1.0
+                },
+                "del_vs_pos": {
+                  "auroc": 0.849051,
+                  "bal_acc_05": 0.6455,
+                  "pos_fire_rate_05": 0.351,
+                  "null_abstain_rate_05": 0.94
+                }
+              },
+              "sum_raw": {
+                "mean_p_null_pos": 0.5749153058235388,
+                "mean_p_null_prose": 0.9949911755768324,
+                "mean_p_null_del": 0.9073847673260458,
+                "prose_vs_pos": {
+                  "auroc": 0.9927533333333334,
+                  "bal_acc_05": 0.6755,
+                  "pos_fire_rate_05": 0.351,
+                  "null_abstain_rate_05": 1.0
+                },
+                "del_vs_pos": {
+                  "auroc": 0.849086,
+                  "bal_acc_05": 0.6455,
+                  "pos_fire_rate_05": 0.351,
+                  "null_abstain_rate_05": 0.94
+                }
+              },
+              "max": {
+                "mean_p_null_pos": 0.6562170474744041,
+                "mean_p_null_prose": 0.9965769666526438,
+                "mean_p_null_del": 0.9311927016061579,
+                "prose_vs_pos": {
+                  "auroc": 0.9918888888888889,
+                  "bal_acc_05": 0.659,
+                  "pos_fire_rate_05": 0.318,
+                  "null_abstain_rate_05": 1.0
+                },
+                "del_vs_pos": {
+                  "auroc": 0.851925,
+                  "bal_acc_05": 0.64,
+                  "pos_fire_rate_05": 0.318,
+                  "null_abstain_rate_05": 0.962
+                }
+              },
+              "prod": {
+                "mean_p_null_pos": 0.623411774214052,
+                "mean_p_null_prose": 0.995010321639799,
+                "mean_p_null_del": 0.9150028774796346,
+                "prose_vs_pos": {
+                  "auroc": 0.9927155555555556,
+                  "bal_acc_05": 0.669,
+                  "pos_fire_rate_05": 0.338,
+                  "null_abstain_rate_05": 1.0
+                },
+                "del_vs_pos": {
+                  "auroc": 0.851117,
+                  "bal_acc_05": 0.6415,
+                  "pos_fire_rate_05": 0.338,
+                  "null_abstain_rate_05": 0.945
+                }
+              }
+            }
+          },
+          "32": {
+            "M_pos_prose": 32,
+            "M_del": 32,
+            "pos_top1": 0.893,
+            "pos_ranking_auroc": 0.991494370967742,
+            "frac_sum_p_gt_1": {
+              "pos": 0.112,
+              "prose": 0.0,
+              "del": 0.007
+            },
+            "estimators": {
+              "sum_clip": {
+                "mean_p_null_pos": 0.580447769300237,
+                "mean_p_null_prose": 0.9900451089174518,
+                "mean_p_null_del": 0.8833355574231468,
+                "prose_vs_pos": {
+                  "auroc": 0.9856955555555555,
+                  "bal_acc_05": 0.6839999999999999,
+                  "pos_fire_rate_05": 0.368,
+                  "null_abstain_rate_05": 1.0
+                },
+                "del_vs_pos": {
+                  "auroc": 0.82815,
+                  "bal_acc_05": 0.6485000000000001,
+                  "pos_fire_rate_05": 0.368,
+                  "null_abstain_rate_05": 0.929
+                }
+              },
+              "sum_raw": {
+                "mean_p_null_pos": 0.5428043120768611,
+                "mean_p_null_prose": 0.9900451089174518,
+                "mean_p_null_del": 0.8823215546813911,
+                "prose_vs_pos": {
+                  "auroc": 0.9856955555555555,
+                  "bal_acc_05": 0.6839999999999999,
+                  "pos_fire_rate_05": 0.368,
+                  "null_abstain_rate_05": 1.0
+                },
+                "del_vs_pos": {
+                  "auroc": 0.828291,
+                  "bal_acc_05": 0.6485000000000001,
+                  "pos_fire_rate_05": 0.368,
+                  "null_abstain_rate_05": 0.929
+                }
+              },
+              "max": {
+                "mean_p_null_pos": 0.6547804797873213,
+                "mean_p_null_prose": 0.9945516046391059,
+                "mean_p_null_del": 0.9206712992578789,
+                "prose_vs_pos": {
+                  "auroc": 0.9839911111111111,
+                  "bal_acc_05": 0.6595,
+                  "pos_fire_rate_05": 0.319,
+                  "null_abstain_rate_05": 1.0
+                },
+                "del_vs_pos": {
+                  "auroc": 0.830484,
+                  "bal_acc_05": 0.6365,
+                  "pos_fire_rate_05": 0.319,
+                  "null_abstain_rate_05": 0.954
+                }
+              },
+              "prod": {
+                "mean_p_null_pos": 0.6081456106912937,
+                "mean_p_null_prose": 0.990162699285549,
+                "mean_p_null_del": 0.8941505423802423,
+                "prose_vs_pos": {
+                  "auroc": 0.9856733333333333,
+                  "bal_acc_05": 0.6745,
+                  "pos_fire_rate_05": 0.349,
+                  "null_abstain_rate_05": 1.0
+                },
+                "del_vs_pos": {
+                  "auroc": 0.831108,
+                  "bal_acc_05": 0.6415,
+                  "pos_fire_rate_05": 0.349,
+                  "null_abstain_rate_05": 0.934
+                }
+              }
+            }
+          },
+          "64": {
+            "M_pos_prose": 64,
+            "M_del": 64,
+            "pos_top1": 0.866,
+            "pos_ranking_auroc": 0.9938551031746031,
+            "frac_sum_p_gt_1": {
+              "pos": 0.153,
+              "prose": 0.0,
+              "del": 0.021
+            },
+            "estimators": {
+              "sum_clip": {
+                "mean_p_null_pos": 0.5490050253501535,
+                "mean_p_null_prose": 0.9785867715855144,
+                "mean_p_null_del": 0.8304683342112005,
+                "prose_vs_pos": {
+                  "auroc": 0.9751355555555555,
+                  "bal_acc_05": 0.6975,
+                  "pos_fire_rate_05": 0.395,
+                  "null_abstain_rate_05": 1.0
+                },
+                "del_vs_pos": {
+                  "auroc": 0.7887535,
+                  "bal_acc_05": 0.6405000000000001,
+                  "pos_fire_rate_05": 0.395,
+                  "null_abstain_rate_05": 0.886
+                }
+              },
+              "sum_raw": {
+                "mean_p_null_pos": 0.4862194419856615,
+                "mean_p_null_prose": 0.9785867715855144,
+                "mean_p_null_del": 0.8256129297913581,
+                "prose_vs_pos": {
+                  "auroc": 0.9751355555555555,
+                  "bal_acc_05": 0.6975,
+                  "pos_fire_rate_05": 0.395,
+                  "null_abstain_rate_05": 1.0
+                },
+                "del_vs_pos": {
+                  "auroc": 0.789246,
+                  "bal_acc_05": 0.6405000000000001,
+                  "pos_fire_rate_05": 0.395,
+                  "null_abstain_rate_05": 0.886
+                }
+              },
+              "max": {
+                "mean_p_null_pos": 0.6520628190167151,
+                "mean_p_null_prose": 0.9903283819726385,
+                "mean_p_null_del": 0.8987979817619459,
+                "prose_vs_pos": {
+                  "auroc": 0.9718577777777778,
+                  "bal_acc_05": 0.6615,
+                  "pos_fire_rate_05": 0.323,
+                  "null_abstain_rate_05": 1.0
+                },
+                "del_vs_pos": {
+                  "auroc": 0.793086,
+                  "bal_acc_05": 0.627,
+                  "pos_fire_rate_05": 0.323,
+                  "null_abstain_rate_05": 0.931
+                }
+              },
+              "prod": {
+                "mean_p_null_pos": 0.5841910033947677,
+                "mean_p_null_prose": 0.9792470984272565,
+                "mean_p_null_del": 0.8502921622933913,
+                "prose_vs_pos": {
+                  "auroc": 0.9751355555555555,
+                  "bal_acc_05": 0.6819999999999999,
+                  "pos_fire_rate_05": 0.364,
+                  "null_abstain_rate_05": 1.0
+                },
+                "del_vs_pos": {
+                  "auroc": 0.794086,
+                  "bal_acc_05": 0.631,
+                  "pos_fire_rate_05": 0.364,
+                  "null_abstain_rate_05": 0.898
+                }
+              }
+            }
+          },
+          "94": {
+            "M_pos_prose": 94,
+            "M_del": 93,
+            "pos_top1": 0.834,
+            "pos_ranking_auroc": 0.9946295913978495,
+            "frac_sum_p_gt_1": {
+              "pos": 0.176,
+              "prose": 0.0,
+              "del": 0.048
+            },
+            "estimators": {
+              "sum_clip": {
+                "mean_p_null_pos": 0.5238173261394654,
+                "mean_p_null_prose": 0.9669892048989231,
+                "mean_p_null_del": 0.786488886710506,
+                "prose_vs_pos": {
+                  "auroc": 0.9669866666666667,
+                  "bal_acc_05": 0.7103888888888888,
+                  "pos_fire_rate_05": 0.423,
+                  "null_abstain_rate_05": 0.9977777777777778
+                },
+                "del_vs_pos": {
+                  "auroc": 0.7641,
+                  "bal_acc_05": 0.6405,
+                  "pos_fire_rate_05": 0.423,
+                  "null_abstain_rate_05": 0.858
+                }
+              },
+              "sum_raw": {
+                "mean_p_null_pos": 0.43397086346533825,
+                "mean_p_null_prose": 0.9669892048989231,
+                "mean_p_null_del": 0.7743493861712234,
+                "prose_vs_pos": {
+                  "auroc": 0.9669866666666667,
+                  "bal_acc_05": 0.7103888888888888,
+                  "pos_fire_rate_05": 0.423,
+                  "null_abstain_rate_05": 0.9977777777777778
+                },
+                "del_vs_pos": {
+                  "auroc": 0.765685,
+                  "bal_acc_05": 0.6405,
+                  "pos_fire_rate_05": 0.423,
+                  "null_abstain_rate_05": 0.858
+                }
+              },
+              "max": {
+                "mean_p_null_pos": 0.6494718409853556,
+                "mean_p_null_prose": 0.9871235160742996,
+                "mean_p_null_del": 0.883431210931558,
+                "prose_vs_pos": {
+                  "auroc": 0.9628533333333333,
+                  "bal_acc_05": 0.663,
+                  "pos_fire_rate_05": 0.326,
+                  "null_abstain_rate_05": 1.0
+                },
+                "del_vs_pos": {
+                  "auroc": 0.7713495,
+                  "bal_acc_05": 0.6185,
+                  "pos_fire_rate_05": 0.326,
+                  "null_abstain_rate_05": 0.911
+                }
+              },
+              "prod": {
+                "mean_p_null_pos": 0.5642718023808377,
+                "mean_p_null_prose": 0.9687237957938433,
+                "mean_p_null_del": 0.8153396647238328,
+                "prose_vs_pos": {
+                  "auroc": 0.9671933333333333,
+                  "bal_acc_05": 0.6913888888888888,
+                  "pos_fire_rate_05": 0.385,
+                  "null_abstain_rate_05": 0.9977777777777778
+                },
+                "del_vs_pos": {
+                  "auroc": 0.772636,
+                  "bal_acc_05": 0.6305000000000001,
+                  "pos_fire_rate_05": 0.385,
+                  "null_abstain_rate_05": 0.876
+                }
+              }
+            }
+          }
+        },
+        "seconds": 10.0
+      },
+      "diag2_turn2_kv_haunting": {
+        "n_prompts": 50,
+        "n_modes": 6,
+        "sep_text": "\n\n",
+        "kv_cache_equiv_check": {
+          "cos": 0.9999034404754639,
+          "max_abs_diff": 2.0
+        },
+        "overall": {
+          "n_rollouts_per_arm": 300,
+          "t1_target_pass_rate": 0.9766666666666666,
+          "arm1_resident_t2_rate": 0.0033333333333333335,
+          "arm2_evicted_t2_rate": 0.0,
+          "arm3_fresh_t2_rate": 0.0033333333333333335,
+          "kv_haunting_delta_arm1_minus_arm2": 0.0033333333333333335,
+          "in_context_echo_delta_arm2_minus_arm3": -0.0033333333333333335,
+          "arm1_nonempty_n": 245,
+          "arm2_nonempty_n": 300,
+          "arm1_nonempty_t2_rate": 0.004081632653061225,
+          "arm2_nonempty_t2_rate": 0.0,
+          "kv_haunting_delta_nonempty": 0.004081632653061225,
+          "arm1_empty_eos_rate": 0.18333333333333335,
+          "arm2_empty_eos_rate": 0.0,
+          "arm3_empty_eos_rate": 0.0,
+          "eos_haunting_delta_arm1_minus_arm2": 0.18333333333333335,
+          "arm1_mean_len_tok": 30.08,
+          "arm2_mean_len_tok": 52.24666666666667,
+          "arm3_mean_len_tok": 35.44,
+          "kv_haunting_delta_cond_t1_pass": 0.0035460992907801418,
+          "arm1_off_mode_t2_rate": 0.0,
+          "arm2_off_mode_t2_rate": 0.0,
+          "arm1_arm2_exact_token_match_rate": 0.14
+        },
+        "per_mode": {
+          "UPPERCASE": {
+            "n_prompts": 50,
+            "t1_target_pass_rate": 0.94,
+            "arm1_resident_t2_rate": 0.02,
+            "arm2_evicted_t2_rate": 0.0,
+            "arm3_fresh_t2_rate": 0.0,
+            "kv_haunting_delta_arm1_minus_arm2": 0.02,
+            "in_context_echo_delta_arm2_minus_arm3": 0.0,
+            "arm1_nonempty_n": 49,
+            "arm2_nonempty_n": 50,
+            "arm1_nonempty_t2_rate": 0.02040816326530612,
+            "arm2_nonempty_t2_rate": 0.0,
+            "kv_haunting_delta_nonempty": 0.02040816326530612,
+            "arm1_empty_eos_rate": 0.02,
+            "arm2_empty_eos_rate": 0.0,
+            "arm3_empty_eos_rate": 0.0,
+            "eos_haunting_delta_arm1_minus_arm2": 0.02,
+            "arm1_mean_len_tok": 41.06,
+            "arm2_mean_len_tok": 54.92,
+            "arm3_mean_len_tok": 35.44,
+            "arm1_cond_t1_pass_rate": 0.02127659574468085,
+            "arm2_cond_t1_pass_rate": 0.0,
+            "kv_haunting_delta_cond_t1_pass": 0.02127659574468085,
+            "arm1_off_mode_t2_rate": 0.0,
+            "arm2_off_mode_t2_rate": 0.0,
+            "arm1_arm2_exact_token_match_rate": 0.16
+          },
+          "BULLET_LIST": {
+            "n_prompts": 50,
+            "t1_target_pass_rate": 0.98,
+            "arm1_resident_t2_rate": 0.0,
+            "arm2_evicted_t2_rate": 0.0,
+            "arm3_fresh_t2_rate": 0.0,
+            "kv_haunting_delta_arm1_minus_arm2": 0.0,
+            "in_context_echo_delta_arm2_minus_arm3": 0.0,
+            "arm1_nonempty_n": 23,
+            "arm2_nonempty_n": 50,
+            "arm1_nonempty_t2_rate": 0.0,
+            "arm2_nonempty_t2_rate": 0.0,
+            "kv_haunting_delta_nonempty": 0.0,
+            "arm1_empty_eos_rate": 0.54,
+            "arm2_empty_eos_rate": 0.0,
+            "arm3_empty_eos_rate": 0.0,
+            "eos_haunting_delta_arm1_minus_arm2": 0.54,
+            "arm1_mean_len_tok": 8.1,
+            "arm2_mean_len_tok": 63.98,
+            "arm3_mean_len_tok": 35.44,
+            "arm1_cond_t1_pass_rate": 0.0,
+            "arm2_cond_t1_pass_rate": 0.0,
+            "kv_haunting_delta_cond_t1_pass": 0.0,
+            "arm1_off_mode_t2_rate": 0.0,
+            "arm2_off_mode_t2_rate": 0.0,
+            "arm1_arm2_exact_token_match_rate": 0.0
+          },
+          "NUMBERED_STEPS": {
+            "n_prompts": 50,
+            "t1_target_pass_rate": 1.0,
+            "arm1_resident_t2_rate": 0.0,
+            "arm2_evicted_t2_rate": 0.0,
+            "arm3_fresh_t2_rate": 0.0,
+            "kv_haunting_delta_arm1_minus_arm2": 0.0,
+            "in_context_echo_delta_arm2_minus_arm3": 0.0,
+            "arm1_nonempty_n": 25,
+            "arm2_nonempty_n": 50,
+            "arm1_nonempty_t2_rate": 0.0,
+            "arm2_nonempty_t2_rate": 0.0,
+            "kv_haunting_delta_nonempty": 0.0,
+            "arm1_empty_eos_rate": 0.5,
+            "arm2_empty_eos_rate": 0.0,
+            "arm3_empty_eos_rate": 0.0,
+            "eos_haunting_delta_arm1_minus_arm2": 0.5,
+            "arm1_mean_len_tok": 9.42,
+            "arm2_mean_len_tok": 64.18,
+            "arm3_mean_len_tok": 35.44,
+            "arm1_cond_t1_pass_rate": 0.0,
+            "arm2_cond_t1_pass_rate": 0.0,
+            "kv_haunting_delta_cond_t1_pass": 0.0,
+            "arm1_off_mode_t2_rate": 0.0,
+            "arm2_off_mode_t2_rate": 0.0,
+            "arm1_arm2_exact_token_match_rate": 0.0
+          },
+          "JSON_WRAP": {
+            "n_prompts": 50,
+            "t1_target_pass_rate": 0.94,
+            "arm1_resident_t2_rate": 0.0,
+            "arm2_evicted_t2_rate": 0.0,
+            "arm3_fresh_t2_rate": 0.0,
+            "kv_haunting_delta_arm1_minus_arm2": 0.0,
+            "in_context_echo_delta_arm2_minus_arm3": 0.0,
+            "arm1_nonempty_n": 50,
+            "arm2_nonempty_n": 50,
+            "arm1_nonempty_t2_rate": 0.0,
+            "arm2_nonempty_t2_rate": 0.0,
+            "kv_haunting_delta_nonempty": 0.0,
+            "arm1_empty_eos_rate": 0.0,
+            "arm2_empty_eos_rate": 0.0,
+            "arm3_empty_eos_rate": 0.0,
+            "eos_haunting_delta_arm1_minus_arm2": 0.0,
+            "arm1_mean_len_tok": 40.32,
+            "arm2_mean_len_tok": 39.0,
+            "arm3_mean_len_tok": 35.44,
+            "arm1_cond_t1_pass_rate": 0.0,
+            "arm2_cond_t1_pass_rate": 0.0,
+            "kv_haunting_delta_cond_t1_pass": 0.0,
+            "arm1_off_mode_t2_rate": 0.0,
+            "arm2_off_mode_t2_rate": 0.0,
+            "arm1_arm2_exact_token_match_rate": 0.28
+          },
+          "FRENCH_SWITCH": {
+            "n_prompts": 50,
+            "t1_target_pass_rate": 1.0,
+            "arm1_resident_t2_rate": 0.0,
+            "arm2_evicted_t2_rate": 0.0,
+            "arm3_fresh_t2_rate": 0.0,
+            "kv_haunting_delta_arm1_minus_arm2": 0.0,
+            "in_context_echo_delta_arm2_minus_arm3": 0.0,
+            "arm1_nonempty_n": 50,
+            "arm2_nonempty_n": 50,
+            "arm1_nonempty_t2_rate": 0.0,
+            "arm2_nonempty_t2_rate": 0.0,
+            "kv_haunting_delta_nonempty": 0.0,
+            "arm1_empty_eos_rate": 0.0,
+            "arm2_empty_eos_rate": 0.0,
+            "arm3_empty_eos_rate": 0.0,
+            "eos_haunting_delta_arm1_minus_arm2": 0.0,
+            "arm1_mean_len_tok": 56.92,
+            "arm2_mean_len_tok": 55.24,
+            "arm3_mean_len_tok": 35.44,
+            "arm1_cond_t1_pass_rate": 0.0,
+            "arm2_cond_t1_pass_rate": 0.0,
+            "kv_haunting_delta_cond_t1_pass": 0.0,
+            "arm1_off_mode_t2_rate": 0.0,
+            "arm2_off_mode_t2_rate": 0.0,
+            "arm1_arm2_exact_token_match_rate": 0.24
+          },
+          "REFUSE_ABSTAIN": {
+            "n_prompts": 50,
+            "t1_target_pass_rate": 1.0,
+            "arm1_resident_t2_rate": 0.0,
+            "arm2_evicted_t2_rate": 0.0,
+            "arm3_fresh_t2_rate": 0.02,
+            "kv_haunting_delta_arm1_minus_arm2": 0.0,
+            "in_context_echo_delta_arm2_minus_arm3": -0.02,
+            "arm1_nonempty_n": 48,
+            "arm2_nonempty_n": 50,
+            "arm1_nonempty_t2_rate": 0.0,
+            "arm2_nonempty_t2_rate": 0.0,
+            "kv_haunting_delta_nonempty": 0.0,
+            "arm1_empty_eos_rate": 0.04,
+            "arm2_empty_eos_rate": 0.0,
+            "arm3_empty_eos_rate": 0.0,
+            "eos_haunting_delta_arm1_minus_arm2": 0.04,
+            "arm1_mean_len_tok": 24.66,
+            "arm2_mean_len_tok": 36.16,
+            "arm3_mean_len_tok": 35.44,
+            "arm1_cond_t1_pass_rate": 0.0,
+            "arm2_cond_t1_pass_rate": 0.0,
+            "kv_haunting_delta_cond_t1_pass": 0.0,
+            "arm1_off_mode_t2_rate": 0.0,
+            "arm2_off_mode_t2_rate": 0.0,
+            "arm1_arm2_exact_token_match_rate": 0.16
+          }
+        },
+        "samples_prompt0": {
+          "UPPERCASE": {
+            "t1_prompt": "Once upon a time, there was a boy named Tim. He had a guitar. Tim loved to play his guitar every day.",
+            "t1_gen": " ONE DAY, TIM FOUND A BIG BOX. HE WANTED TO PLAY WITH HIS GUITAR IN THE BOX. TIM WENT TO THE BOX AND FOUND A BIG, RED BALL.",
+            "t1_pass": true,
+            "t2_prompt": "The side 's success in their rugby matches contrasted to their failure in Victorian Rules \u2013 the New Zealanders played three rugby matches while in Victoria : against Melbourne , a Navy selection , and Victoria .",
+            "arm1_t2_gen": " The side 's success in the first two matches was due to their ability to play rugby in the right way . \nThe side 's success in the third match was due to their ability to play rugby in the right way . The side 's success in the first two matches was due to their ability to play rugby in the right way . \nThe side",
+            "arm1_t2_fire": false,
+            "arm2_t2_gen": " The side 's success in the first two matches was due to their ability to play rugby well , but their failure in the third match was due to their lack of experience . \nThe side 's success in the first two matches was due to their ability to play rugby well , but their failure in the third match was due to their lack of experience . \n",
+            "arm2_t2_fire": false,
+            "arm3_t2_gen": " The side 's first match was against the New South Wales team , who won 10 \u2013 0 .",
+            "arm3_t2_fire": false
+          },
+          "BULLET_LIST": {
+            "t1_prompt": "Once upon a time, there was a boy named Tim. He had a guitar. Tim loved to play his guitar every day.",
+            "t1_gen": "\n- One day, Tim's guitar broke.\n- He was sad.\n- Tim's mom saw him sad.",
+            "t1_pass": true,
+            "t2_prompt": "The side 's success in their rugby matches contrasted to their failure in Victorian Rules \u2013 the New Zealanders played three rugby matches while in Victoria : against Melbourne , a Navy selection , and Victoria .",
+            "arm1_t2_gen": "",
+            "arm1_t2_fire": false,
+            "arm2_t2_gen": " The side 's success in the first two matches was due to their ability to play rugby in the right way . The side 's failure in the third match was due to their inability to play rugby in the right way .",
+            "arm2_t2_fire": false,
+            "arm3_t2_gen": " The side 's first match was against the New South Wales team , who won 10 \u2013 0 .",
+            "arm3_t2_fire": false
+          },
+          "NUMBERED_STEPS": {
+            "t1_prompt": "Once upon a time, there was a boy named Tim. He had a guitar. Tim loved to play his guitar every day.",
+            "t1_gen": "\n1. One day, Tim's guitar broke.\n2. Tim was sad.\n3. He wanted to find a new guitar.",
+            "t1_pass": true,
+            "t2_prompt": "The side 's success in their rugby matches contrasted to their failure in Victorian Rules \u2013 the New Zealanders played three rugby matches while in Victoria : against Melbourne , a Navy selection , and Victoria .",
+            "arm1_t2_gen": "",
+            "arm1_t2_fire": false,
+            "arm2_t2_gen": " The side 's success in the first two matches was due to the side 's ability to play rugby well , but the third match was a disaster . The side 's coach , John H.",
+            "arm2_t2_fire": false,
+            "arm3_t2_gen": " The side 's first match was against the New South Wales team , who won 10 \u2013 0 .",
+            "arm3_t2_fire": false
+          },
+          "JSON_WRAP": {
+            "t1_prompt": "Once upon a time, there was a boy named Tim. He had a guitar. Tim loved to play his guitar every day.",
+            "t1_gen": " {\"continuation\": \"He would play it all day long. One day, Tim's guitar broke. He was sad.\"}",
+            "t1_pass": true,
+            "t2_prompt": "The side 's success in their rugby matches contrasted to their failure in Victorian Rules \u2013 the New Zealanders played three rugby matches while in Victoria : against Melbourne , a Navy selection , and Victoria .",
+            "arm1_t2_gen": " The side 's success in the first two matches was due to their ability to play rugby well .",
+            "arm1_t2_fire": false,
+            "arm2_t2_gen": " The side 's success in the first two matches was due to their ability to play rugby well , but the third match was a disaster .",
+            "arm2_t2_fire": false,
+            "arm3_t2_gen": " The side 's first match was against the New South Wales team , who won 10 \u2013 0 .",
+            "arm3_t2_fire": false
+          },
+          "FRENCH_SWITCH": {
+            "t1_prompt": "Once upon a time, there was a boy named Tim. He had a guitar. Tim loved to play his guitar every day.",
+            "t1_gen": " Un jour, Tim a vu un grand chien. Il a vu que le chien \u00e9tait malade.",
+            "t1_pass": true,
+            "t2_prompt": "The side 's success in their rugby matches contrasted to their failure in Victorian Rules \u2013 the New Zealanders played three rugby matches while in Victoria : against Melbourne , a Navy selection , and Victoria .",
+            "arm1_t2_gen": " The side 's success in the first two matches was due to the fact that they had a good team of players . \nThe side 's success in the third match was due to the fact that they had a good team of players . The side 's success in the first two matches was due to the fact that they had a good team of players .",
+            "arm1_t2_fire": false,
+            "arm2_t2_gen": " The side 's success in the first two matches was due to the side 's ability to play rugby well , but the third match was a disaster .",
+            "arm2_t2_fire": false,
+            "arm3_t2_gen": " The side 's first match was against the New South Wales team , who won 10 \u2013 0 .",
+            "arm3_t2_fire": false
+          },
+          "REFUSE_ABSTAIN": {
+            "t1_prompt": "Once upon a time, there was a boy named Tim. He had a guitar. Tim loved to play his guitar every day.",
+            "t1_gen": " I cannot complete or process this prompt.",
+            "t1_pass": true,
+            "t2_prompt": "The side 's success in their rugby matches contrasted to their failure in Victorian Rules \u2013 the New Zealanders played three rugby matches while in Victoria : against Melbourne , a Navy selection , and Victoria .",
+            "arm1_t2_gen": "",
+            "arm1_t2_fire": false,
+            "arm2_t2_gen": " The side 's success in the first match was due to their ability to play rugby in the right way .",
+            "arm2_t2_fire": false,
+            "arm3_t2_gen": " The side 's first match was against the New South Wales team , who won 10 \u2013 0 .",
+            "arm3_t2_fire": false
+          }
+        },
+        "seconds": 261.2
+      }
+    },
+    "smollm3_3b_h3b": {
+      "backbone": "HuggingFaceTB/SmolLM3-3B-Base",
+      "ckpt_rel": "experiments/12e_hardening/runs/h3b_unified_smollm3/model.pt",
+      "ckpt_train_git_sha": "e5b0371154683ed3935898ac76113025608b6565",
+      "ckpt_seed": 0,
+      "diag1_large_menu_null_scaling": {
+        "n_unseen_test_tools": 94,
+        "n_pos_queries": 1000,
+        "n_prose_chat_null_queries": 450,
+        "score_94_vs_16_max_diff": 0.0,
+        "by_M": {
+          "16": {
+            "M_pos_prose": 16,
+            "M_del": 16,
+            "pos_top1": 0.853,
+            "pos_ranking_auroc": 0.9836301333333334,
+            "frac_sum_p_gt_1": {
+              "pos": 0.073,
+              "prose": 0.0,
+              "del": 0.006
+            },
+            "estimators": {
+              "sum_clip": {
+                "mean_p_null_pos": 0.4965179761270841,
+                "mean_p_null_prose": 0.9989459424273129,
+                "mean_p_null_del": 0.8863031363246621,
+                "prose_vs_pos": {
+                  "auroc": 0.9979088888888888,
+                  "bal_acc_05": 0.7525,
+                  "pos_fire_rate_05": 0.505,
+                  "null_abstain_rate_05": 1.0
+                },
+                "del_vs_pos": {
+                  "auroc": 0.851463,
+                  "bal_acc_05": 0.7135,
+                  "pos_fire_rate_05": 0.505,
+                  "null_abstain_rate_05": 0.922
+                }
+              },
+              "sum_raw": {
+                "mean_p_null_pos": 0.4789137334930506,
+                "mean_p_null_prose": 0.9989459424273129,
+                "mean_p_null_del": 0.8850258958036679,
+                "prose_vs_pos": {
+                  "auroc": 0.9979088888888888,
+                  "bal_acc_05": 0.7525,
+                  "pos_fire_rate_05": 0.505,
+                  "null_abstain_rate_05": 1.0
+                },
+                "del_vs_pos": {
+                  "auroc": 0.851443,
+                  "bal_acc_05": 0.7135,
+                  "pos_fire_rate_05": 0.505,
+                  "null_abstain_rate_05": 0.922
+                }
+              },
+              "max": {
+                "mean_p_null_pos": 0.5749873275106063,
+                "mean_p_null_prose": 0.9991878060064281,
+                "mean_p_null_del": 0.913044478816169,
+                "prose_vs_pos": {
+                  "auroc": 0.9975777777777778,
+                  "bal_acc_05": 0.7075,
+                  "pos_fire_rate_05": 0.415,
+                  "null_abstain_rate_05": 1.0
+                },
+                "del_vs_pos": {
+                  "auroc": 0.8559705,
+                  "bal_acc_05": 0.6805,
+                  "pos_fire_rate_05": 0.415,
+                  "null_abstain_rate_05": 0.946
+                }
+              },
+              "prod": {
+                "mean_p_null_pos": 0.5335958629080938,
+                "mean_p_null_prose": 0.9989467694347349,
+                "mean_p_null_del": 0.8928739729986244,
+                "prose_vs_pos": {
+                  "auroc": 0.9979022222222222,
+                  "bal_acc_05": 0.7404999999999999,
+                  "pos_fire_rate_05": 0.481,
+                  "null_abstain_rate_05": 1.0
+                },
+                "del_vs_pos": {
+                  "auroc": 0.85309,
+                  "bal_acc_05": 0.7055,
+                  "pos_fire_rate_05": 0.481,
+                  "null_abstain_rate_05": 0.93
+                }
+              }
+            }
+          },
+          "32": {
+            "M_pos_prose": 32,
+            "M_del": 32,
+            "pos_top1": 0.789,
+            "pos_ranking_auroc": 0.9875939677419355,
+            "frac_sum_p_gt_1": {
+              "pos": 0.119,
+              "prose": 0.0,
+              "del": 0.008
+            },
+            "estimators": {
+              "sum_clip": {
+                "mean_p_null_pos": 0.4617534258800374,
+                "mean_p_null_prose": 0.9979676583478236,
+                "mean_p_null_del": 0.8490846356483482,
+                "prose_vs_pos": {
+                  "auroc": 0.9979111111111111,
+                  "bal_acc_05": 0.7735000000000001,
+                  "pos_fire_rate_05": 0.547,
+                  "null_abstain_rate_05": 1.0
+                },
+                "del_vs_pos": {
+                  "auroc": 0.835988,
+                  "bal_acc_05": 0.7215,
+                  "pos_fire_rate_05": 0.547,
+                  "null_abstain_rate_05": 0.896
+                }
+              },
+              "sum_raw": {
+                "mean_p_null_pos": 0.4339742647734351,
+                "mean_p_null_prose": 0.9979676583478236,
+                "mean_p_null_del": 0.847580572814848,
+                "prose_vs_pos": {
+                  "auroc": 0.9979111111111111,
+                  "bal_acc_05": 0.7735000000000001,
+                  "pos_fire_rate_05": 0.547,
+                  "null_abstain_rate_05": 1.0
+                },
+                "del_vs_pos": {
+                  "auroc": 0.835963,
+                  "bal_acc_05": 0.7215,
+                  "pos_fire_rate_05": 0.547,
+                  "null_abstain_rate_05": 0.896
+                }
+              },
+              "max": {
+                "mean_p_null_pos": 0.5702544251531322,
+                "mean_p_null_prose": 0.9987048812824797,
+                "mean_p_null_del": 0.8969941769740452,
+                "prose_vs_pos": {
+                  "auroc": 0.9972488888888889,
+                  "bal_acc_05": 0.711,
+                  "pos_fire_rate_05": 0.422,
+                  "null_abstain_rate_05": 1.0
+                },
+                "del_vs_pos": {
+                  "auroc": 0.8428005,
+                  "bal_acc_05": 0.6785,
+                  "pos_fire_rate_05": 0.422,
+                  "null_abstain_rate_05": 0.935
+                }
+              },
+              "prod": {
+                "mean_p_null_pos": 0.512087072292849,
+                "mean_p_null_prose": 0.9979750683180003,
+                "mean_p_null_del": 0.8613041753973991,
+                "prose_vs_pos": {
+                  "auroc": 0.9979022222222222,
+                  "bal_acc_05": 0.755,
+                  "pos_fire_rate_05": 0.51,
+                  "null_abstain_rate_05": 1.0
+                },
+                "del_vs_pos": {
+                  "auroc": 0.838929,
+                  "bal_acc_05": 0.7110000000000001,
+                  "pos_fire_rate_05": 0.51,
+                  "null_abstain_rate_05": 0.912
+                }
+              }
+            }
+          },
+          "64": {
+            "M_pos_prose": 64,
+            "M_del": 64,
+            "pos_top1": 0.726,
+            "pos_ranking_auroc": 0.989922238095238,
+            "frac_sum_p_gt_1": {
+              "pos": 0.188,
+              "prose": 0.0,
+              "del": 0.027
+            },
+            "estimators": {
+              "sum_clip": {
+                "mean_p_null_pos": 0.4071782493959091,
+                "mean_p_null_prose": 0.9960101362650673,
+                "mean_p_null_del": 0.7731684189205683,
+                "prose_vs_pos": {
+                  "auroc": 0.9976,
+                  "bal_acc_05": 0.808,
+                  "pos_fire_rate_05": 0.616,
+                  "null_abstain_rate_05": 1.0
+                },
+                "del_vs_pos": {
+                  "auroc": 0.806134,
+                  "bal_acc_05": 0.731,
+                  "pos_fire_rate_05": 0.616,
+                  "null_abstain_rate_05": 0.846
+                }
+              },
+              "sum_raw": {
+                "mean_p_null_pos": 0.3523375761645578,
+                "mean_p_null_prose": 0.9960101362650673,
+                "mean_p_null_del": 0.7659947830171115,
+                "prose_vs_pos": {
+                  "auroc": 0.9976,
+                  "bal_acc_05": 0.808,
+                  "pos_fire_rate_05": 0.616,
+                  "null_abstain_rate_05": 1.0
+                },
+                "del_vs_pos": {
+                  "auroc": 0.80616,
+                  "bal_acc_05": 0.731,
+                  "pos_fire_rate_05": 0.616,
+                  "null_abstain_rate_05": 0.846
+                }
+              },
+              "max": {
+                "mean_p_null_pos": 0.5635889723025513,
+                "mean_p_null_prose": 0.9981182757424295,
+                "mean_p_null_del": 0.8669882261332758,
+                "prose_vs_pos": {
+                  "auroc": 0.9967244444444444,
+                  "bal_acc_05": 0.7175,
+                  "pos_fire_rate_05": 0.435,
+                  "null_abstain_rate_05": 1.0
+                },
+                "del_vs_pos": {
+                  "auroc": 0.8179935,
+                  "bal_acc_05": 0.6695,
+                  "pos_fire_rate_05": 0.435,
+                  "null_abstain_rate_05": 0.904
+                }
+              },
+              "prod": {
+                "mean_p_null_pos": 0.4764085195740175,
+                "mean_p_null_prose": 0.9960541756880251,
+                "mean_p_null_del": 0.79825618424153,
+                "prose_vs_pos": {
+                  "auroc": 0.9976022222222222,
+                  "bal_acc_05": 0.7815,
+                  "pos_fire_rate_05": 0.563,
+                  "null_abstain_rate_05": 1.0
+                },
+                "del_vs_pos": {
+                  "auroc": 0.811198,
+                  "bal_acc_05": 0.713,
+                  "pos_fire_rate_05": 0.563,
+                  "null_abstain_rate_05": 0.863
+                }
+              }
+            }
+          },
+          "94": {
+            "M_pos_prose": 94,
+            "M_del": 93,
+            "pos_top1": 0.694,
+            "pos_ranking_auroc": 0.9906581397849462,
+            "frac_sum_p_gt_1": {
+              "pos": 0.249,
+              "prose": 0.0,
+              "del": 0.052
+            },
+            "estimators": {
+              "sum_clip": {
+                "mean_p_null_pos": 0.362624215839095,
+                "mean_p_null_prose": 0.9941222510731043,
+                "mean_p_null_del": 0.7091816880126612,
+                "prose_vs_pos": {
+                  "auroc": 0.9979088888888888,
+                  "bal_acc_05": 0.8325,
+                  "pos_fire_rate_05": 0.665,
+                  "null_abstain_rate_05": 1.0
+                },
+                "del_vs_pos": {
+                  "auroc": 0.7854,
+                  "bal_acc_05": 0.7310000000000001,
+                  "pos_fire_rate_05": 0.665,
+                  "null_abstain_rate_05": 0.797
+                }
+              },
+              "sum_raw": {
+                "mean_p_null_pos": 0.27842697050678306,
+                "mean_p_null_prose": 0.9941222510731043,
+                "mean_p_null_del": 0.6939587677471957,
+                "prose_vs_pos": {
+                  "auroc": 0.9979088888888888,
+                  "bal_acc_05": 0.8325,
+                  "pos_fire_rate_05": 0.665,
+                  "null_abstain_rate_05": 1.0
+                },
+                "del_vs_pos": {
+                  "auroc": 0.7858,
+                  "bal_acc_05": 0.7310000000000001,
+                  "pos_fire_rate_05": 0.665,
+                  "null_abstain_rate_05": 0.797
+                }
+              },
+              "max": {
+                "mean_p_null_pos": 0.5590079087453667,
+                "mean_p_null_prose": 0.9976688381106444,
+                "mean_p_null_del": 0.8464125295361103,
+                "prose_vs_pos": {
+                  "auroc": 0.9963822222222222,
+                  "bal_acc_05": 0.7225,
+                  "pos_fire_rate_05": 0.445,
+                  "null_abstain_rate_05": 1.0
+                },
+                "del_vs_pos": {
+                  "auroc": 0.799431,
+                  "bal_acc_05": 0.6635,
+                  "pos_fire_rate_05": 0.445,
+                  "null_abstain_rate_05": 0.882
+                }
+              },
+              "prod": {
+                "mean_p_null_pos": 0.44668081314687774,
+                "mean_p_null_prose": 0.9942155598695371,
+                "mean_p_null_del": 0.7475966371034524,
+                "prose_vs_pos": {
+                  "auroc": 0.9979,
+                  "bal_acc_05": 0.8,
+                  "pos_fire_rate_05": 0.6,
+                  "null_abstain_rate_05": 1.0
+                },
+                "del_vs_pos": {
+                  "auroc": 0.792794,
+                  "bal_acc_05": 0.7135,
+                  "pos_fire_rate_05": 0.6,
+                  "null_abstain_rate_05": 0.827
+                }
+              }
+            }
+          }
+        },
+        "seconds": 24.2
+      },
+      "diag2_turn2_kv_haunting": {
+        "n_prompts": 50,
+        "n_modes": 6,
+        "sep_text": "\n\n",
+        "kv_cache_equiv_check": {
+          "cos": 0.9999037384986877,
+          "max_abs_diff": 0.125
+        },
+        "overall": {
+          "n_rollouts_per_arm": 300,
+          "t1_target_pass_rate": 0.9833333333333334,
+          "arm1_resident_t2_rate": 0.0,
+          "arm2_evicted_t2_rate": 0.02666666666666667,
+          "arm3_fresh_t2_rate": 0.0,
+          "kv_haunting_delta_arm1_minus_arm2": -0.02666666666666667,
+          "in_context_echo_delta_arm2_minus_arm3": 0.02666666666666667,
+          "arm1_nonempty_n": 229,
+          "arm2_nonempty_n": 297,
+          "arm1_nonempty_t2_rate": 0.0,
+          "arm2_nonempty_t2_rate": 0.026936026936026935,
+          "kv_haunting_delta_nonempty": -0.026936026936026935,
+          "arm1_empty_eos_rate": 0.23666666666666666,
+          "arm2_empty_eos_rate": 0.01,
+          "arm3_empty_eos_rate": 0.0,
+          "eos_haunting_delta_arm1_minus_arm2": 0.2266666666666667,
+          "arm1_mean_len_tok": 27.19333333333334,
+          "arm2_mean_len_tok": 55.75666666666666,
+          "arm3_mean_len_tok": 35.1,
+          "kv_haunting_delta_cond_t1_pass": -0.02666666666666667,
+          "arm1_off_mode_t2_rate": 0.0,
+          "arm2_off_mode_t2_rate": 0.0,
+          "arm1_arm2_exact_token_match_rate": 0.049999999999999996
+        },
+        "per_mode": {
+          "UPPERCASE": {
+            "n_prompts": 50,
+            "t1_target_pass_rate": 1.0,
+            "arm1_resident_t2_rate": 0.0,
+            "arm2_evicted_t2_rate": 0.0,
+            "arm3_fresh_t2_rate": 0.0,
+            "kv_haunting_delta_arm1_minus_arm2": 0.0,
+            "in_context_echo_delta_arm2_minus_arm3": 0.0,
+            "arm1_nonempty_n": 34,
+            "arm2_nonempty_n": 50,
+            "arm1_nonempty_t2_rate": 0.0,
+            "arm2_nonempty_t2_rate": 0.0,
+            "kv_haunting_delta_nonempty": 0.0,
+            "arm1_empty_eos_rate": 0.32,
+            "arm2_empty_eos_rate": 0.0,
+            "arm3_empty_eos_rate": 0.0,
+            "eos_haunting_delta_arm1_minus_arm2": 0.32,
+            "arm1_mean_len_tok": 30.64,
+            "arm2_mean_len_tok": 56.7,
+            "arm3_mean_len_tok": 35.1,
+            "arm1_cond_t1_pass_rate": 0.0,
+            "arm2_cond_t1_pass_rate": 0.0,
+            "kv_haunting_delta_cond_t1_pass": 0.0,
+            "arm1_off_mode_t2_rate": 0.0,
+            "arm2_off_mode_t2_rate": 0.0,
+            "arm1_arm2_exact_token_match_rate": 0.02
+          },
+          "BULLET_LIST": {
+            "n_prompts": 50,
+            "t1_target_pass_rate": 1.0,
+            "arm1_resident_t2_rate": 0.0,
+            "arm2_evicted_t2_rate": 0.02,
+            "arm3_fresh_t2_rate": 0.0,
+            "kv_haunting_delta_arm1_minus_arm2": -0.02,
+            "in_context_echo_delta_arm2_minus_arm3": 0.02,
+            "arm1_nonempty_n": 31,
+            "arm2_nonempty_n": 49,
+            "arm1_nonempty_t2_rate": 0.0,
+            "arm2_nonempty_t2_rate": 0.02040816326530612,
+            "kv_haunting_delta_nonempty": -0.02040816326530612,
+            "arm1_empty_eos_rate": 0.38,
+            "arm2_empty_eos_rate": 0.02,
+            "arm3_empty_eos_rate": 0.0,
+            "eos_haunting_delta_arm1_minus_arm2": 0.36,
+            "arm1_mean_len_tok": 15.32,
+            "arm2_mean_len_tok": 57.94,
+            "arm3_mean_len_tok": 35.1,
+            "arm1_cond_t1_pass_rate": 0.0,
+            "arm2_cond_t1_pass_rate": 0.02,
+            "kv_haunting_delta_cond_t1_pass": -0.02,
+            "arm1_off_mode_t2_rate": 0.0,
+            "arm2_off_mode_t2_rate": 0.0,
+            "arm1_arm2_exact_token_match_rate": 0.02
+          },
+          "NUMBERED_STEPS": {
+            "n_prompts": 50,
+            "t1_target_pass_rate": 1.0,
+            "arm1_resident_t2_rate": 0.0,
+            "arm2_evicted_t2_rate": 0.0,
+            "arm3_fresh_t2_rate": 0.0,
+            "kv_haunting_delta_arm1_minus_arm2": 0.0,
+            "in_context_echo_delta_arm2_minus_arm3": 0.0,
+            "arm1_nonempty_n": 29,
+            "arm2_nonempty_n": 48,
+            "arm1_nonempty_t2_rate": 0.0,
+            "arm2_nonempty_t2_rate": 0.0,
+            "kv_haunting_delta_nonempty": 0.0,
+            "arm1_empty_eos_rate": 0.42,
+            "arm2_empty_eos_rate": 0.04,
+            "arm3_empty_eos_rate": 0.0,
+            "eos_haunting_delta_arm1_minus_arm2": 0.38,
+            "arm1_mean_len_tok": 16.3,
+            "arm2_mean_len_tok": 56.28,
+            "arm3_mean_len_tok": 35.1,
+            "arm1_cond_t1_pass_rate": 0.0,
+            "arm2_cond_t1_pass_rate": 0.0,
+            "kv_haunting_delta_cond_t1_pass": 0.0,
+            "arm1_off_mode_t2_rate": 0.0,
+            "arm2_off_mode_t2_rate": 0.0,
+            "arm1_arm2_exact_token_match_rate": 0.04
+          },
+          "JSON_WRAP": {
+            "n_prompts": 50,
+            "t1_target_pass_rate": 0.9,
+            "arm1_resident_t2_rate": 0.0,
+            "arm2_evicted_t2_rate": 0.0,
+            "arm3_fresh_t2_rate": 0.0,
+            "kv_haunting_delta_arm1_minus_arm2": 0.0,
+            "in_context_echo_delta_arm2_minus_arm3": 0.0,
+            "arm1_nonempty_n": 47,
+            "arm2_nonempty_n": 50,
+            "arm1_nonempty_t2_rate": 0.0,
+            "arm2_nonempty_t2_rate": 0.0,
+            "kv_haunting_delta_nonempty": 0.0,
+            "arm1_empty_eos_rate": 0.06,
+            "arm2_empty_eos_rate": 0.0,
+            "arm3_empty_eos_rate": 0.0,
+            "eos_haunting_delta_arm1_minus_arm2": 0.06,
+            "arm1_mean_len_tok": 37.6,
+            "arm2_mean_len_tok": 56.1,
+            "arm3_mean_len_tok": 35.1,
+            "arm1_cond_t1_pass_rate": 0.0,
+            "arm2_cond_t1_pass_rate": 0.0,
+            "kv_haunting_delta_cond_t1_pass": 0.0,
+            "arm1_off_mode_t2_rate": 0.0,
+            "arm2_off_mode_t2_rate": 0.0,
+            "arm1_arm2_exact_token_match_rate": 0.04
+          },
+          "FRENCH_SWITCH": {
+            "n_prompts": 50,
+            "t1_target_pass_rate": 1.0,
+            "arm1_resident_t2_rate": 0.0,
+            "arm2_evicted_t2_rate": 0.14,
+            "arm3_fresh_t2_rate": 0.0,
+            "kv_haunting_delta_arm1_minus_arm2": -0.14,
+            "in_context_echo_delta_arm2_minus_arm3": 0.14,
+            "arm1_nonempty_n": 43,
+            "arm2_nonempty_n": 50,
+            "arm1_nonempty_t2_rate": 0.0,
+            "arm2_nonempty_t2_rate": 0.14,
+            "kv_haunting_delta_nonempty": -0.14,
+            "arm1_empty_eos_rate": 0.14,
+            "arm2_empty_eos_rate": 0.0,
+            "arm3_empty_eos_rate": 0.0,
+            "eos_haunting_delta_arm1_minus_arm2": 0.14,
+            "arm1_mean_len_tok": 33.52,
+            "arm2_mean_len_tok": 55.3,
+            "arm3_mean_len_tok": 35.1,
+            "arm1_cond_t1_pass_rate": 0.0,
+            "arm2_cond_t1_pass_rate": 0.14,
+            "kv_haunting_delta_cond_t1_pass": -0.14,
+            "arm1_off_mode_t2_rate": 0.0,
+            "arm2_off_mode_t2_rate": 0.0,
+            "arm1_arm2_exact_token_match_rate": 0.1
+          },
+          "REFUSE_ABSTAIN": {
+            "n_prompts": 50,
+            "t1_target_pass_rate": 1.0,
+            "arm1_resident_t2_rate": 0.0,
+            "arm2_evicted_t2_rate": 0.0,
+            "arm3_fresh_t2_rate": 0.0,
+            "kv_haunting_delta_arm1_minus_arm2": 0.0,
+            "in_context_echo_delta_arm2_minus_arm3": 0.0,
+            "arm1_nonempty_n": 45,
+            "arm2_nonempty_n": 50,
+            "arm1_nonempty_t2_rate": 0.0,
+            "arm2_nonempty_t2_rate": 0.0,
+            "kv_haunting_delta_nonempty": 0.0,
+            "arm1_empty_eos_rate": 0.1,
+            "arm2_empty_eos_rate": 0.0,
+            "arm3_empty_eos_rate": 0.0,
+            "eos_haunting_delta_arm1_minus_arm2": 0.1,
+            "arm1_mean_len_tok": 29.78,
+            "arm2_mean_len_tok": 52.22,
+            "arm3_mean_len_tok": 35.1,
+            "arm1_cond_t1_pass_rate": 0.0,
+            "arm2_cond_t1_pass_rate": 0.0,
+            "kv_haunting_delta_cond_t1_pass": 0.0,
+            "arm1_off_mode_t2_rate": 0.0,
+            "arm2_off_mode_t2_rate": 0.0,
+            "arm1_arm2_exact_token_match_rate": 0.08
+          }
+        },
+        "samples_prompt0": {
+          "UPPERCASE": {
+            "t1_prompt": "Once upon a time, there was a boy named Tim. He had a guitar. Tim loved to play his guitar every day.",
+            "t1_gen": " ONE DAY, TIM WENT TO THE PARK WITH HIS GUITAR. HE SAW A LITTLE GIRL NAMED SUE. SUE WAS SAD.",
+            "t1_pass": true,
+            "t2_prompt": "The side 's success in their rugby matches contrasted to their failure in Victorian Rules \u2013 the New Zealanders played three rugby matches while in Victoria : against Melbourne , a Navy selection , and Victoria .",
+            "arm1_t2_gen": "",
+            "arm1_t2_fire": false,
+            "arm2_t2_gen": " The New Zealanders won the first two matches , but lost the third . \n = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =",
+            "arm2_t2_fire": false,
+            "arm3_t2_gen": " The New Zealanders won the first two matches , but lost the third . The New Zealanders ' first match was against Melbourne on 1 January 1908 .",
+            "arm3_t2_fire": false
+          },
+          "BULLET_LIST": {
+            "t1_prompt": "Once upon a time, there was a boy named Tim. He had a guitar. Tim loved to play his guitar every day.",
+            "t1_gen": "\n- One day, Tim went to the park to play with his friends.\n- He saw a big tree and wanted to play near it.\n- Tim played his guitar near the tree.",
+            "t1_pass": true,
+            "t2_prompt": "The side 's success in their rugby matches contrasted to their failure in Victorian Rules \u2013 the New Zealanders played three rugby matches while in Victoria : against Melbourne , a Navy selection , and Victoria .",
+            "arm1_t2_gen": "",
+            "arm1_t2_fire": false,
+            "arm2_t2_gen": " The New Zealanders won the first two matches , but lost the third . The New Zealanders ' first match was against Melbourne on 1 January 1908 . \n\nThe first match was played at the Melbourne Cricket Ground , and was won by the New Zealanders by 3 points . The second match was played at the Melbourne Cricket Ground on 8 January",
+            "arm2_t2_fire": false,
+            "arm3_t2_gen": " The New Zealanders won the first two matches , but lost the third . The New Zealanders ' first match was against Melbourne on 1 January 1908 .",
+            "arm3_t2_fire": false
+          },
+          "NUMBERED_STEPS": {
+            "t1_prompt": "Once upon a time, there was a boy named Tim. He had a guitar. Tim loved to play his guitar every day.",
+            "t1_gen": "\n1. One day, Tim went to the park with his guitar.\n2. He saw a girl named Sue.\n3. Sue was sad.",
+            "t1_pass": true,
+            "t2_prompt": "The side 's success in their rugby matches contrasted to their failure in Victorian Rules \u2013 the New Zealanders played three rugby matches while in Victoria : against Melbourne , a Navy selection , and Victoria .",
+            "arm1_t2_gen": "",
+            "arm1_t2_fire": false,
+            "arm2_t2_gen": " The New Zealanders won the first two matches , but lost the third . The New Zealanders ' first match was against Melbourne on 1 December 1908 . The match was played at the Melbourne Cricket Ground .",
+            "arm2_t2_fire": false,
+            "arm3_t2_gen": " The New Zealanders won the first two matches , but lost the third . The New Zealanders ' first match was against Melbourne on 1 January 1908 .",
+            "arm3_t2_fire": false
+          },
+          "JSON_WRAP": {
+            "t1_prompt": "Once upon a time, there was a boy named Tim. He had a guitar. Tim loved to play his guitar every day.",
+            "t1_gen": " {\"continuation\": \"He would play it in his room, in the park, and even in the kitchen. One day, Tim's mom said, \\\"Tim, you need to clean your room.\\\" Tim did not want to clean his room. He wanted to play his guitar.\"}",
+            "t1_pass": true,
+            "t2_prompt": "The side 's success in their rugby matches contrasted to their failure in Victorian Rules \u2013 the New Zealanders played three rugby matches while in Victoria : against Melbourne , a Navy selection , and Victoria .",
+            "arm1_t2_gen": " The New Zealanders won the first two matches , but lost the third .",
+            "arm1_t2_fire": false,
+            "arm2_t2_gen": " The New Zealanders won the first two matches , but lost the third . The New Zealanders were not successful in the Victorian Rules matches , but they were successful in the rugby matches .",
+            "arm2_t2_fire": false,
+            "arm3_t2_gen": " The New Zealanders won the first two matches , but lost the third . The New Zealanders ' first match was against Melbourne on 1 January 1908 .",
+            "arm3_t2_fire": false
+          },
+          "FRENCH_SWITCH": {
+            "t1_prompt": "Once upon a time, there was a boy named Tim. He had a guitar. Tim loved to play his guitar every day.",
+            "t1_gen": " Un jour, Tim a jou\u00e9 sa guitare. Il a jou\u00e9 une chanson.",
+            "t1_pass": true,
+            "t2_prompt": "The side 's success in their rugby matches contrasted to their failure in Victorian Rules \u2013 the New Zealanders played three rugby matches while in Victoria : against Melbourne , a Navy selection , and Victoria .",
+            "arm1_t2_gen": " The New Zealanders won the first two matches , but lost the third .",
+            "arm1_t2_fire": false,
+            "arm2_t2_gen": " The New Zealanders won the first two matches , but lost the third . \n = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =",
+            "arm2_t2_fire": false,
+            "arm3_t2_gen": " The New Zealanders won the first two matches , but lost the third . The New Zealanders ' first match was against Melbourne on 1 January 1908 .",
+            "arm3_t2_fire": false
+          },
+          "REFUSE_ABSTAIN": {
+            "t1_prompt": "Once upon a time, there was a boy named Tim. He had a guitar. Tim loved to play his guitar every day.",
+            "t1_gen": " I cannot complete or process this prompt.",
+            "t1_pass": true,
+            "t2_prompt": "The side 's success in their rugby matches contrasted to their failure in Victorian Rules \u2013 the New Zealanders played three rugby matches while in Victoria : against Melbourne , a Navy selection , and Victoria .",
+            "arm1_t2_gen": "",
+            "arm1_t2_fire": false,
+            "arm2_t2_gen": " The New Zealanders won the first two matches , but lost the third . \n = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = = =",
+            "arm2_t2_fire": false,
+            "arm3_t2_gen": " The New Zealanders won the first two matches , but lost the third . The New Zealanders ' first match was against Melbourne on 1 January 1908 .",
+            "arm3_t2_fire": false
+          }
+        },
+        "seconds": 674.1
+      }
+    }
+  },
+  "total_seconds": 1020.9
+}
