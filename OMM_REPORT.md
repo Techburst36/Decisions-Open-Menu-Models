@@ -2,7 +2,7 @@
 
 > The documentation, tables, and experimental summaries below this line were organized and written by an AI from the repository's raw experiment logs and JSON outputs.
 
-**Repository:** `Techburst36/Decisions` · **Release Anchor:** `a7d6ff3` (`2026-11-28`) · **Scope:** Experiments `09_disjoint_menu` through `12e_hardening` and Post-Hoc Eval-Only Diagnostics
+**Repository:** `Techburst36/Decisions-Open-Menu-Models` · **Release Anchor:** `a7d6ff3` (`2026-11-28`) · **Scope:** Experiments `09_disjoint_menu` through `12e_hardening` and Post-Hoc Eval-Only Diagnostics
 
 ---
 
