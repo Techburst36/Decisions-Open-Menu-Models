@@ -2919,5 +2919,54 @@ Metric:    - Sec 4 Gate PASS: Either G1 (tau(M)) or G2 (logistic top-1 + margin 
            - Sec 8 Latency & Token Overhead PASS: Fork 2 lazy winning-tool hydration adds <= 35.0 mean prompt tokens/turn
              (>= 91% reduction vs P-LoRA's 402.6 menu tokens) AND warm Batch-1 decision + Fork 2 hydration prefill <= 100.0 ms/turn
              at M=16 (report M=80, cold encoding, full end-to-end turn time, and 12e H2 P-LoRA side-by-side honestly).
-Result:
-Verdict:
+Result:    prereg=8f46ed7, bugfix(Sec8 BF16 sanity assert only, zero Audit 1/2/gate edits)=bcca555 (clean=True), 1620.0s
+           -> experiments/12f_v1_1_fixes/results/eval_12f_v5_sec468_closure.json.
+           - Audit 1 — Sec 4 NULL Gating (dev-fit only; b_opt=-3.0417; test n=1,247 pos / 200 chat / 100 prose):
+             * Dev-fit params: G0 frozen s1>-4.40; G1 a=-2.875, c=0.0 (tau=-2.875 flat; dev mean bal=82.38%);
+               G2 w=[s1:+0.767, margin:+0.140, logM:-0.241], b=+3.295, tau=+0.850 (p=0.701; dev mean bal=82.75%).
+             * Test Uniform (pos_fire+top1 / del_null / chat / prose / bal):
+               M=16: G0 96.8/85.0/100/100 (90.9) | G1 87.9/92.4/100/100 (90.1) | G2 90.5/90.7/100/100 (90.6)
+               M=32: G0 95.6/73.8/98.0/99.0 (84.7) | G1 86.8/85.3/99.5/100 (86.1) | G2 86.9/86.5/99.5/100 (86.7)
+               M=64: G0 94.1/55.4/95.5/99.0 (74.7) | G1 85.3/72.5/99.0/100 (78.9) | G2 82.2/78.0/99.0/100 (80.1)
+               M=80: G0 93.0/50.7/94.5/99.0 (71.9) | G1 84.4/67.4/98.5/100 (75.9) | G2 80.2/74.4/99.0/100 (77.3)
+             * Test Adversarial hard-neighbor (pos_fire+top1 / del_null / bal):
+               M=16: G0 93.0/54.4 (73.7) | G1 84.4/69.1 (76.8) | G2 86.2/66.2 (76.2)
+               M=32: G0 93.0/53.6 (73.3) | G1 84.4/69.0 (76.7) | G2 84.0/69.8 (76.9)
+               M=64: G0 93.0/51.3 (72.2) | G1 84.4/67.8 (76.1) | G2 81.1/73.1 (77.1)
+               M=80: G0 93.0/50.7 (71.9) | G1 84.4/67.4 (75.9) | G2 80.2/74.4 (77.3)
+             * Descriptive AUROC (del_vs_pos) & Coverage @ 10%/15% del-FPR:
+               Unif M=16: s1 AUC=0.9573 (cov@10/15=92.9/96.8%), G2 0.9578 (92.1/97.3%), prod 0.9567 (92.7/96.6%), sum_clip 0.9567 (92.7/96.6%), margin 0.9097 (74.3/84.7%).
+               Unif/Adv M=80: G2 AUC=0.8309 (cov@10/15=18.5/45.5%), s1 0.8277 (19.8/42.3%), sum_clip 0.8260 (22.9/42.8%), prod 0.8248 (20.5/42.7%), margin 0.7595 (23.7/45.7%).
+               Adv M=16: sum_clip AUC=0.8362 (23.3/42.7%), prod 0.8325 (20.6/42.6%), s1 0.8319 (19.8/42.3%), G2 0.8241 (13.8/46.5%), margin 0.6649 (4.7/23.1%).
+           - Audit 2 — Sec 6 4-Arm Turn-2 KV-Cache Lifetime (n=180/arm; resident vs full n=12: 100% 1st-tok, cos=0.999948; live_mask min |diff|=3.125):
+             * resident      : EOS_med=14.0, dS2_EOS=+0.000, empty=18.89% (34/180), len=21.7, bleed(all/NE)=1.11/1.37%, state_upd=0.00ms, t2_pf=123.62ms.
+             * live_mask     : EOS_med=28.0, dS2_EOS=-1.506, empty=11.11% (20/180), len=33.0, bleed(all/NE)=0.56/0.63%, state_upd=0.18ms, t2_pf=123.78ms.
+             * gap_replay    : EOS_med=36.0, dS2_EOS=-2.342, empty= 1.11% ( 2/180), len=39.2, bleed(all/NE)=0.00/0.00%, state_upd=118.58ms, t2_pf=120.05ms.
+             * compact_replay: EOS_med=36.5, dS2_EOS=-2.314, empty= 1.67% ( 3/180), len=37.8, bleed(all/NE)=0.00/0.00%, state_upd=120.60ms, t2_pf=120.00ms.
+           - Audit 3 — Sec 8 Decomposed Batch-1 RTX 3080 Latency & Tokens (50 warmup + 200 timed, max_new_tokens=128, peak VRAM=1121.9 MiB):
+             * M=16: Fork 2 schema=9.49 tok (p95=14.05, -97.64% vs P-LoRA 402.58; total prompt 65.86 vs 457.77).
+               cold_enc=84.60ms (p50 82.06) | warm_dec=103.34ms (p50 102.24) | fork2_hyd=108.52ms (p50 105.97) |
+               warm_dec+hyd=211.86ms (p50 210.52) | gen=2105.50ms (20.5 tok, 102.7ms/tok) + val=0.117ms | warm_e2e=2317.48ms.
+               Quality (n=200): top1=99.5%, validJSON=99.0%, top1&T<=C=98.5%, top1&exact=96.5%.
+             * M=80: Fork 2 schema=9.43 tok (p95=14.05, -97.66% vs P-LoRA).
+               cold_enc=88.08ms (p50 85.23) | warm_dec=105.34ms (p50 103.91) | fork2_hyd=112.35ms (p50 109.41) |
+               warm_dec+hyd=217.69ms (p50 212.78) | gen=2155.64ms (20.4 tok, 105.6ms/tok) + val=0.119ms | warm_e2e=2373.45ms.
+               Quality (n=200): top1=96.5%, validJSON=98.5%, top1&T<=C=95.5%, top1&exact=93.5%.
+Verdict:   1/3 STRICT PRE-REGISTERED GATES PASS (Sec 4 FAIL, Sec 6 PASS, Sec 8 FAIL):
+           1. Sec 4 FAIL (G1=False, G2=False): Both G1 and G2 beat static G0 on Adversarial M=16 (+3.04 / +2.48 pp bal) and
+              recover M=80 Uniform del_tool_null strongly (+16.76 pp G1; +23.74 pp G2 -> 74.42% at 80.19% pos_fire+top1,
+              99.0% chat, 100.0% prose), but G2 fell just -0.58 pp shy of M=80 del>=75% (74.42%) and -1.46 pp shy of M=16
+              unif pos>=92% (90.54%) because joint uniform+adversarial dev fitting pulled the M=16 threshold up (and flattened
+              G1's slope c=0.0 since adversarial del scores are already high at M=16). Crucially, descriptive AUROC/coverage
+              curves prove a hard structural ceiling on frozen logits under cross-family near-neighbors (M=80 & Adv M=16 AUROC
+              ~0.83, cov@15% FPR ~42-46%), validating Reviewer Sec 4.
+           2. Sec 6 PASS: Both gap_replay (1.11% empty, 0.00% bleed) and compact_replay (1.67% empty, 0.00% bleed) cleanly pass
+              <=2.0% with verified KV sanity (cos=0.999948, 100% 1st-tok). Diagnostic live_mask halves empty-<EOS> (18.89%->11.11%,
+              dS2_EOS=-1.506 at 0.18ms) and passes bleed<=3% (0.56%), but fails empty<=5% — proving ~59% of haunting is indirect
+              contamination inside T1_gen's cached KV states and requires suffix replay (~119ms unmerged eager).
+           3. Sec 8 FAIL (tokens PASS, latency FAIL): Fork 2 lazy hydration adds only 9.49 tokens (-97.64% vs P-LoRA 402.6,
+              O(1) at M=80: 9.43 tok), crushing the <=35 tok / >=91% gate. However, warm decision + hydration is 211.86ms at
+              M=16 (vs <=100ms gate; still 1.65x faster than P-LoRA's 348.58ms decision step, and warm decision alone is 103.34ms,
+              3.37x faster). Root cause: unmerged eager FP32->BF16 DualLoRALinear casting across 168 projections pins EVERY single
+              Batch-1 forward pass (1 tok, 10 tok, or 56 tok) to a flat ~103ms dispatch floor (also driving 102.7ms/tok decode).
+              Next engineering fix (untested, separate pre-reg): merge ctx-LoRA weights into base BF16 linears at inference time.
