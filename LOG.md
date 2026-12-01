@@ -3002,5 +3002,51 @@ Metric:    - Gate 1 — Parity PASS:
              * Warm Full End-to-End Turn (Stage 2 + 3 + 4) at M=16: <= 600.0 ms mean (down from 2,317.5 ms).
            - Descriptive Bonus Diagnostic (no pass/fail): Merged Turn-2 KV-cache replay speed (n=30 steering episodes from Audit 2)
              for compact_replay and gap_replay vs unmerged 118.6-120.6 ms/turn, confirming 0 empty-<EOS> / mode-bleed regression.
-Result:
-Verdict:
+Result:    prereg=586f4a3, import-fix(reuse _m12a._m12b DualLoRALinear class identity before any run, zero protocol/gate edits)=0fbbadc (clean=True), 652.4s
+           -> experiments/12f_v1_1_fixes/results/eval_12f_v5_merged_ctx_latency.json.
+           - Merge & Isolation Audit: 0 residual DualLoRALinear modules in both FusedOptEncoder (42 opt projs fused on L18..23,
+             126 base projs untouched on L0..17, max|W_opt_L0..17 - W_base|=0.0) and MergedCtxServer (168 ctx projs fused on L0..23).
+           - Part 1 — Numerical & Quality Parity:
+             * E_opt isolation (n=80 default test ifaces): cos_mean=0.999962 (min=0.999901), max|diff|=0.000997 (all 565: cos_mean=0.999966). [PASS]
+             * Context trunk (n=32 aligned test prompts, Stage 2 prefill + Stage 3 Fork 2 incremental hydration):
+               - Stage 2 prefill: q_t cos_mean=0.999904 (min=0.999835) [PASS], S2 logit cos_mean=0.999998 (min=0.999997) [PASS],
+                 M=16 score max|ds|=0.20777 (mean_max=0.11837; e2e opt-fused=0.23015) [FAIL >0.05], Top-1 agree=32/32 [PASS].
+               - Stage 3 Fork 2 : q_t cos_mean=0.999446 (min=0.999033) [FAIL <0.9999], S2 logit cos_mean=0.999995 (min=0.999991) [PASS],
+                 greedy first-token exact match=32/32 [PASS].
+             * 200-turn End-to-End Quality (exact Audit 3 turns/seed, max_new_tokens=128): [PASS — 0.00 pp delta on all 8 metrics!]
+               - M=16: top1=99.5% (+0.00pp), validJSON=99.0% (+0.00pp), T<=C=98.5% (+0.00pp), exact=96.5% (+0.00pp).
+               - M=80: top1=96.5% (+0.00pp), validJSON=98.5% (+0.00pp), T<=C=95.5% (+0.00pp), exact=93.5% (+0.00pp).
+           - Part 2 — Decomposed Batch-1 RTX 3080 Latency (Pure Eager BF16, 50 warmup + 200 timed, max_new_tokens=128):
+             * VRAM: serving-only static=971.3 MiB, peak=995.4 MiB (M=16) / 1050.1 MiB (M=80) [-72 to -127 MiB vs unmerged 1121.9 MiB];
+               dual-resident (ctx_merged + opt_fused + E_opt bank) static=1933.2 MiB, peak=2028.1 MiB.
+             * M=16: Stage 1 cold enc opt-fused=55.23ms (p50 53.54; vs unmerged ref 68.59ms [1.24x] / bcca555 84.60ms [1.53x]) |
+               Stage 2 warm_dec=44.05ms (p50 41.86; 2.35x unmerged, 7.91x P-LoRA 348.58ms) |
+               Stage 3 fork2_hyd=49.08ms (p50 47.06; 2.21x unmerged) |
+               Stage 2+3 warm_dec+hyd=93.13ms (p50 90.65; 2.28x unmerged 211.86ms, 3.74x P-LoRA; clears Audit 3 <=100ms, misses <=60ms) |
+               Stage 4a gen=874.48ms (20.5 tok, 42.66ms/tok, 23.44 tok/s; 2.41x unmerged 102.71ms/tok) + Stage 4b val=0.112ms |
+               Warm E2E=967.72ms (p50 872.48; 2.39x unmerged 2317.48ms).
+             * M=80: Stage 1 cold enc opt-fused=78.41ms (p50 75.73; vs unmerged ref 87.26ms [1.11x]) |
+               Stage 2 warm_dec=45.48ms (p50 44.31; 2.32x unmerged) | Stage 3 fork2_hyd=50.88ms (p50 48.59; 2.21x unmerged) |
+               Stage 2+3 warm_dec+hyd=96.36ms (p50 93.60; 2.26x unmerged 217.69ms, 3.62x P-LoRA) |
+               Stage 4a gen=897.88ms (20.4 tok, 44.00ms/tok, 22.73 tok/s; 2.40x unmerged 105.64ms/tok) + Stage 4b val=0.116ms |
+               Warm E2E=994.36ms (p50 923.83; 2.39x unmerged 2373.45ms).
+           - Part 3 — Bonus Diagnostic: Merged Turn-2 KV-Cache Replay (n=30 = 5 prompts x 6 modes, max_new_tokens=64):
+             * resident      : state_upd=0.00ms, t2_pf=52.02ms, empty=6/30 (20.00%), bleed=0/30 (0.00%), EOS_med=16.0 (dS2=+0.000).
+             * gap_replay    : state_upd=53.14ms (p50 50.67; 2.23x vs Audit 2 unmerged 118.58ms), t2_pf=49.10ms, empty=1/30 (3.33%), bleed=0/30 (0.00%), EOS_med=41.0 (dS2=-2.210).
+             * compact_replay: state_upd=52.54ms (p50 52.47; 2.30x vs Audit 2 unmerged 120.60ms), t2_pf=50.34ms, empty=1/30 (3.33%), bleed=0/30 (0.00%), EOS_med=41.0 (dS2=-2.071).
+Verdict:   0/2 STRICT PRE-REGISTERED GATES PASS (Gate 1 FAIL, Gate 2 FAIL), with two crisp engineering findings:
+           1. Gate 1 FAIL on strict BF16 numerical tolerances, despite 100% exact functional parity: E_opt isolation passes cleanly
+              (cos=0.999962), Stage 2 q_t & S2 logits pass (0.999904 / 0.999998), Top-1 & first-tok agree 32/32, and all 8
+              end-to-end 200-turn quality metrics (M=16 & M=80) match unmerged bcca555 with 0.00 pp delta. Two strict numerical
+              sub-lines missed: Stage 3 post-hydration q_t cos=0.999446 (vs >=0.9999) and M=16 score max|ds|=0.2078 (vs <=0.05),
+              caused by 7-bit BF16 mantissa rounding of fused (W_base + delta) across 24 layers amplified by Qwen2.5's large-norm
+              last-layer hidden state (||q_t|| ~ 100). Functionally harmless (0/200 turns changed), mathematically real in BF16.
+           2. Gate 2 FAIL (2.26-2.41x speedup, clearing original Audit 3 <=100ms line but missing tighter 60ms / 25ms/tok lines):
+              Merging ctx-LoRA eliminated ~60 ms/pass of DualLoRALinear dispatch overhead (103.3ms -> 44.05ms warm decision,
+              211.86ms -> 93.13ms M=16 warm decision+hydration [now <100ms, 3.74x faster than P-LoRA's 348.58ms], 102.7 -> 42.66
+              ms/tok decode, 2317 -> 968ms warm E2E, and ~120 -> 52.5ms Turn-2 compact_replay, while cutting serving VRAM to
+              995-1050 MiB). Crucially, plain eager nn.Linear Qwen2.5-0.5B still exhibits a flat ~43 ms/pass floor regardless of
+              sequence length (1 tok decode=42.7ms, 10-slot hydration=49.1ms, 56-tok prefill=44.0ms) — proving >95% of remaining
+              eager latency is HuggingFace Python/CPU kernel-launch overhead across 24 layers (vs ~1.3ms RTX 3080 bandwidth floor).
+              Breaking below 25 ms/tok or 60 ms dec+hyd on this host requires CUDA graphs / torch.compile(mode="reduce-overhead")
+              or a C++ serving runtime (outside pure eager PyTorch scope).
