@@ -2815,3 +2815,19 @@ Result:    792s, 3811 MiB.
            - Diagnostic caveat: mean_res_to_emb_rms=0.0000 throughout (double-zero init on proj[3] and gate -> pure embed_tokens).
 Verdict:   INCONCLUSIVE for h23 residual (double-zero saddle point), CONFIRMED that native embed_tokens alone drives the 12/12 jump.
            Next (if revisited, pre-register on dev): initialize gate=0.1 with proj[3]=0 so h23 receives gradient.
+
+## (pre-registered)  12f_v1_1_fixes  dev threshold calibration & mixed seen/unseen menu audit on v5_fork2 (2026-11-30)
+Question:  Can a single scalar firing threshold tau_logit* tuned strictly on dev (M=16) recover unified_12f_v5_fork2's
+           unseen-tool autonomous firing rate (pos_fire_and_top1, 38.73% at logit>0) on held-out test (M=16 and M=80)
+           without collapsing Deleted-Tool, No-Tool Chat, or Prose NULL abstention? And how much does mixing seen train
+           tools (50% of distractors) into unseen test menus degrade unseen-tool Top-1 (Reviewer Section 4)?
+Config:    experiments/12f_v1_1_fixes/eval_12f_v5_dev_cal.py --ckpt experiments/12f_v1_1_fixes/runs/unified_12f_v5_fork2/model.pt
+           (asserts clean git tree before running; stamps git_sha into eval_12f_v5_dev_cal.json)
+Metric:    - M16 PASS: on held-out test (M=16) with frozen dev tau_logit*, pos_fire_and_top1 >= 80.0% AND
+             del_tool_null >= 80.0% AND notool_chat_null >= 95.0% AND prose_null >= 95.0%.
+           - M80 PASS: on held-out test (M=80) with the SAME M=16 dev tau_logit*, pos_fire_and_top1 >= 75.0% AND
+             del_tool_null >= 70.0%.
+           - Mixed Seen/Unseen M=16 (descriptive): report unseen pos_top1 and pos_fire_and_top1 drop when 50% of
+             distractors are seen train tools.
+Result:
+Verdict:
