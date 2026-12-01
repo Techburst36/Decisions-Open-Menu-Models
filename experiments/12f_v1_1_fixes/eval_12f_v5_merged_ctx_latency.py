@@ -58,10 +58,8 @@ import probe_fork2_sparse_schema as pf2  # noqa: E402
 
 _m12a = load_mod("_model_12a_merged_lat", EXP12A_DIR / "model.py")
 UnifiedLoopS2LM = _m12a.UnifiedLoopS2LM
-
-_m12b = load_mod("_model_12b_merged_lat", EXP12B_DIR / "model.py")
-DualLoRALinear = _m12b.DualLoRALinear
-LORA_TARGETS = _m12b.LORA_TARGETS
+DualLoRALinear = _m12a._m12b.DualLoRALinear
+LORA_TARGETS = _m12a._m12b.LORA_TARGETS
 
 _v12a = load_mod("_verifiers_12a_merged_lat", EXP12A_DIR / "verifiers.py")
 STEERING_MODES = _v12a.STEERING_MODES
@@ -322,7 +320,7 @@ def _fuse_qwen_trunk_from_unmerged(
         p.requires_grad = False
     fresh.eval()
 
-    n_dlora = sum(isinstance(m, DualLoRALinear) for m in fresh.modules())
+    n_dlora = sum(isinstance(m, DualLoRALinear) or type(m).__name__ == "DualLoRALinear" for m in fresh.modules())
     assert n_dlora == 0, f"Found {n_dlora} residual DualLoRALinear modules in merged trunk!"
     if mode == "ctx":
         assert n_fused == 168 and n_base_untouched == 0, f"Unexpected ctx counts: {n_fused}, {n_base_untouched}"
