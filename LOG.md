@@ -2890,3 +2890,34 @@ Verdict:   ALL 5 GATES PASS (M1 PASS, M3 PASS [at exact 90.00% boundary], M3 Suf
            BULLET<->NUM 7-11% cross-bleed) due to 50% cued_reinj_prob split; (2) adversarial hard-neighbor null_del is 70.0% joint
            (74.0% route) at M=16 under single scalar tau_tool*=-4.40 (vs 85.6% on uniform random M=16); (3) all 3 remaining
            non-French generation misses (1 tool_pos, 2 JSON_WRAP) are 64-token truncation, not schema errors.
+
+## (pre-registered)  12f_v1_1_fixes  12f_v5_sec468_closure: Reviewer Sec 4/6/8 audit on unified_12f_v5_fork2 (2026-12-01)
+Question:  On frozen unified_12f_v5_fork2 (zero retraining), can we close the final three external review items:
+           (1) Sec 4: Do dev-fit menu-size-aware (G1: s_1 > a + c log M) or margin+size logistic (G2: [s_1, s_1-s_2, log M])
+               gates restore M=80 deleted-tool NULL abstention (50.92% under static G0) without hurting M=16 or chat/prose NULL,
+               and improve adversarial M=16 balanced accuracy?
+           (2) Sec 6: Across 4 Turn-2 KV-cache policies (resident, live_mask, gap_replay, compact_replay) on n=180 fixed-T1
+               episodes, do gap_replay and compact_replay cure Turn-2 empty-<EOS> and mode bleed, and how much does live_mask
+               alone help without suffix recomputation?
+           (3) Sec 8: What is the exact decomposed Batch-1 RTX 3080 latency & token overhead (cold encoding, warm routing,
+               Fork 2 lazy winning-tool hydration, 128-tok JSON decode + strict validation) at M=16 & M=80 vs 12e H2 P-LoRA?
+Config:    experiments/12f_v1_1_fixes/eval_12f_v5_sec468_closure.py --ckpt experiments/12f_v1_1_fixes/runs/unified_12f_v5_fork2/model.pt
+           (eval-only; clean-git gate enforced; all Sec 4 gate parameters fit strictly on dev; 50 warmup + 200 timed Batch-1 turns)
+Prediction: G1/G2 should pass Uniform M=80 easily by tracking the log(M) extreme-value shift, while adversarial hard-neighbor
+           M=80 will remain tighter; gap_replay and compact_replay should both clear <=2.0% empty/bleed while live_mask will
+           reduce but likely not eliminate indirect suffix <EOS> priming; Fork 2 hydration should add ~15-25 prompt tokens
+           and warm decision + hydration prefill should stay under 100 ms/turn at M=16.
+Metric:    - Sec 4 Gate PASS: Either G1 (tau(M)) or G2 (logistic top-1 + margin + size), fit strictly on dev (subject to dev
+             notool_chat_null >= 95% and prose_null >= 95% at every M), achieves on held-out test:
+               * M=80 uniform: del_tool_null >= 75.0% AND pos_fire_and_top1 >= 80.0% AND notool_chat_null >= 95.0% AND prose_null >= 95.0%.
+               * M=16 uniform: pos_fire_and_top1 >= 92.0% AND del_tool_null >= 82.0% AND notool_chat_null >= 95.0% AND prose_null >= 95.0%.
+               * Adversarial M=16: bal_pos_del strictly beats static G0 (s_1 > -4.40).
+             (Descriptive: AUROC & SelectiveNet coverage at 10%/15% del-FPR for s_1, s_1-s_2, prod(1-p), clip(1-sum p), G2.)
+           - Sec 6 KV-Cache Lifetime PASS: Both gap_replay and compact_replay achieve Turn-2 empty-<EOS> rate <= 2.0% AND
+             unwanted Turn-2 mode bleed <= 2.0% (with resident vs full-forward sanity cosine >= 0.9999, first-tok match >= 98%,
+             and verified non-zero live_mask logit delta). Diagnostic: report whether live_mask clears empty <= 5.0% & bleed <= 3.0%.
+           - Sec 8 Latency & Token Overhead PASS: Fork 2 lazy winning-tool hydration adds <= 35.0 mean prompt tokens/turn
+             (>= 91% reduction vs P-LoRA's 402.6 menu tokens) AND warm Batch-1 decision + Fork 2 hydration prefill <= 100.0 ms/turn
+             at M=16 (report M=80, cold encoding, full end-to-end turn time, and 12e H2 P-LoRA side-by-side honestly).
+Result:
+Verdict:
