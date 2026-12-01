@@ -2755,3 +2755,63 @@ Takeaway:  1. Large-Menu Scaling (M=16 -> 94 unseen tools): Zero-prompt-overhead
               (+18.3 pp @ 0.5B concentrated in BULLET_LIST/NUMBERED_STEPS at 50-54% empty; +22.7 pp @ 3B across modes), because Stage-2
               L_steer_reinj only ever trained single-turn R_in episodes terminating in <EOS>. Evicting the single R_in KV slot at turn
               boundaries (Arm 2) cures premature <EOS> cleanly (0.0-1.0% empty, 52-56 tok) with minimal text echo (0.0-2.7%).
+
+---
+
+## 2026-11-30  12f_v1_1_fixes  decoupled h23 reinjection probe (K=1 vs K=8, exploratory)
+Status:    EXPLICITLY EXPLORATORY / RETROSPECTIVE (not pre-registered before running).
+Question:  Does bypassing the 256-d routing bottleneck with a decoupled MultiSlotReinjectionHead (K=1 or K=8) over h23 +
+           same-prompt key-swap pairs + 3x key-token weighting enable zero-shot exact parameter-key spelling?
+Config:    experiments/12f_v1_1_fixes/probe_decoupled_reinj.py --num-slots 1|8 --steps 500
+           (warm-start: unified_12f_v4_aligned/ckpt_resume.pt @1000; git 739c072)
+Metric:    (exploratory — not pre-registered) 12-pair synthetic key-swap greedy switches, key hits, and 2x2 interaction.
+Result:    - K=1 (probe_k1_decoupled, 1457s, 4122 MiB): t_reinj=0.762, cos_r=0.9904, 2x2_int=-0.0046, switched=0/12, identical=11/12, key_hits=10/24.
+           - K=8 (probe_k8_decoupled, 1470s, 4119 MiB): t_reinj=0.752, cos_r=0.9911, 2x2_int=+0.0020, switched=0/12, identical=10/12, key_hits=11/24.
+           - Both arms fixed the translate_text <-> FRENCH_SWITCH collision (valid JSON output).
+Verdict:   FAIL — 8x slot capacity and bypassing the 256-d bottleneck still gave 0/12 key switches. Exact unseen snake_case
+           parameter spelling is a lexical copy task that compressed non-native h23 slots cannot solve at 0.5B.
+           Next: test lazy O(1) winning-tool native-token hydration (Fork 2) to establish the copy-head ceiling.
+
+## 2026-11-30  12f_v1_1_fixes  Fork 2 ceiling (unified_12f_v5_fork2, exploratory)
+Status:    EXPLICITLY EXPLORATORY / RETROSPECTIVE (not pre-registered before running; clean train with zero dev/test access, single held-out test eval).
+Question:  Keeping System 1 routing (L_tool_menu, L_steer_menu) and steering (L_steer_reinj) 100% continuous (0 text),
+           what ceiling does lazy O(1) winning-tool hydration (R_in(e_{m*}) + [PARAMS: ...]) reach on glaive_splits_aligned.json?
+Config:    experiments/12f_v1_1_fixes/train_12f_fork2.py --name unified_12f_v5_fork2 --steps 3000 (clean from p1_multi)
+           experiments/12f_v1_1_fixes/eval_12f_fork2_aligned.py (single held-out test eval; git 739c072)
+Metric:    (exploratory — not pre-registered) Held-out test routing (M=16/80), strict execution (200 unseen test:
+           valid JSON, exact key match, T<=C compliance, key F1), continuous steering, and 12-pair key-swap.
+Result:    Train: 7895.9s, 4523 MiB, 16.798M trainable, order_diff=0.0, family_disjoint=OK, T<=C=OK, b_opt=-3.04.
+           - Routing test M=16: pos_top1=99.28%, pos_fire_and_top1=38.73% (uncalibrated logit>0), del_tool_null=97.19%, notool_chat_null=100.0%, prose_null=100.0%.
+           - Routing test M=80: pos_top1=94.87%, pos_fire_and_top1=38.41%, del_tool_null=86.05%, notool_chat_null=100.0%, prose_null=100.0%.
+           - Execution test (n=200): valid_json=99.0%, exact_key_match=97.0%, T<=C=99.0%, key_prec=98.96%, key_rec=97.95%, key_f1=98.45%.
+           - 12-pair key-swap: switched=12/12, identical=0/12, key_hits=24/24, 2x2_int=+1.6843.
+           - Continuous steering: steer_menu_top1=99.17%, steer_menu_fire_top1=91.67%, steer_neutral_null=100.0%.
+Verdict:   PASS (exploratory ceiling established) — 97.0% exact key match / 98.45% F1 and 12/12 key-swap without hurting routing or continuous steering.
+           Next: calibrate firing threshold on dev; test zero-text Level 2 embedded parameter menus against this ceiling.
+
+## 2026-11-30  12f_v1_1_fixes  Level 2 embedded parameter menu probe (exploratory)
+Status:    EXPLICITLY EXPLORATORY / RETROSPECTIVE (not pre-registered before running; one-shot 200-row test slice, no tuning on test).
+Question:  Can a nested Level 2 parameter menu (scoring remaining keys + DONE via E_opt, deterministically emitting `"<key>": `,
+           and decoding only values via W_vocab) match Fork 2 with ZERO [PARAMS: ...] text in the prompt and 100% T<=C by construction?
+Config:    experiments/12f_v1_1_fixes/probe_level2_embedded_menu.py --steps 300
+           (warm-start: unified_12f_v5_fork2/model.pt; git 739c072)
+Metric:    (exploratory — not pre-registered) 12-pair key-swap and 200 unseen test execution (valid JSON, exact key, T<=C, key F1).
+Result:    997s, 5687 MiB.
+           - 12-pair key-swap: switched=12/12, identical=0/12, key_hits=24/24 (fixed convert_currency extra-key hallucination).
+           - Execution test (n=200): valid_json=96.5% (3.5% hit max_new_tokens=48 on long values), exact_key_match=88.0%,
+             T<=C=96.5% (100% of valid JSON), key_prec=99.45%, key_rec=92.56%, key_f1=95.88%.
+Verdict:   PROMISING (exploratory) — zero prompt text, 12/12 swap, 99.45% precision, and 100% T<=C on valid JSON in 300 steps.
+           Next (pre-register on dev first): raise max_new_tokens (48->128), train 3,000 steps from p1_multi, tune DONE calibration on dev.
+
+## 2026-11-30  12f_v1_1_fixes  Fork 1 native-subspace residual probe (exploratory)
+Status:    EXPLICITLY EXPLORATORY / RETROSPECTIVE (not pre-registered before running; one-shot 200-row test slice, no tuning on test).
+Question:  Does injecting R_in(e_{m*}) + [embed_tokens(param_ids) + gate * proj(h23_param)] into inputs_embeds match Fork 2?
+Config:    experiments/12f_v1_1_fixes/probe_fork1_native_residual.py --steps 300
+           (warm-start: unified_12f_v4_aligned/ckpt_resume.pt @1000; git 739c072)
+Metric:    (exploratory — not pre-registered) 12-pair key-swap, 200 unseen test execution, and mean res/emb RMS ratio.
+Result:    792s, 3811 MiB.
+           - 12-pair key-swap: switched=12/12, identical=0/12, key_hits=24/24, 2x2_int=+1.4419.
+           - Execution test (n=200): valid_json=96.0%, exact_key_match=89.5%, T<=C=91.0%, key_prec=96.73%, key_rec=98.46%, key_f1=97.59%.
+           - Diagnostic caveat: mean_res_to_emb_rms=0.0000 throughout (double-zero init on proj[3] and gate -> pure embed_tokens).
+Verdict:   INCONCLUSIVE for h23 residual (double-zero saddle point), CONFIRMED that native embed_tokens alone drives the 12/12 jump.
+           Next (if revisited, pre-register on dev): initialize gate=0.1 with proj[3]=0 so h23 receives gradient.

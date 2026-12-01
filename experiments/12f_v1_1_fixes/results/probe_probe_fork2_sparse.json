@@ -1,0 +1,120 @@
+{
+  "name": "probe_fork2_sparse",
+  "key_swap": {
+    "identical": "0/12",
+    "switched": "12/12",
+    "key_hits": "24/24",
+    "mean_2x2_int": 1.4709621260846062,
+    "details": [
+      {
+        "tool": "get_weather",
+        "kA": "city",
+        "kB": "location",
+        "int": 1.3408030134148605,
+        "switched": true,
+        "gA": "{\"city\": \"Oslo\"}",
+        "gB": "{\"location\": \"Oslo\"}"
+      },
+      {
+        "tool": "calculate_loan",
+        "kA": "principal",
+        "kB": "loan_amount",
+        "int": 1.288710366711956,
+        "switched": true,
+        "gA": "{\"principal\": 250000}",
+        "gB": "{\"loan_amount\": 250000}"
+      },
+      {
+        "tool": "convert_currency",
+        "kA": "amount",
+        "kB": "value",
+        "int": 1.9442942379850487,
+        "switched": true,
+        "gA": "{\"amount\": 150, \"from_currency\": \"USD\", \"to_currency\": \"EUR\"}",
+        "gB": "{\"value\": 150, \"from_currency\": \"USD\", \"to_currency\": \"EUR\"}"
+      },
+      {
+        "tool": "translate_text",
+        "kA": "text",
+        "kB": "content",
+        "int": 1.7055221063375372,
+        "switched": true,
+        "gA": "{\"text\": \"hello world\"}",
+        "gB": "{\"content\": \"hello world\"}"
+      },
+      {
+        "tool": "get_stock_price",
+        "kA": "ticker",
+        "kB": "symbol",
+        "int": 1.6158134670479436,
+        "switched": true,
+        "gA": "{\"ticker\": \"AAPL\"}",
+        "gB": "{\"symbol\": \"AAPL\"}"
+      },
+      {
+        "tool": "search_web",
+        "kA": "query",
+        "kB": "keyword",
+        "int": 1.3122525410600852,
+        "switched": true,
+        "gA": "{\"query\": \"quantum computing\"}",
+        "gB": "{\"keyword\": \"quantum computing\"}"
+      },
+      {
+        "tool": "send_email",
+        "kA": "recipient",
+        "kB": "to_address",
+        "int": 1.4229093592412194,
+        "switched": true,
+        "gA": "{\"recipient\": \"alice@example.com\"}",
+        "gB": "{\"to_address\": \"alice@example.com\"}"
+      },
+      {
+        "tool": "check_calendar",
+        "kA": "date",
+        "kB": "start_date",
+        "int": 0.6632063771861341,
+        "switched": true,
+        "gA": "{\"date\": \"2026-12-01\"}",
+        "gB": "{\"start_date\": \"2026-12-01\"}"
+      },
+      {
+        "tool": "search_flights",
+        "kA": "origin",
+        "kB": "departure_city",
+        "int": 1.3563806918651058,
+        "switched": true,
+        "gA": "{\"origin\": \"Montreal\"}",
+        "gB": "{\"departure_city\": \"Montreal\"}"
+      },
+      {
+        "tool": "play_music",
+        "kA": "artist",
+        "kB": "singer",
+        "int": 1.3010689775626278,
+        "switched": true,
+        "gA": "{\"artist\": \"Daft Punk\"}",
+        "gB": "{\"singer\": \"Daft Punk\"}"
+      },
+      {
+        "tool": "find_recipe",
+        "kA": "ingredient",
+        "kB": "main_item",
+        "int": 1.912495323230956,
+        "switched": true,
+        "gA": "{\"ingredient\": \"salmon\"}",
+        "gB": "{\"main_item\": \"salmon\"}"
+      },
+      {
+        "tool": "get_movie_info",
+        "kA": "title",
+        "kB": "film_name",
+        "int": 1.7880890513718022,
+        "switched": true,
+        "gA": "{\"title\": \"Dune\"}",
+        "gB": "{\"film_name\": \"Dune\"}"
+      }
+    ]
+  },
+  "seconds": 878.8
+}

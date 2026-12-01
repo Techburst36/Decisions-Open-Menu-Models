@@ -1,0 +1,258 @@
+{
+  "git": {
+    "git_sha": "739c072b2d0d49138e3018932f7c7539c93661fd",
+    "git_branch": "12f-v1.1-fixes",
+    "git_dirty": true
+  },
+  "ckpt": "experiments/12f_v1_1_fixes/runs/unified_12f_v3/model.pt",
+  "test_a_slices": {
+    "aligned": {
+      "n": 10,
+      "cos_rep_vs_row": {
+        "e_opt": 0.9972589612007141,
+        "R_in": 0.999422013759613
+      },
+      "nll": {
+        "rep": 0.1318632020395114,
+        "row": 0.12563031053901472,
+        "wrong": 0.11787475572399353,
+        "zero": 1.5394438943601685
+      },
+      "nll_deltas": {
+        "zero_minus_rep": 1.407580692320657,
+        "wrong_minus_rep": -0.013988446315517877,
+        "rep_minus_row": 0.00623289150049669,
+        "wrong_minus_row": -0.007755554815021187
+      },
+      "gen": {
+        "rep": {
+          "valid_json": 0.9,
+          "exact_keys": 0.7,
+          "key_f1": 0.8333333333333333,
+          "keys_in_C": 0.7,
+          "keys_in_R": 0.7
+        },
+        "row": {
+          "valid_json": 0.9,
+          "exact_keys": 0.7,
+          "key_f1": 0.8333333333333333,
+          "keys_in_C": 0.7,
+          "keys_in_R": 0.7
+        },
+        "wrong": {
+          "valid_json": 1.0,
+          "exact_keys": 0.6,
+          "key_f1": 0.7833333333333333,
+          "keys_in_C": 0.8,
+          "keys_in_R": 0.8
+        }
+      },
+      "identical_gen": {
+        "rep_eq_row": 1.0,
+        "rep_eq_wrong": 0.8
+      }
+    },
+    "misaligned": {
+      "n": 10,
+      "cos_rep_vs_row": {
+        "e_opt": 0.9959062933921814,
+        "R_in": 0.9992902874946594
+      },
+      "nll": {
+        "rep": 0.18896207958327063,
+        "row": 0.19015236774832772,
+        "wrong": 0.201966864165931,
+        "zero": 0.8371173074262691
+      },
+      "nll_deltas": {
+        "zero_minus_rep": 0.6481552278429985,
+        "wrong_minus_rep": 0.013004784582660356,
+        "rep_minus_row": -0.0011902881650570907,
+        "wrong_minus_row": 0.011814496417603265
+      },
+      "gen": {
+        "rep": {
+          "valid_json": 1.0,
+          "exact_keys": 0.4,
+          "key_f1": 0.5166666666666667,
+          "keys_in_C": 0.1,
+          "keys_in_R": 0.4
+        },
+        "row": {
+          "valid_json": 1.0,
+          "exact_keys": 0.4,
+          "key_f1": 0.5166666666666667,
+          "keys_in_C": 0.0,
+          "keys_in_R": 0.4
+        },
+        "wrong": {
+          "valid_json": 1.0,
+          "exact_keys": 0.4,
+          "key_f1": 0.5166666666666667,
+          "keys_in_C": 0.1,
+          "keys_in_R": 0.4
+        }
+      },
+      "identical_gen": {
+        "rep_eq_row": 0.9,
+        "rep_eq_wrong": 0.9
+      }
+    }
+  },
+  "test_b_key_swap": {
+    "n_pairs": 12,
+    "identical_pairs": "12/12",
+    "switched_pairs": "0/12",
+    "target_key_hits": "9/24",
+    "mean_cos_e": 0.9977235396703085,
+    "mean_cos_r": 0.9994359860817591,
+    "mean_interaction_nats": 0.0019089028309729552,
+    "pairs": [
+      {
+        "tool": "get_weather",
+        "kA": "city",
+        "kB": "location",
+        "cos_e": 0.9986333250999451,
+        "cos_r": 0.999764084815979,
+        "interaction_nats": -0.0014718948056579584,
+        "identical": true,
+        "switched": false,
+        "genA": "{\"location\": \"Oslo\"}",
+        "genB": "{\"location\": \"Oslo\"}"
+      },
+      {
+        "tool": "calculate_loan",
+        "kA": "principal",
+        "kB": "loan_amount",
+        "cos_e": 0.9945718050003052,
+        "cos_r": 0.9985346794128418,
+        "interaction_nats": -0.002466516554524921,
+        "identical": true,
+        "switched": false,
+        "genA": "{\"loan_amount\": 250000}",
+        "genB": "{\"loan_amount\": 250000}"
+      },
+      {
+        "tool": "convert_currency",
+        "kA": "amount",
+        "kB": "value",
+        "cos_e": 0.9997573494911194,
+        "cos_r": 0.9999426603317261,
+        "interaction_nats": 0.011645427071978576,
+        "identical": true,
+        "switched": false,
+        "genA": "{\"amount\": 150, \"from_currency\": \"USD\", \"to_currency\": \"EUR\"}",
+        "genB": "{\"amount\": 150, \"from_currency\": \"USD\", \"to_currency\": \"EUR\"}"
+      },
+      {
+        "tool": "translate_text",
+        "kA": "text",
+        "kB": "content",
+        "cos_e": 0.99945467710495,
+        "cos_r": 0.9998953342437744,
+        "interaction_nats": 0.005891146600581654,
+        "identical": true,
+        "switched": false,
+        "genA": "\"hello world\" -> \"Bonjour le monde.\"",
+        "genB": "\"hello world\" -> \"Bonjour le monde.\""
+      },
+      {
+        "tool": "get_stock_price",
+        "kA": "ticker",
+        "kB": "symbol",
+        "cos_e": 0.9991409182548523,
+        "cos_r": 0.9996671676635742,
+        "interaction_nats": 0.00044083854018378554,
+        "identical": true,
+        "switched": false,
+        "genA": "{\"symbol\": \"AAPL\"}",
+        "genB": "{\"symbol\": \"AAPL\"}"
+      },
+      {
+        "tool": "search_web",
+        "kA": "query",
+        "kB": "keyword",
+        "cos_e": 0.9993603229522705,
+        "cos_r": 0.9998419284820557,
+        "interaction_nats": 0.003633704855272868,
+        "identical": true,
+        "switched": false,
+        "genA": "{\"query\": \"quantum computing\"}",
+        "genB": "{\"query\": \"quantum computing\"}"
+      },
+      {
+        "tool": "send_email",
+        "kA": "recipient",
+        "kB": "to_address",
+        "cos_e": 0.9977130889892578,
+        "cos_r": 0.9992700815200806,
+        "interaction_nats": 0.006590551517368148,
+        "identical": true,
+        "switched": false,
+        "genA": "{\"to\": \"alice@example.com\"}",
+        "genB": "{\"to\": \"alice@example.com\"}"
+      },
+      {
+        "tool": "check_calendar",
+        "kA": "date",
+        "kB": "start_date",
+        "cos_e": 0.9932637214660645,
+        "cos_r": 0.9979720711708069,
+        "interaction_nats": 0.000966549676009211,
+        "identical": true,
+        "switched": false,
+        "genA": "{\"date\": \"2026-12-01\"}",
+        "genB": "{\"date\": \"2026-12-01\"}"
+      },
+      {
+        "tool": "search_flights",
+        "kA": "origin",
+        "kB": "departure_city",
+        "cos_e": 0.9969552755355835,
+        "cos_r": 0.9993916749954224,
+        "interaction_nats": 0.0007257058682127726,
+        "identical": true,
+        "switched": false,
+        "genA": "{\"origin\": \"Montreal\"}",
+        "genB": "{\"origin\": \"Montreal\"}"
+      },
+      {
+        "tool": "play_music",
+        "kA": "artist",
+        "kB": "singer",
+        "cos_e": 0.9989349842071533,
+        "cos_r": 0.9997785687446594,
+        "interaction_nats": 0.0007496768624241645,
+        "identical": true,
+        "switched": false,
+        "genA": "{\"artist\": \"Daft Punk\"}",
+        "genB": "{\"artist\": \"Daft Punk\"}"
+      },
+      {
+        "tool": "find_recipe",
+        "kA": "ingredient",
+        "kB": "main_item",
+        "cos_e": 0.9971765875816345,
+        "cos_r": 0.9995781779289246,
+        "interaction_nats": -0.005363790085379128,
+        "identical": true,
+        "switched": false,
+        "genA": "{\"query\": \"salmon\"}",
+        "genB": "{\"query\": \"salmon\"}"
+      },
+      {
+        "tool": "get_movie_info",
+        "kA": "title",
+        "kB": "film_name",
+        "cos_e": 0.9977204203605652,
+        "cos_r": 0.9995954036712646,
+        "interaction_nats": 0.0015654344252062913,
+        "identical": true,
+        "switched": false,
+        "genA": "{\"title\": \"Dune\"}",
+        "genB": "{\"title\": \"Dune\"}"
+      }
+    ]
+  },
+  "seconds": 49.6
+}

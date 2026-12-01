@@ -1,0 +1,109 @@
+{
+  "ckpt": "experiments/12f_v1_1_fixes/runs/unified_12f_v5_fork2/model.pt",
+  "routing_test": {
+    "M=16": {
+      "pos_top1": 0.9928,
+      "pos_fire_and_top1": 0.3873,
+      "del_tool_null": 0.9719,
+      "notool_chat_null": 1.0,
+      "prose_null": 1.0
+    },
+    "M=80": {
+      "pos_top1": 0.9487,
+      "pos_fire_and_top1": 0.3841,
+      "del_tool_null": 0.8605,
+      "notool_chat_null": 1.0,
+      "prose_null": 1.0
+    }
+  },
+  "execution_test": {
+    "n_eval": 200,
+    "valid_json": 0.99,
+    "exact_key_match": 0.97,
+    "schema_compliant_T_sub_C": 0.99,
+    "key_precision": 0.9896,
+    "key_recall": 0.9795,
+    "key_f1": 0.9845
+  },
+  "steering_test": {
+    "steer_menu_top1": 0.9917,
+    "steer_menu_fire_top1": 0.9167,
+    "steer_neutral_null": 1.0
+  },
+  "key_swap_12": {
+    "identical": "0/12",
+    "switched": "12/12",
+    "key_hits": "24/24",
+    "mean_2x2_int": 1.6843477439774677
+  },
+  "seconds": 506.7,
+  "samples": [
+    {
+      "tool": "generate_username",
+      "schema": [
+        "include_numbers",
+        "length"
+      ],
+      "gold": "{\"length\": 10, \"include_numbers\": true}",
+      "pred": "{\"length\": 10, \"include_numbers\": true}"
+    },
+    {
+      "tool": "calculate_distance",
+      "schema": [
+        "destination",
+        "origin"
+      ],
+      "gold": "{\"origin\": \"New York\", \"destination\": \"Los Angeles\"}",
+      "pred": "{\"origin\": \"New York\", \"destination\": \"Los Angeles\"}"
+    },
+    {
+      "tool": "play_sound",
+      "schema": [
+        "sound_name"
+      ],
+      "gold": "{\"sound_name\": \"soothing_music\"}",
+      "pred": "{\"sound_name\": \"soothing\"}"
+    },
+    {
+      "tool": "parse_email",
+      "schema": [
+        "email_content"
+      ],
+      "gold": "{\"email_content\": \"Dear Sir/Madam, We are pleased to inform you that your application for the position of Software Engineer has been shortlisted. Kindly confirm your availability for an interview on 15th March at 10:00 AM. Regards, HR Team\"}",
+      "pred": "{\"email_content\": \"Dear Sir/Madam, We are pleased to inform you that your application for the position of Software Engineer has been shortlisted. Kindly confirm your availability for an interview on 15th March at 10:00 AM. Regards, HR Team\"}"
+    },
+    {
+      "tool": "get_random_number",
+      "schema": [
+        "max",
+        "min"
+      ],
+      "gold": "{\"min\": 1, \"max\": 100}",
+      "pred": "{\"min\": 1, \"max\": 100}"
+    },
+    {
+      "tool": "generate_random_quote",
+      "schema": [],
+      "gold": "{}",
+      "pred": "{}"
+    },
+    {
+      "tool": "calculate_distance",
+      "schema": [
+        "point1",
+        "point2"
+      ],
+      "gold": "{\"point1\": {\"x\": 3, \"y\": 4}, \"point2\": {\"x\": 7, \"y\": 1}}",
+      "pred": "{\"point1\": (3, 4), \"point2\": (7, 1)}"
+    },
+    {
+      "tool": "calculate_route",
+      "schema": [
+        "destination",
+        "origin"
+      ],
+      "gold": "{\"origin\": \"New York\", \"destination\": \"Los Angeles\"}",
+      "pred": "{\"origin\": \"New York\", \"destination\": \"Los Angeles\"}"
+    }
+  ]
+}
