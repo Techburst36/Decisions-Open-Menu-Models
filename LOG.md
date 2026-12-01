@@ -2840,3 +2840,20 @@ Verdict:   M16 PASS (all 4 thresholds cleared: 97.27%/85.57%/100.0%/99.50%); M80
            Mixed seen/unseen M=16 held 98.16% Top-1 / 96.23% fire+top1 (-1.1 pp vs pure unseen).
            Takeaway: a single M=16 dev scalar solves M=16 autonomous firing and resists seen-tool distractors, but fails at M=80
            because max_j logit_j rises with menu size M — confirming Reviewer Sec 4 (large-M abstention needs a tau(M) or margin gate).
+
+## (pre-registered)  12f_v1_1_fixes  full M1/M3/M4 + reviewer Sec 2/3/5 audit on unified_12f_v5_fork2 (2026-12-01)
+Question:  Does unified_12f_v5_fork2 (trained with aligned interfaces, variable-M routing, cued_reinj_prob=0.50, and
+           Fork 2 lazy winning-tool hydration) preserve M1 zero-tax LM calibration and M3 silent steering, fix Reviewer
+           Sec 5 suffix-cue steering, hold A/A-prime paraphrase invariance, and close the 12e M4 autonomous gap (>=80%
+           vs P-LoRA 81.0%) under frozen dev-only thresholds?
+Config:    experiments/12f_v1_1_fixes/eval_12f_v5_full_audit.py --ckpt experiments/12f_v1_1_fixes/runs/unified_12f_v5_fork2/model.pt
+           (frozen dev tau_tool*=-4.40 from 596a033; tau_steer* fit on dev only; clean-git gate enforced)
+Metric:    - M1 PASS: WT103 & TinyStories norm NLL <= 1.02x P1_multi (2.7752 / 1.6117), E[sum p] in [0.95, 1.05],
+             WT103 Uniform drift <= 2.0 pp, Hard-Ban AUROC >= 0.95 on WT103 & TinyStories.
+           - M3 PASS: 6x6 neutral diag >= 90.0%, off-diag <= 5.0%, max control <= 5.0%, post-R_in E[sum p] in [0.90, 1.10].
+           - M3 Suffix-Cue PASS: NUMBERED_STEPS suffix+vector >= 4/6 AND 3-mode suffix+vector total >= 15/18.
+           - M4 PASS: Autonomous 300-turn joint success >= 80.0% (strict JSON + T<=C on tool_pos), with tool_pos >= 80.0%,
+             null_all >= 80.0%, steer_cued >= 85.0%, and order_diff == 0.0.
+           - Paraphrase PASS: A vs B key-swap == 12/12 AND A vs A-prime exact key-set match >= 11/12.
+Result:
+Verdict:
