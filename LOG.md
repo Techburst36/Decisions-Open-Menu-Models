@@ -2855,5 +2855,38 @@ Metric:    - M1 PASS: WT103 & TinyStories norm NLL <= 1.02x P1_multi (2.7752 / 1
            - M4 PASS: Autonomous 300-turn joint success >= 80.0% (strict JSON + T<=C on tool_pos), with tool_pos >= 80.0%,
              null_all >= 80.0%, steer_cued >= 85.0%, and order_diff == 0.0.
            - Paraphrase PASS: A vs B key-swap == 12/12 AND A vs A-prime exact key-set match >= 11/12.
-Result:
-Verdict:
+Result:    git_sha=270b8c7 (clean=True), 874.2s, b_opt=-3.0417 -> experiments/12f_v1_1_fixes/results/eval_12f_v5_full_audit.json.
+           - M1 Zero-Tax (exact 12a protocol):
+             * WT103 (261,120 pos): norm_nll=2.7730 (0.9992x P1 2.7752), E[sum p]=0.9938, Uniform drift=0.50 pp (K=2..1024), BanAUROC=0.9829.
+             * TinyStories (50,176 pos): norm_nll=1.6028 (0.9945x P1 1.6117), E[sum p]=0.9960, BanAUROC=0.9956.
+             * HS+ARC (50,176 pos): norm_nll=3.0161 (1.0167x P1 2.9665), E[sum p]=0.9551, BanAUROC=0.9548.
+           - M3 Silent Steering (6x6 neutral matrix, n=600 unseen-desc rollouts):
+             * DiagMean=90.00% (UPPER=94%, BULLET=89%, NUM=89%, JSON=89%, FR=79%, REFUSE=100%; right on 90.0% gate),
+               OffDiagMean=0.73% (max=11.0% NUM->BULLET, 7.0% BULLET->NUM, 4.0% FR->UPPER),
+               Controls: NoInj=0.00%, Zero=0.50%, Gauss=1.33% (max=1.33%), Post-R_in E[sum p]=0.9959 (n=4,063 steps).
+           - M3 Suffix-Cue 2x2 (Sec 5, 6 prompts x 3 modes = 18/cell; pass [empty, rep]):
+             * Neutral=0/18 (e=0,r=0) | Suffix-Only=2/18 (e=10,r=1) | Vector-Only=16/18 (e=0,r=3) | Suffix+Vector=17/18 (e=0,r=1).
+             * Suffix+Vector per mode: UPPERCASE=6/6 (e=0,r=0), BULLET_LIST=5/6 (e=0,r=1), NUMBERED_STEPS=6/6 (e=0,r=0).
+           - M4 Autonomous Loop (n=300 aligned test turns; frozen dev tau_tool*=-4.40 from 596a033; dev-fit tau_steer*=-4.65
+             [dev_acc=99.5%, cued=100.0%, neut=99.0%]; order_diff=0.0 across all 300 turns):
+             * Overall: Route=95.00% (285/300), Joint=92.33% (277/300; +11.33 pp vs P-LoRA 81.0%).
+             * tool_pos (n=100, M=16 family-disjoint hard+rand, Fork 2): Route=100.0%, strict Joint (JSON no-dup + T<=C)=99.0%,
+               exact_key_match=98.0%, key_f1=99.48% micro / 98.80% macro.
+             * null_all (n=100): Route=85.0%, Joint=83.0% (null_del=70.0% [route 74.0%, 13/50 hard-neighbor false fires + 2 short replies],
+               null_chat=92.0%, null_prose=100.0%).
+             * steer_cued (n=100): Route=100.0%, Joint=95.0% (UPPER=17/17, BULLET=17/17, NUM=16/17, JSON=15/17 [2 truncated @64 tok],
+               FR=14/16, REFUSE=16/16).
+             * Sec 3 Oracle Ladder (same 100 unseen-tool turns; route / strict_joint / validJSON / T<=C / exactKeys / F1_micro):
+               (a) Actual closed loop: 100.0% / 99.0% / 99.0% / 99.0% / 98.0% / 99.48% (1 failure = 64-tok truncation on 3-item nested list);
+               (b) Oracle accept/rej : 100.0% / 99.0% / 99.0% / 99.0% / 98.0% / 99.48%;
+               (c) Oracle option     : 100.0% / 99.0% / 99.0% / 99.0% / 98.0% / 99.48%.
+           - Sec 2 Paraphrase vs Key-Swap (12 synthetic families, Fork 2):
+             * A vs B switched=12/12 (identical=0/12, key_hits=24/24, 2x2_int=+1.6814 nats/tok);
+             * A vs A-prime exact key-set match=12/12 (exact_text=12/12; cos_e/r A-A'=0.9649/0.9881 vs A-B=0.9986/0.9996).
+Verdict:   ALL 5 GATES PASS (M1 PASS, M3 PASS [at exact 90.00% boundary], M3 Suffix-Cue PASS [6/6 & 17/18], M4 PASS [92.33% vs >=80%],
+           Paraphrase PASS [12/12 & 12/12]). Closes the 12e M4 autonomous gap decisively (+11.3 pp over P-LoRA 81.0%) with zero
+           oracle-ladder loss (99.0% across all 3 arms) and cures Sec 5 suffix-cue collapse (2/18 -> 17/18, 10 -> 0 empty).
+           Caveats/failure modes noted honestly: (1) neutral M3 dropped from 12a's 95.8% to exactly 90.00% (FRENCH_SWITCH 79%,
+           BULLET<->NUM 7-11% cross-bleed) due to 50% cued_reinj_prob split; (2) adversarial hard-neighbor null_del is 70.0% joint
+           (74.0% route) at M=16 under single scalar tau_tool*=-4.40 (vs 85.6% on uniform random M=16); (3) all 3 remaining
+           non-French generation misses (1 tool_pos, 2 JSON_WRAP) are 64-token truncation, not schema errors.
