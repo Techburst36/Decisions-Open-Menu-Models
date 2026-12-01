@@ -2970,3 +2970,37 @@ Verdict:   1/3 STRICT PRE-REGISTERED GATES PASS (Sec 4 FAIL, Sec 6 PASS, Sec 8 F
               3.37x faster). Root cause: unmerged eager FP32->BF16 DualLoRALinear casting across 168 projections pins EVERY single
               Batch-1 forward pass (1 tok, 10 tok, or 56 tok) to a flat ~103ms dispatch floor (also driving 102.7ms/tok decode).
               Next engineering fix (untested, separate pre-reg): merge ctx-LoRA weights into base BF16 linears at inference time.
+
+## (pre-registered)  12f_v1_1_fixes  12f_v5_merged_ctx_latency: FP32-fused ctx-LoRA inference merge parity & Batch-1 RTX 3080 latency (2026-12-01)
+Question:  On frozen unified_12f_v5_fork2 (eval-only, zero retraining, pure eager BF16 PyTorch — NO torch.compile, NO Triton),
+           does exact FP32-then-BF16 fusion of ctx-LoRA weights into plain nn.Linear projections (with strict E_opt isolation:
+           uncontaminated frozen base layers 0..17 + FP32-fused opt-LoRA layers 18..23) eliminate the ~103 ms/pass eager
+           DualLoRALinear dispatch floor from Audit 3 (bcca555 / dc97ab6) while preserving strict numerical and 200-turn
+           end-to-end quality parity?
+Config:    experiments/12f_v1_1_fixes/eval_12f_v5_merged_ctx_latency.py --ckpt experiments/12f_v1_1_fixes/runs/unified_12f_v5_fork2/model.pt
+           (eval-only; clean-git gate enforced; pure eager BF16; FP32-then-BF16 merge W_merged=(W_base^fp32 + (alpha/r)*B^fp32@A^fp32).bf16;
+           isolated FusedOptEncoder + pure MergedCtxServer with zero DualLoRALinear modules; exact Audit 3 50 warmup + 200 timed Batch-1
+           turns [seed=2026, M=16 & M=80, max_new_tokens=128]; serving-only vs dual-resident peak VRAM; bonus n=30 Turn-2 KV replay timing)
+Prediction: Parity should clear easily at cos >= 0.99995 with 32/32 exact Top-1 and first-token match; removing the 168-projection
+           Python DualLoRALinear dispatch floor should drop Stage 2 and Stage 3 from ~103-108 ms down to ~15-25 ms each (~30-50 ms
+           combined, ~7-10x faster than 12e H2 P-LoRA's 348.6 ms decision step), drop decode from 102.7 ms/tok to ~12-18 ms/tok,
+           and cut Turn-2 compact_replay state-update from ~120 ms to ~15-25 ms.
+Metric:    - Gate 1 — Parity PASS:
+             * E_opt isolation (n=80 held-out test default interfaces, opt-fused vs unmerged DualLoRALinear): mean cosine >= 0.9999
+               (min >= 0.9995), plus max |diff|.
+             * Context trunk parity (n=32 aligned test prompts, warm prefill + Fork 2 hydration): q_t mean cosine >= 0.9999 (both
+               Stage 2 prefill and Stage 3 post-hydration), S2 vocab logit mean cosine >= 0.9999, M=16 option menu score
+               max |s_merged - s_unmerged| <= 0.05, Top-1 menu agreement == 32/32, and greedy first-token agreement after Fork 2
+               hydration == 32/32.
+             * 200-turn end-to-end quality (M=16 and M=80, exact same seed/turns as Audit 3 bcca555, max_new_tokens=128): every
+               metric (Top-1, Valid JSON no-dup, T <= C, Exact Key Match) stays within <= 0.5 pp of unmerged bcca555
+               (M=16: 99.5%/99.0%/98.5%/96.5%; M=80: 96.5%/98.5%/95.5%/93.5%).
+           - Gate 2 — Sec 8 Merged Latency PASS (Pure Eager BF16, No torch.compile):
+             * Warm Batch-1 Decision + Fork 2 Hydration (Stage 2 + Stage 3) at M=16: <= 60.0 ms mean (was 211.86 ms unmerged).
+             * Warm Batch-1 Decision + Fork 2 Hydration (Stage 2 + Stage 3) at M=80: <= 65.0 ms mean (was 217.69 ms unmerged).
+             * Greedy JSON Decode (Stage 4a): <= 25.0 ms/tok mean (>= 4.0x speedup over unmerged 102.7 ms/tok).
+             * Warm Full End-to-End Turn (Stage 2 + 3 + 4) at M=16: <= 600.0 ms mean (down from 2,317.5 ms).
+           - Descriptive Bonus Diagnostic (no pass/fail): Merged Turn-2 KV-cache replay speed (n=30 steering episodes from Audit 2)
+             for compact_replay and gap_replay vs unmerged 118.6-120.6 ms/turn, confirming 0 empty-<EOS> / mode-bleed regression.
+Result:
+Verdict:
