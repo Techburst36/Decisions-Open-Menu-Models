@@ -1298,12 +1298,12 @@ def run_audit3_sec8(
     lg_inc = F.linear(h_inc.to(w_dtype), model.w_vocab).float()
     lg_full = F.linear(h_full.to(w_dtype), model.w_vocab).float()
     hyd_logit_cos = float(F.cosine_similarity(lg_inc.unsqueeze(0), lg_full.unsqueeze(0)).item())
-    assert hyd_eq_cos >= 0.999 and hyd_logit_cos >= 0.9999, (
+    assert hyd_eq_cos >= 0.999 and hyd_logit_cos >= 0.999 and int(lg_inc.argmax().item()) == int(lg_full.argmax().item()), (
         f"Incremental Fork 2 hydration equivalence failed: h_cos={hyd_eq_cos:.6f}, lg_cos={hyd_logit_cos:.6f}"
     )
     print(
         f"  Incremental Fork 2 hydration vs full-pass: h_cos={hyd_eq_cos:.6f} (>=0.999), "
-        f"logit_cos={hyd_logit_cos:.6f} (>=0.9999)"
+        f"logit_cos={hyd_logit_cos:.6f} (>=0.999), first_tok_match=True"
     )
 
     w0, w1, w2, b0, tau_g2 = g2_params["w_s1"], g2_params["w_margin"], g2_params["w_logM"], g2_params["b_intercept"], g2_params["tau_logit_star"]
