@@ -2829,5 +2829,14 @@ Metric:    - M16 PASS: on held-out test (M=16) with frozen dev tau_logit*, pos_f
              del_tool_null >= 70.0%.
            - Mixed Seen/Unseen M=16 (descriptive): report unseen pos_top1 and pos_fire_and_top1 drop when 50% of
              distractors are seen train tools.
-Result:
-Verdict:
+Result:    git_sha=596a033, 25.2s, b_opt=-3.0417. Dev fit (M=16): tau_logit*=-4.40 (dev bal_pos_del=92.51%,
+           pos_fire_and_top1=94.89%, del_tool_null=90.14%, notool_chat_null=98.5%, prose_null=100.0%).
+           - Test M=16 raw (tau=0.0):  pos_top1=99.28%, pos_fire_and_top1=38.73%, del_tool_null=97.19%, chat=100.0%, prose=100.0%.
+           - Test M=16 cal (tau=-4.4): pos_top1=99.28%, pos_fire_and_top1=97.27%, del_tool_null=85.57%, chat=100.0%, prose=99.50% (bal=91.42%).
+           - Test M=80 cal (tau=-4.4): pos_top1=94.87%, pos_fire_and_top1=93.10%, del_tool_null=50.92%, chat=94.50%, prose=97.50% (bal=72.01%).
+           - Test M=16 mixed seen/unseen (50% train distractors, tau=-4.4): pos_top1=98.16% (-1.12 pp), pos_fire_and_top1=96.23% (-1.04 pp),
+             del_tool_null=87.73%, chat=98.50%, prose=99.00% (bal=91.98%).
+Verdict:   M16 PASS (all 4 thresholds cleared: 97.27%/85.57%/100.0%/99.50%); M80 FAIL (del_tool_null 50.92% < 70.0%).
+           Mixed seen/unseen M=16 held 98.16% Top-1 / 96.23% fire+top1 (-1.1 pp vs pure unseen).
+           Takeaway: a single M=16 dev scalar solves M=16 autonomous firing and resists seen-tool distractors, but fails at M=80
+           because max_j logit_j rises with menu size M — confirming Reviewer Sec 4 (large-M abstention needs a tau(M) or margin gate).

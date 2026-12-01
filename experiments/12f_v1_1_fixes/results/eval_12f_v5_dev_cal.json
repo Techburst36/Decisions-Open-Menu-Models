@@ -1,0 +1,53 @@
+{
+  "git_sha": "596a033",
+  "ckpt": "experiments/12f_v1_1_fixes/runs/unified_12f_v5_fork2/model.pt",
+  "b_opt": -3.0417,
+  "dev_fit": {
+    "tau_logit_star": -4.4,
+    "dev_M16": {
+      "pos_top1": 0.9798,
+      "pos_fire_and_top1": 0.9489,
+      "del_tool_null": 0.9014,
+      "notool_chat_null": 0.985,
+      "prose_null": 1.0,
+      "bal_pos_del": 0.9251
+    }
+  },
+  "test_M16_raw_tau0": {
+    "pos_top1": 0.9928,
+    "pos_fire_and_top1": 0.3873,
+    "del_tool_null": 0.9719,
+    "notool_chat_null": 1.0,
+    "prose_null": 1.0,
+    "bal_pos_del": 0.6796
+  },
+  "test_M16_cal": {
+    "pos_top1": 0.9928,
+    "pos_fire_and_top1": 0.9727,
+    "del_tool_null": 0.8557,
+    "notool_chat_null": 1.0,
+    "prose_null": 0.995,
+    "bal_pos_del": 0.9142
+  },
+  "test_M80_cal": {
+    "pos_top1": 0.9487,
+    "pos_fire_and_top1": 0.931,
+    "del_tool_null": 0.5092,
+    "notool_chat_null": 0.945,
+    "prose_null": 0.975,
+    "bal_pos_del": 0.7201
+  },
+  "test_M16_mixed_seen_unseen_cal": {
+    "pos_top1": 0.9816,
+    "pos_fire_and_top1": 0.9623,
+    "del_tool_null": 0.8773,
+    "notool_chat_null": 0.985,
+    "prose_null": 0.99,
+    "bal_pos_del": 0.9198
+  },
+  "verdict": {
+    "M16_pass": true,
+    "M80_pass": false
+  },
+  "seconds": 25.2
+}
