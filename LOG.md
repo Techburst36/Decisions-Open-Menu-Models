@@ -3088,5 +3088,54 @@ Metric:    - Gate 1 — M1 Zero-Tax LM Guardrail: WT103 (261,120 pos) & TinyStor
            - v1.1 Architectural Selection Rule: Promote v6_level2 to co-headline pure-zero-text OMM v1.1 (with v5_fork2 retained
              as single-pass hybrid) iff ALL 4 gates PASS AND M4 joint >= 90.0% AND exact_key_match >= 92.0%; else retain v5_fork2
              as sole v1.1 headline.
-Result:
-Verdict:
+Result:    prereg=2540da3 (clean=True on both train & eval); train=9,054.2s (2.51h, 3.02s/step, peak VRAM 4,518 MiB);
+           eval=1,421.1s -> experiments/12f_v1_1_fixes/results/eval_12f_v6_level2.json.
+           - Dev-Only Calibration (zero test access):
+             * tau_tool*=-3.80 (b_opt=-2.8901; dev M16 bal=91.94%, fire+top1=92.5%, del=91.4%, chat=99.0%, prose=100.0%).
+             * tau_steer*=-0.30 (dev acc=100.0%, opt interval [-1.55, +0.95], midpoint tie-break).
+             * delta_done*=-1.45 (dev n=200 exact: 96.0% @0.0 -> 97.5% @-1.45, F1=99.16%; 10/10 sim==direct verified).
+           - Gate 1 — M1 Zero-Tax LM Guardrail: [PASS]
+             * WT103 (261,120 pos): norm_nll=2.7735 (0.9994x P1), E[sum p]=0.9931, Uniform drift=0.51 pp, BanAUROC=0.9823.
+             * TinyStories (50,176 pos): norm_nll=1.6034 (0.9948x P1), E[sum p]=0.9956, BanAUROC=0.9956.
+             * HS+ARC (50,176 pos): norm_nll=3.0054 (1.0131x P1), E[sum p]=0.9492, BanAUROC=0.9580.
+           - Gate 2 — M3 Neutral Silent Steering + Sec 5 Suffix-Cue 2x2: [PASS — +5.17 pp over v5_fork2!]
+             * 6x6 Neutral (n=600): DiagMean=95.17% (UPPER=96%, BULLET=97%, NUM=99%, JSON=90%, FR=89%, REFUSE=100%),
+               OffDiag=0.10%, MaxCtrl=1.00%, Post-R_in E[sum p]=0.9961.
+             * Sec 5 Suffix-Cue 2x2: NUMBERED_STEPS=6/6, 3-mode Suffix+Vector Total=18/18 (100.0%).
+           - Gate 3 — M4 Autonomous Loop (n=300, 0.0 prompt schema tokens, max_new_tokens=128) + Sec 3 Oracle Ladder: [FAIL]
+             * Menu permutation order_diff: L1=0.0, L2=0.0 (BOTH == 0.0).
+             * Overall (n=300): Route=88.00%, Joint=86.33% (>=85% PASS; +5.33 pp over P-LoRA 81.0%, vs v5_fork2 92.33%).
+               - tool_pos (n=100): Route=93.0%, Joint=91.0% (>=90% PASS), valid=91.0% (FAIL <97%), T<=C/valid=100.0% (PASS),
+                 exact=91.0% (>=90% PASS), recall=91.15% (FAIL <95%), F1_micro=95.37% (FAIL <96%).
+               - null_all (n=100): Route=87.0%, Joint=86.0% (>=80% PASS; del=72.0%, chat=100.0%, prose=100.0%).
+               - steer_cued (n=100): Route=84.0%, Joint=82.0% (FAIL <90%; UPPER=17/17, BULLET=17/17, JSON=17/17, REFUSE=16/16,
+                 FR=13/16, NUMBERED_STEPS=2/17 — 15/17 unseen-cue abstentions under dev midpoint tau_steer*=-0.30).
+             * Sec 3 Oracle Ladder (same 100 unseen-tool turns; route / joint / valid / T<=C-over-valid / exact / recall / F1):
+               - (a) Actual closed loop : 93.0 / 91.0 / 91.0 / 100.0 / 91.0 / 91.1 / 95.4% (err: 7 abstain, 0 wrong_tool, 0 premature_DONE, 0 extra_key, 2 malformed_val, 0 trunc).
+               - (b) Oracle accept/rej  : 100.0 / 98.0 / 98.0 / 100.0 / 98.0 / 96.9 / 98.4% (err: 0 abstain, 0 wrong_tool, 0 premature_DONE, 0 extra_key, 2 malformed_val, 0 trunc).
+               - (c) Oracle option      : 100.0 / 98.0 / 98.0 / 100.0 / 98.0 / 96.9 / 98.4% (0.0 pp oracle-option gap!).
+           - Gate 4 — Sec 2 Paraphrase vs Key-Swap (12 families, Level 2 ZERO prompt text): [PASS — PERFECT]
+             * A vs B switched=12/12 (key_hits=24/24, identical=0/12); A vs A' exact key-set=12/12 (exact_text=12/12).
+           - Descriptive 1 — Sec 4 Routing & G2 Gate:
+             * Static tau*=-3.80 (top1/fire+top1/del/chat/prose): M16 Unif=98.8/89.5/88.4/99.0/100.0% (bal=88.9%);
+               M80 Unif=95.8/87.6/55.1/95.5/99.0% (bal=71.3%); Mixed16=98.1/88.8/89.7/98.5/100.0% (bal=89.2%).
+             * Dev-fit G2 (w=[+0.892, +0.126, -0.304], tau=+0.450): M16 Unif bal=88.2%, M80 Unif bal=74.0% (del=67.4%),
+               Adv M16 bal=74.4% (vs G0 72.8%).
+           - Descriptive 2 — Sec 8 Merged-ctx Batch-1 RTX 3080 Latency (n=100 timed M=16 turns, 0.0 schema tokens):
+             * Stage 2 warm prefill+L1=54.58ms (p50 53.01; 6.39x P-LoRA) | Stage 3a L2 init+menu+key prefills=242.73ms (2.04 hops) |
+               Stage 3b L2 value decode=740.74ms (13.99 val tok, 52.95ms/tok) | Stage 4b val=0.058ms |
+               Warm E2E=1,038.10ms (p50 904.21ms; 1.07x v5_fork2's 967.72ms!) | Q(100): top1=99%, valid=97%, T<=C=96%, exact=92%.
+               (Note: logged peak VRAM 2,008.2 MiB reflects caller's unmerged `model` ref still alive during Sec 8; serving-only
+               MergedCtxServer footprint matches Work Order 3A's ~995 MiB.)
+Verdict:   3/4 STRICT PRE-REGISTERED GATES PASS (Gate 1 PASS, Gate 2 PASS, Gate 3 FAIL, Gate 4 PASS).
+           ARCHITECTURAL SELECTION (strict rule): RETAIN unified_12f_v5_fork2 as sole OMM v1.1 headline.
+           Crucial scientific diagnosis for v2: Level 2 Embedded Menus itself succeeded completely — matching v5_fork2's 98.0%
+           exact key match on all 100 unseen tools when fired (arms b/c: 98.0% valid/exact, 100.0% T<=C/valid, 96.9% recall,
+           98.4% F1, 0 premature-DONE errors, 0 extra-key errors, 0 truncations, 0 wrong tools, 0.0 prompt schema tokens,
+           12/12 swap & paraphrase, +5.17 pp stronger neutral M3 steering [95.17%] & 18/18 Sec 5 suffix-cue, at only 1.07x
+           v5_fork2's merged E2E latency). Every Gate 3 miss came solely from Level-1 scalar threshold calibration on dev:
+           (1) dev midpoint tau_steer*=-0.30 (overfit to 1 dev cue/mode) caused 15/17 NUMBERED_STEPS unseen-cue abstentions
+           (-5.0 pp overall M4, pulling steer_cued to 82.0%); (2) dev tau_tool*=-3.80 abstained on 7/100 present tools (trading
+           present recall for +3.0 pp higher null_all=86.0%), pulling arm (a) valid/recall/F1 below 97/95/96%. Fixing v2
+           requires multi-cue dev calibration / lower-margin tau_steer selection and recall-protected tau_tool calibration, NOT
+           changes to the Level 2 Embedded Menu mechanism itself.
