@@ -3401,5 +3401,36 @@ Metric:    Pre-registered 6-Gate Pass/Fail Suite (`max_new_tokens=128`, `residen
            - Gate 6 (Nested/Typed Level-2 & Mock-Executor Grading, n=60 unseen typed/nested tools):
              * Arm-(a) closed loop: strict no-dup valid JSON >= 92.0%, T<=C/valid == 100.0%, exact key match >= 90.0%, strict JSON value-type match >= 88.0%, deterministic mock-executor exact pass >= 85.0% (report per-category breakdown).
            - Descriptive Bonus Diagnostics (no pass/fail): (1) Sec 4 Routing & G2; (2) 2-second `b(q_t)` ridge recalibration on `fp8_e4m3` (WT103 & TS E[sum p] in `[0.97, 1.03]`); (3) Merged-`ctx` serving-only peak VRAM & Batch-1 timing (M=16).
-Result:    
-Verdict:   
+Result:    [base_sha=a0201af, prereg_sha=41f133e, eval_sha=70788dc (two pure runtime fixes: 0a4a4e8 Sec 2 KEY_SWAP_PAIRS tuple unpacking & 70788dc Gate 3 BF16 1-ULP tie guard keeping cos>=0.9999; zero calibration/threshold changes), train_time=12,685.6s (3.96s/step, peak VRAM 7,119 MiB), eval_time=2,941.5s, results=experiments/13c_v2_agentic_loop/results/eval_13c_v2_agentic_loop.json]
+           - Unified Dev Calibration (ZERO test access):
+             * `tau_tool* = -3.35` (`b_opt=-5.01`, fallback_max_t1_pos_then_unified_bal, unified_bal=70.4%; dev states: t1_pos=72.9%, t1_del=89.8%, t1_chat=97.0%, t1_prose=95.0%, 1hop_r1_null=100.0%, 2hop_r1_fire=20.4%, clar_comp=35.4%, clar_miss_null=83.3%, clar_t2=62.5%; dev logit means: t1_pos=-1.44, t1_del=-7.59, 1hop_r1=-9.22, 2hop_r1=-2.02, clar_comp=-5.78, clar_miss=-8.51, clar_t2=-2.61).
+             * `tau_steer* = -1.60` (dev bal=100.0%, min_per_mode_fire=100.0% across all 6 modes).
+             * `delta_done* = +0.00` (dev200 exact_key_match=98.5%, key_F1=99.68%).
+           - Gate 1 (M1 Zero-Tax LM Guardrail): PASS (7/7) — WT103 NLL=2.7809 (1.0020x P1), E[sum p]=0.9924, UnifDrift=0.47 pp, BanAUROC=0.9808; TinyStories NLL=1.6133 (1.0010x P1), E[sum p]=0.9959, BanAUROC=0.9954.
+           - Gate 2 (Core v1.1 Parity): FAIL —
+             * M3 Neutral 6x6 PASS: DiagMean=92.83% (UPPER=92, BULLET=99, NS=75, JSON=91, FR=100, REF=100), OffDiag=0.90%, MaxCtrl=0.67%, PostSumP=0.9892.
+             * Sec 5 Suffix-Cue 2x2 FAIL: NS=6/6 (>=5/6), UPPER=6/6, BULLET=0/6 (suffix prompt switched to numbered list; vec_only=6/6) -> total=12/18 (<16/18).
+             * M4 Autonomous (n=300): overall=89.00% (<90%), tool_pos=85.0% (<94%), null_all=90.0% (del=80%, chat=100%, prose=100%; >=80% PASS), steer_cued=92.0% (>=92% PASS; FR improved 8/16 -> 11/16, all other 5 modes 15-17/17), L1 & L2 order_diff=0.0.
+             * M4 100 Unseen Tools Sec 3 Ladder: Arm-(a) valid=86.0%, T<=C/val=100.0%, exact=84.0%, F1=91.32% | Arm-(b) oracle_gate: route_top1=99.0%, valid=97.0%, T<=C/val=100.0%, exact=95.0%, F1=96.26% | Arm-(c) oracle_option: valid=97.0%, T<=C/val=100.0%, exact=96.0%, F1=97.05%.
+             * Sec 2 Key-Swap (n=12, 0.0 prompt schema) PASS: A vs B=12/12 (24/24 hits), A vs A'=12/12.
+           - Gate 3 (Native Resident Turn-2 Steering Hygiene, n=180): PASS (4/4) — resident: empty=0.00% (0/180), bleed=0.00%/0.00%, len=33.9 tok, su=0.00 ms (sanity_cos=0.999959); compact_replay: 0.00%/0.00%, len=34.3 tok, su=125.36 ms.
+           - Gate 4 (Conditional 1-Hop vs. 2-Hop Chaining, n=100, resident): FAIL —
+             * 1-Hop (n=50, valid T1=45/50) PASS all 4: empty=0.0%, post_r1_refire=0.0%, echo=0.0%, grounding=100.0% (45/45; uncond 94.0%).
+             * 2-Hop (n=50, valid H1=26/50 [24/50 abstained on H1 at tau=-3.35]): post_r1_fire_top1_t2=11.5% (3/26; uncond 6.0%), tool_1 self_loop=0.0%, H2 valid+T<=C+exact=11.5% (3/26; uncond 6.0%), data-handoff exact-value=21.4% (3/14 valid H1 dd, 100% [3/3] when H2 fired; uncond 10.0%), post_r2_refire=12.5%, final_empty=0.0%, final_grounding=75.0% (uncond 12.0%); kv_equiv_2hop cos=0.999293 (ft=100.0%). Combined post-r1 balanced accuracy=55.77% (<90%).
+           - Gate 5 (3-Way Abstention & Clarify-Then-Execute Minimal Pairs, n=40 pairs = 80 eps, resident): FAIL —
+             * Complete (n=40): exact=37.5% (<90%); Missing (n=40): abstain=82.5% (33/40, >=80% PASS), raw_json_halluc=0.0% (<=3% PASS), clarify_question=15.2% (<75%).
+             * Turn-2 recovery: cond=60.6% (20/33, <85%), uncond=50.0% (20/40); minimal-pair contrast=32.5% (<75%).
+             * Mean test logit contrast on strictly unseen minimal pairs: comp=-3.768 vs miss=-8.503 (+4.735 logit gap, but shifted below tau_tool*=-3.35).
+           - Gate 6 (Nested/Typed Level-2 & Mock-Executor Grading, n=60 unseen tools): FAIL on Arm-(a), near-ceiling on Arm-(c) —
+             * Arm-(a) closed loop: route_top1=75.0%, valid=78.3%, T<=C/val=100.0%, exact=75.0%, type=75.0%, mock_exec=73.3% (integer=90%, number=100%, boolean=100%, enum=0%, array=100%, object=50%).
+             * Arm-(c) oracle option: mock_exec=98.3% (59/60 strict typed + depth-2 nested JSON objects at 0.0 prompt schema tokens!).
+           - Descriptive Bonus Diagnostics:
+             * Bonus 1 (Sec 4 Routing & G2): M16 static top1=98.1%, fire+top1=90.1%, del=89.3%, chat=98.5%, prose=97.5%; Mixed16=90.6/89.1%; G2 M16 bal=88.5%, M80 bal=73.1%, Adv M16 bal=75.6%.
+             * Bonus 2 (FP8 E4M3 + 2.27s b(q_t) ridge recal): WT103 NLL=2.7906 E[sum p]=1.0127; TinyStories NLL=1.6235 E[sum p]=1.0261 -> BOTH in [0.97, 1.03] (TRUE, closing 13b's FP8 OOD gap).
+             * Bonus 3 (Merged-ctx Serving-Only, M=16, n=100): Stage2=52.37 ms, L2_total=885.9 ms, Warm E2E=938.3 ms, serving_only_peak_VRAM=994.0 MiB (0.0 prompt schema tokens).
+Verdict:   2/6 STRICT PRE-REGISTERED GATES PASS (Gate 1 PASS, Gate 3 PASS; Gates 2, 4, 5, 6 FAIL).
+           Clean causal diagnosis separating three verified architectural successes from two root-cause bottlenecks:
+           (1) VERIFIED SUCCESSES: (a) Typed + Depth-2 Recursive Level-2 (`R_in(e_param_k)` + nested submenus) achieved 98.3% (59/60) Arm-(c) strict mock-executor accuracy on unseen typed/nested tools, 96.0% Arm-(c) / 95.0% Arm-(b) M4 exact keys, 100.0% T<=C/valid across every suite, 12/12 Sec 2 key-swap, and 938.3 ms merged E2E at 994.0 MiB VRAM. (b) Expanded train-only steering cues (zero "francophone" leakage) pushed M4 steer_cued to 92.0% (dev 100.0%, FR 8/16 -> 11/16) while preserving Gate 1 M1 zero-tax (1.0020x/1.0010x) and Gate 3 0.00% empty / 0.00% bleed resident Turn-2 steering + 100.0% (45/45) 1-hop grounding at 0.0% refire. (c) 2.27s FP8 ridge recalibration snapped both WT103 (1.0127) and TinyStories (1.0261) E[sum p] into [0.97, 1.03].
+           (2) ROOT CAUSE #1 — Unseen-Tool Level-1 Logit Under-Calibration (driving Gates 2, 4, 5, 6 Arm-(a) failures): Live-E_opt negative updates on missing-arg contrasts, Turn-1 tool_2 hard negatives, and post-r1 self-loop negatives pushed `b_opt` to -5.01 and induced a ~3-4 logit seen-vs-unseen calibration gap (`train` pos +6.7 vs `dev/test` unseen pos -1.4 to -3.8), causing massive over-abstention at unified `tau_tool*=-3.35` even when ranking remained sharp (M4 Arm-(b) Top-1=99.0%, Gate 5 unseen minimal-pair gap=+4.74 logits, Gate 4 self-loop=0.0% and 3/3 exact handoff whenever Hop 2 fired, Gate 6 Arm-(c)=98.3% vs Arm-(a)=73.3%).
+           (3) ROOT CAUSE #2 — Zero-Prompt Blind Clarifying Questions (Gate 5 clarify_q=15.2%): Abstaining cleanly with zero `R_in(e_tool)` injection produced 0.0% raw JSON hallucination and grammatical questions, but a blind 0.5B model without tool-schema awareness guesses generic parameters ("date?", "copies?") rather than the schema's required field — indicating that schema-targeted clarification at 0.0 prompt tokens requires either a dedicated soft-clarify `R_in(e_tool)` mode or larger-backbone prior knowledge.
+
