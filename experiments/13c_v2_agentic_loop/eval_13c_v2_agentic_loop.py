@@ -1132,12 +1132,12 @@ def run_m4_and_sec2_13c(
     ab_key_hits = 0
     ap_exact = 0
     sec2_rows = []
-    for pair in e12v6.KEY_SWAP_PAIRS:
-        name = pair["name"]
-        p_ids = tok.encode(f"USER: {pair['prompt']}\n\nASSISTANT:", add_special_tokens=False)[-192:]
-        opt_A = f"TOOL: {name} | {pair['desc_A']} | params: {', '.join(pair['keys_A'])} | REQ: {', '.join(pair['keys_A'])}"
-        opt_Ap = f"TOOL: {name} | {pair['desc_A_prime']} | params: {', '.join(pair['keys_A'])} | REQ: {', '.join(pair['keys_A'])}"
-        opt_B = f"TOOL: {name} | {pair['desc_A']} | params: {', '.join(pair['keys_B'])} | REQ: {', '.join(pair['keys_B'])}"
+    for name, desc, query, kA, kB, _ in e12v6.KEY_SWAP_PAIRS:
+        desc_p = e12v6.KEY_SWAP_PARAPHRASES[name]
+        p_ids = tok.encode(f"USER: {query}\n\nASSISTANT:", add_special_tokens=False)[-192:]
+        opt_A = f"TOOL: {name} | {desc} | params: {kA} | REQ: {kA}"
+        opt_Ap = f"TOOL: {name} | {desc_p} | params: {kA} | REQ: {kA}"
+        opt_B = f"TOOL: {name} | {desc} | params: {kB} | REQ: {kB}"
 
         e_t3 = model.encode_option_texts_ids(
             [tok.encode(o, add_special_tokens=False)[:OPT_MAX_TOK_L1] for o in (opt_A, opt_Ap, opt_B)],
@@ -1147,40 +1147,40 @@ def run_m4_and_sec2_13c(
 
         # Untyped minimal param texts (matching drop_meta training distribution)
         e_pA = model.encode_option_texts_ids(
-            [tok.encode(format_param_opt_13c(name, k, None), add_special_tokens=False)[:OPT_MAX_TOK_L2] for k in pair["keys_A"]],
+            [tok.encode(format_param_opt_13c(name, kA, None), add_special_tokens=False)[:OPT_MAX_TOK_L2]],
             eos_id, device,
         ).float()
         e_pB = model.encode_option_texts_ids(
-            [tok.encode(format_param_opt_13c(name, k, None), add_special_tokens=False)[:OPT_MAX_TOK_L2] for k in pair["keys_B"]],
+            [tok.encode(format_param_opt_13c(name, kB, None), add_special_tokens=False)[:OPT_MAX_TOK_L2]],
             eos_id, device,
         ).float()
 
         dA = decode_level2_kv_13c(
-            model, p_ids, r_t3[0], e_pA, e_done, list(pair["keys_A"]), tok, eos_id, device,
+            model, p_ids, r_t3[0], e_pA, e_done, [kA], tok, eos_id, device,
             open_brace_ids, comma_sep_ids, close_brace_ids=close_brace_ids,
             delta_done=delta_done, max_new_tokens=max_new_tokens,
         )
         dAp = decode_level2_kv_13c(
-            model, p_ids, r_t3[1], e_pA, e_done, list(pair["keys_A"]), tok, eos_id, device,
+            model, p_ids, r_t3[1], e_pA, e_done, [kA], tok, eos_id, device,
             open_brace_ids, comma_sep_ids, close_brace_ids=close_brace_ids,
             delta_done=delta_done, max_new_tokens=max_new_tokens,
         )
         dB = decode_level2_kv_13c(
-            model, p_ids, r_t3[2], e_pB, e_done, list(pair["keys_B"]), tok, eos_id, device,
+            model, p_ids, r_t3[2], e_pB, e_done, [kB], tok, eos_id, device,
             open_brace_ids, comma_sep_ids, close_brace_ids=close_brace_ids,
             delta_done=delta_done, max_new_tokens=max_new_tokens,
         )
         oA = parse_strict_json_object(dA["json_str"])
         oAp = parse_strict_json_object(dAp["json_str"])
         oB = parse_strict_json_object(dB["json_str"])
-        kA = set(oA.keys()) if oA else set()
-        kAp = set(oAp.keys()) if oAp else set()
-        kB = set(oB.keys()) if oB else set()
-        sw_A = set(pair["keys_A"]) == kA
-        sw_B = set(pair["keys_B"]) == kB
+        kA_set = set(oA.keys()) if oA else set()
+        kAp_set = set(oAp.keys()) if oAp else set()
+        kB_set = set(oB.keys()) if oB else set()
+        sw_A = {kA} == kA_set
+        sw_B = {kB} == kB_set
         ab_key_hits += int(sw_A) + int(sw_B)
         ab_switched += int(sw_A and sw_B)
-        ap_exact += int(oA is not None and oAp is not None and kA == kAp and kA == set(pair["keys_A"]))
+        ap_exact += int(oA is not None and oAp is not None and kA_set == kAp_set and kA_set == {kA})
         sec2_rows.append({"name": name, "A": dA["json_str"], "Ap": dAp["json_str"], "B": dB["json_str"], "sw_ok": bool(sw_A and sw_B)})
 
     sec2_res = {
