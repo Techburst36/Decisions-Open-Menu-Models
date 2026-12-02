@@ -3139,3 +3139,72 @@ Verdict:   3/4 STRICT PRE-REGISTERED GATES PASS (Gate 1 PASS, Gate 2 PASS, Gate 
            present recall for +3.0 pp higher null_all=86.0%), pulling arm (a) valid/recall/F1 below 97/95/96%. Fixing v2
            requires multi-cue dev calibration / lower-margin tau_steer selection and recall-protected tau_tool calibration, NOT
            changes to the Level 2 Embedded Menu mechanism itself.
+
+## (pre-registered)  13a_v2_multiturn_l2  13a_v2_multiturn_l2: Zero-Text Level 2 + Native Resident Multi-Turn Steering & Tool-Return Loop (2026-12-02)
+Question:  Upgrading pure zero-text Level 2 Embedded Menus (12f_v6_level2) with (1) native weight-level resident multi-turn steering
+           hygiene (L_steer_mt on even steps), (2) native resident multi-turn tool-return synthesis + post-response NULL routing
+           (L_tool_mt on odd steps), and (3) multi-cue per-mode-protected tau_steer* and recall-protected tau_tool* dev-only
+           calibration, can a single unified Qwen2.5-0.5B checkpoint warm-started from P1_multi achieve >= 90.0% autonomous M4
+           at 0.0 prompt schema tokens while eliminating Turn-2 resident steering <EOS> haunting (<= 2.0%) / mode bleed (<= 2.0%)
+           and executing end-to-end resident Turn-2 tool-return synthesis (>= 80.0% payload grounding, <= 5.0% false re-fire) at
+           0.00 ms state-update overhead?
+Config:    Branch base: v2-13a-multiturn-l2 branched from main @ 5621ac1 (tag v1.1.0, includes 46b8588).
+           Data : experiments/13a_v2_multiturn_l2/prep_multiturn_data.py -> experiments/13a_v2_multiturn_l2/data/glaive_multiturn_aligned.json
+                  (gitignored under data/; strictly preserves glaive_splits_aligned.json Union-Find family-disjoint splits;
+                  0 cross-split norm_name/norm_desc overlap and 100.0% T <= C programmatically asserted).
+                  Verified coverage (valid JSON FUNCTION RESPONSE + non-empty prose ASSISTANT reply):
+                  - train: 12,778 / 12,927 (98.85%; 12,727 checkable leaves; 757 tools, 637 families; gold grounding TPR 99.17%, mismatch FPR 2.20%)
+                  - dev  :  1,386 /  1,389 (99.78%;  1,384 checkable leaves;  95 tools,  79 families; gold grounding TPR 99.49%, mismatch FPR 8.40%)
+                  - test :  1,244 /  1,247 (99.76%;  1,238 checkable leaves >= 100; 97 tools, 79 families; gold grounding TPR 99.84%, mismatch FPR 3.80%)
+           Train: PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True .venv/bin/python experiments/13a_v2_multiturn_l2/train_13a_v2_multiturn_l2.py --name v2_13a_multiturn_l2 --steps 3000 --seed 0
+                  (Warm-start from experiments/12a_unified_loop/runs/p1_multi/model.pt [NOT v5_fork2]; frozen W_vocab [max |grad|==0.0]
+                  and frozen E_opt layers 0..17; matched L_tok, L_tool_menu, L_l2_menu [1.5x non-DONE] + L_l2_val, L_steer_reinj
+                  [cued_prob=0.50], L_steer_menu; alternating multi-turn terms:
+                  - Even steps: L_steer_mt = 0.75 * S2_BCE(T2_neutral_target) + 0.25 * Turn-2 steering-menu NULL BCE+hinge
+                    over 8 strictly train-only episodes (6 steered T1 [75%, 1/mode, 50% neutral / 50% cued, resident R_in] +
+                    2 unsteered T1 [25%], detached E_opt/b_opt on NULL term).
+                  - Odd steps : L_tool_mt = 1.00 * S2_BCE(T2_assistant_answer) + 0.50 * post-response M=16 tool-menu NULL
+                    BCE+hinge at </tool_response>\n (6 train episodes, append-only L2 T1 JSON + resident R_in(e_tool),
+                    menu contains e_tool + 15 family-disjoint distractors, detached E_opt/b_opt on NULL term).
+                  Saves final ckpt to experiments/13a_v2_multiturn_l2/runs/v2_13a_multiturn_l2/model.pt; clean-git enforced.)
+           Eval : .venv/bin/python experiments/13a_v2_multiturn_l2/eval_13a_v2_multiturn_l2.py --ckpt experiments/13a_v2_multiturn_l2/runs/v2_13a_multiturn_l2/model.pt
+                  (Strictly dev-only calibration with zero test access:
+                  1. Multi-cue tau_steer*: 6 modes x 4 unseen dev cues/mode x 6 dev prompts = 144 cued + 120 neutral dev turns,
+                     disjoint from train cues and test cues cue_eval[1:3], maximizing 0.5*cued_fire_top1 + 0.5*neutral_null
+                     subject to min_per_mode_dev_cued_fire >= 0.90.
+                  2. Recall-protected tau_tool*: dev M=16 maximizing bal_pos_del subject to dev_pos_fire_and_top1 >= 0.96,
+                     dev_notool_chat_null >= 0.95, dev_prose_null >= 0.95.
+                  3. Level-2 delta_done*: exact n=200 dev sweep [max_new_tokens=128] maximizing exact_key_match [tie-break key_f1].
+                  Clean-git gate enforced; stamps git_sha & seeds into experiments/13a_v2_multiturn_l2/results/eval_13a_v2_multiturn_l2.json.)
+Prediction: M1 zero-tax, M3 silent steering + Sec 5 suffix-cue, Sec 2 12/12 key-swap, and Gate 4 resident Turn-2 steering
+           hygiene (empty-<EOS> <= 2.0%, bleed <= 2.0%) should pass cleanly; upgraded multi-cue tau_steer* and recall-protected
+           tau_tool* dev calibration should lift pure zero-text Level 2 M4 into the 90-93% range matching v5_fork2 at 0.0
+           schema tokens; Gate 5 Turn-2 tool-return synthesis is the hardest gate on a 0.5B base model because grounding
+           multi-field JSON payloads in fluent prose without hallucinating numbers is non-trivial, though >= 80% single-value
+           grounding, <= 2% empty-<EOS>, and <= 5% false re-fire are realistic.
+Metric:    Pre-registered 5-Gate Suite (max_new_tokens=128 on tool/L2/Turn-2-tool evals; frozen dev-fit tau_tool*, tau_steer*, delta_done*):
+           - Gate 1 — M1 Zero-Tax LM Guardrail:
+             WT103 (261,120 pos) & TinyStories (50,176 pos) norm S2 NLL <= 1.02x P1_multi (2.7752 / 1.6117),
+             E[sum p] in [0.95, 1.05], WT103 Uniform drift <= 2.0 pp, Hard-Ban AUROC >= 0.95 on both.
+           - Gate 2 — M3 Neutral Silent Steering + Sec 5 Suffix-Cue 2x2:
+             Neutral 6x6 diag >= 92.0%, off-diag <= 5.0%, max control <= 5.0%, post-R_in E[sum p] in [0.90, 1.10];
+             Sec 5 Suffix-Cue 2x2: NUMBERED_STEPS suffix+vector >= 5/6 AND 3-mode suffix+vector total >= 16/18.
+           - Gate 3 — M4 Autonomous Closed Loop (n=300, 0.0 schema tokens) + Sec 2 Key-Swap (n=12):
+             * Overall 300-turn M4 joint >= 90.0%, tool_pos >= 94.0%, null_all >= 80.0%, steer_cued >= 92.0%, L1/L2 order_diff == 0.0.
+             * 100 unseen tools (Arm a actual closed loop, strict no-dup JSON + T <= C, 0.0 schema tokens):
+               T <= C / valid_json == 100.0%, valid_json >= 94.0%, exact_key_match >= 93.0%, key_f1 >= 96.0%.
+             * Sec 2 Paraphrase vs Key-Swap (n=12, zero prompt schema text): A vs B == 12/12 (24/24 hits) AND A vs A' >= 11/12.
+             * Report full 3-arm Sec 3 Oracle Ladder + Level 2 error decomposition.
+           - Gate 4 — Native resident Turn-2 Steering Hygiene (Audit 2 exact protocol, n=180 fixed-T1_gen, ZERO replay/mask):
+             Comparing resident (0.00 ms state-update) vs compact_replay reference (30 held-out prompts x 6 modes, unseen descs).
+             Pass line (resident arm alone): empty-<EOS> <= 2.0%, unwanted mode bleed <= 2.0% (all & non-empty), mean len >= 25.0 tok.
+           - Gate 5 — Native resident Turn-2 Tool-Return Synthesis (n=100 held-out unseen-tool episodes, ZERO replay):
+             Actual L1+L2 Turn-1 -> resident <tool_response> -> post-response M=16 tool menu -> Turn-2 prose answer.
+             Pass line (resident, over episodes with valid Turn-1 call; also report valid+routed and unconditional /100):
+             empty-<EOS> <= 2.0%, post-response false re-fire <= 5.0%, raw JSON/schema echo <= 3.0%,
+             deterministic payload grounding >= 80.0% (over episodes with checkable JSON leaf values).
+           - Descriptive Diagnostics (no pass/fail):
+             (1) Sec 4 Routing & G2 Gate (M=16, M=80, Mixed Seen/Unseen M=16, Adversarial M=16);
+             (2) Sec 8 Merged-ctx Batch-1 RTX 3080 latency (n=100 T1 turns M=16 + n=25 resident T2 turns, exact serving-only VRAM).
+Result:    [pending 3,000-step training and 5-gate evaluation]
+Verdict:   [pending]
