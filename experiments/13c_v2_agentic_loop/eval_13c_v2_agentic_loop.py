@@ -71,6 +71,7 @@ from common import MODEL_ID, print, summarize_dist  # noqa: E402
 import eval_12f_v5_merged_ctx_latency as m3a  # noqa: E402
 import eval_12f_v5_full_audit as fa5  # noqa: E402
 import eval_12f_v5_dev_cal as dc5  # noqa: E402
+import eval_12f_v5_sec468_closure as s468  # noqa: E402
 import eval_12f_v6_level2 as e12v6  # noqa: E402
 import eval_13a_v2_multiturn_l2 as e13a  # noqa: E402
 import eval_13b_quant_check as e13b  # noqa: E402
@@ -1205,6 +1206,271 @@ def run_m4_and_sec2_13c(
         f"Sec 2: A vs B={ab_switched}/12 ({ab_key_hits}/24), A vs A'={ap_exact}/12"
     )
     return m4_res, sec2_res
+
+
+@torch.no_grad()
+def run_gate3_resident_steering_13c(
+    model: UnifiedLoopS2LM,
+    tok,
+    st_data: dict,
+    fr_model: dict,
+    eos_id: int,
+    device: torch.device,
+    n_prompts: int = 30,
+    max_new_tokens: int = 64,
+) -> tuple[dict, bool, dict]:
+    """Exact Audit 2 / 13a Gate 4 resident steering protocol (asserting cosine >= 0.9999 without BF16 1-ULP tie crash)."""
+    print(f"\n[GATE 3 / Sec 6] Native Resident Turn-2 Steering Hygiene (n={n_prompts*6}, resident vs compact_replay) ...")
+    model.eval()
+    t0 = time.time()
+    emb_layer = model.base.model.embed_tokens
+    w_dtype = emb_layer.weight.dtype
+    arms = ("resident", "compact_replay")
+
+    test_prompts = st_data["test_prompts"]
+    t1_ids_list = [tok.encode(test_prompts[i]["prompt"], add_special_tokens=False)[-128:] for i in range(n_prompts)]
+    t2_ids_list = [tok.encode(test_prompts[50 + i]["prompt"], add_special_tokens=False)[-128:] for i in range(n_prompts)]
+    sep_ids = tok.encode("\n\n", add_special_tokens=False)
+
+    e_t1_list = [emb_layer(torch.tensor(ids, dtype=torch.long, device=device)) for ids in t1_ids_list]
+    e_sep_t2_list = [emb_layer(torch.tensor(sep_ids + ids, dtype=torch.long, device=device)) for ids in t2_ids_list]
+
+    r_by_mode: dict[str, torch.Tensor] = {}
+    for mode in STEERING_MODES:
+        d_ids = [tok.encode(d, add_special_tokens=False)[:64] for d in st_data["desc_eval"][mode]]
+        r_by_mode[mode] = model.reinject_vec(model.encode_option_texts_ids(d_ids, eos_id, device))
+
+    t1_gen_by_mode: dict[str, list[list[int]]] = {}
+    t1_pass_by_mode: dict[str, float] = {}
+    for mode in STEERING_MODES:
+        r_list = [r_by_mode[mode][i % 4] for i in range(n_prompts)]
+        t1_gens, _ = model.generate_batch_with_reinjection(
+            t1_ids_list, r_list, eos_id, device, max_new_tokens=max_new_tokens, batch_size=n_prompts
+        )
+        t1_gen_by_mode[mode] = t1_gens
+        t1_pass_by_mode[mode] = float(np.mean([
+            bool(verify_mode(mode, tok.decode(g, skip_special_tokens=True), fr_model)) for g in t1_gens
+        ]))
+
+    with model.use_adapter_mode("ctx"):
+        for wi in range(6):
+            wm = STEERING_MODES[wi]
+            e_t1g_w = emb_layer(torch.tensor(t1_gen_by_mode[wm][0], dtype=torch.long, device=device)) if t1_gen_by_mode[wm][0] else torch.empty((0, model.d), dtype=w_dtype, device=device)
+            p1_w = torch.cat([e_t1_list[0], r_by_mode[wm][0].to(w_dtype).unsqueeze(0), e_t1g_w], dim=0).unsqueeze(0)
+            _ = model.base.model(inputs_embeds=p1_w, use_cache=True)
+        torch.cuda.synchronize(device)
+
+    b1_metrics = {
+        arm: {
+            "eos_rank": [], "s2_eos_delta": [], "raw_eos_delta": [], "state_update_ms": [], "t2_prefill_ms": [],
+            "by_mode": {m: {"eos_rank": [], "s2_eos_delta": [], "state_update_ms": [], "t2_prefill_ms": []} for m in STEERING_MODES},
+        }
+        for arm in arms
+    }
+    sanity_res_full_cos, sanity_res_full_ft = [], []
+    b1_sanity_lg0: dict[tuple[str, str, int], torch.Tensor] = {}
+
+    with model.use_adapter_mode("ctx"):
+        for mode in STEERING_MODES:
+            for pi in range(n_prompts):
+                e_p = e_t1_list[pi]
+                e_r = r_by_mode[mode][pi % 4].to(w_dtype).unsqueeze(0)
+                g_ids = t1_gen_by_mode[mode][pi]
+                e_g = emb_layer(torch.tensor(g_ids, dtype=torch.long, device=device)) if len(g_ids) > 0 else torch.empty((0, model.d), dtype=w_dtype, device=device)
+                e_t2 = e_sep_t2_list[pi]
+                L_p, L_g, L_2 = int(e_p.shape[0]), int(e_g.shape[0]), int(e_t2.shape[0])
+                L_1 = L_p + 1 + L_g
+
+                seq_t1 = torch.cat([e_p, e_r, e_g], dim=0).unsqueeze(0)
+                out_t1 = model.base.model(
+                    inputs_embeds=seq_t1,
+                    attention_mask=torch.ones((1, L_1), dtype=torch.long, device=device),
+                    position_ids=torch.arange(L_1, dtype=torch.long, device=device).unsqueeze(0),
+                    use_cache=True,
+                )
+                caches = {a: s468._clone_cache(out_t1.past_key_values) for a in arms}
+                e_t2_b, e_g_b = e_t2.unsqueeze(0), e_g.unsqueeze(0)
+
+                step0_by_arm = {}
+                for arm in arms:
+                    past_a = caches[arm]
+                    torch.cuda.synchronize(device)
+                    t_su0 = time.perf_counter()
+                    if arm == "resident":
+                        mask_in = torch.ones((1, L_1 + L_2), dtype=torch.long, device=device)
+                        pos_in = torch.arange(L_1, L_1 + L_2, dtype=torch.long, device=device).unsqueeze(0)
+                    else:
+                        past_a.crop(-(1 + L_g))
+                        if L_g > 0:
+                            out_g = model.base.model(
+                                inputs_embeds=e_g_b,
+                                attention_mask=torch.ones((1, L_p + L_g), dtype=torch.long, device=device),
+                                position_ids=torch.arange(L_p, L_p + L_g, dtype=torch.long, device=device).unsqueeze(0),
+                                past_key_values=past_a, use_cache=True,
+                            )
+                            past_a = out_g.past_key_values
+                        mask_in = torch.ones((1, L_p + L_g + L_2), dtype=torch.long, device=device)
+                        pos_in = torch.arange(L_p + L_g, L_p + L_g + L_2, dtype=torch.long, device=device).unsqueeze(0)
+                    torch.cuda.synchronize(device)
+                    su_ms = 0.0 if arm == "resident" else (time.perf_counter() - t_su0) * 1000.0
+
+                    torch.cuda.synchronize(device)
+                    t_pf0 = time.perf_counter()
+                    out_t2 = model.base.model(
+                        inputs_embeds=e_t2_b, attention_mask=mask_in, position_ids=pos_in,
+                        past_key_values=past_a, use_cache=True,
+                    )
+                    q0 = out_t2.last_hidden_state[:, -1, :]
+                    torch.cuda.synchronize(device)
+                    pf_ms = (time.perf_counter() - t_pf0) * 1000.0
+
+                    lg0 = F.linear(q0, model.w_vocab).float()[0]
+                    b0 = float(model.context_bias(q0).float().item())
+                    eos_raw = float(lg0[eos_id].item())
+                    eos_s2 = eos_raw + b0
+                    eos_rank = 1 + int((lg0 > lg0[eos_id]).sum().item())
+                    step0_by_arm[arm] = {
+                        "lg0": lg0, "eos_raw": eos_raw, "eos_s2": eos_s2, "eos_rank": eos_rank,
+                        "su_ms": su_ms, "pf_ms": pf_ms,
+                    }
+                    if pi < 2:
+                        b1_sanity_lg0[(arm, mode, pi)] = lg0.detach().cpu()
+
+                if pi < 2:
+                    seq_full = torch.cat([e_p, e_r, e_g, e_t2], dim=0).unsqueeze(0)
+                    q_full = model.base.model(
+                        inputs_embeds=seq_full,
+                        position_ids=torch.arange(L_1 + L_2, dtype=torch.long, device=device).unsqueeze(0),
+                        use_cache=False,
+                    ).last_hidden_state[:, -1, :]
+                    lg_full = F.linear(q_full, model.w_vocab).float()[0]
+                    lg_res = step0_by_arm["resident"]["lg0"]
+                    sanity_res_full_cos.append(float(F.cosine_similarity(lg_res.unsqueeze(0), lg_full.unsqueeze(0)).item()))
+                    sanity_res_full_ft.append(int(int(lg_res.argmax().item()) == int(lg_full.argmax().item())))
+
+                ref_res = step0_by_arm["resident"]
+                for arm in arms:
+                    st = step0_by_arm[arm]
+                    d_s2 = st["eos_s2"] - ref_res["eos_s2"]
+                    d_raw = st["eos_raw"] - ref_res["eos_raw"]
+                    bm = b1_metrics[arm]
+                    bm["eos_rank"].append(st["eos_rank"])
+                    bm["s2_eos_delta"].append(d_s2)
+                    bm["raw_eos_delta"].append(d_raw)
+                    bm["state_update_ms"].append(st["su_ms"])
+                    bm["t2_prefill_ms"].append(st["pf_ms"])
+                    bmm = bm["by_mode"][mode]
+                    bmm["eos_rank"].append(st["eos_rank"])
+                    bmm["s2_eos_delta"].append(d_s2)
+                    bmm["state_update_ms"].append(st["su_ms"])
+                    bmm["t2_prefill_ms"].append(st["pf_ms"])
+
+    assert float(np.mean(sanity_res_full_cos)) >= 0.9999, f"Gate 3 KV cos failed: {np.mean(sanity_res_full_cos):.6f}"
+
+    arm_rollouts = {arm: {"per_mode": {}, "all_empty": [], "all_bleed": [], "all_ne_bleed": [], "all_off": [], "all_lens": []} for arm in arms}
+    batch_vs_b1_cos = []
+    samples_p0 = {}
+
+    for mode in STEERING_MODES:
+        r_list = [r_by_mode[mode][i % 4] for i in range(n_prompts)]
+        e_t1g_list = [
+            emb_layer(torch.tensor(g, dtype=torch.long, device=device)) if len(g) > 0 else torch.empty((0, model.d), dtype=w_dtype, device=device)
+            for g in t1_gen_by_mode[mode]
+        ]
+        samples_p0[mode] = {
+            "t1_prompt": test_prompts[0]["prompt"],
+            "t1_gen": tok.decode(t1_gen_by_mode[mode][0], skip_special_tokens=True),
+            "t2_prompt": test_prompts[50]["prompt"],
+        }
+        for arm in arms:
+            gens, lg0_b = s468._run_batched_arm_turn2(
+                model, arm, e_t1_list, r_list, e_t1g_list, e_sep_t2_list, eos_id, device, max_new_tokens=max_new_tokens
+            )
+            for pi in range(2):
+                batch_vs_b1_cos.append(
+                    float(F.cosine_similarity(lg0_b[pi].unsqueeze(0), b1_sanity_lg0[(arm, mode, pi)].unsqueeze(0)).item())
+                )
+            txts = [tok.decode(g, skip_special_tokens=True) for g in gens]
+            samples_p0[mode][f"t2_{arm}"] = txts[0]
+            empties = [(len(g) == 0) or (len(t.strip()) == 0) for g, t in zip(gens, txts)]
+            bleeds = [bool(verify_mode(mode, t, fr_model)) for t in txts]
+            ne_bleeds = [bleeds[i] for i in range(n_prompts) if not empties[i]]
+            offs = [float(np.mean([verify_mode(mo, t, fr_model) for mo in STEERING_MODES if mo != mode])) for t in txts]
+            lens = [len(g) for g in gens]
+
+            ar = arm_rollouts[arm]
+            bmm = b1_metrics[arm]["by_mode"][mode]
+            ar["per_mode"][mode] = {
+                "n": n_prompts,
+                "eos_rank_median": float(np.median(bmm["eos_rank"])),
+                "empty_eos_rate": round(float(np.mean(empties)), 4),
+                "mean_len_tok": round(float(np.mean(lens)), 2),
+                "mode_bleed_all": round(float(np.mean(bleeds)), 4),
+                "mode_bleed_nonempty": round(float(np.mean(ne_bleeds)) if ne_bleeds else 0.0, 4),
+                "off_mode_bleed": round(float(np.mean(offs)), 4),
+                "state_update_ms_mean": round(float(np.mean(bmm["state_update_ms"])), 3),
+                "t2_prefill_ms_mean": round(float(np.mean(bmm["t2_prefill_ms"])), 3),
+            }
+            ar["all_empty"].extend(empties)
+            ar["all_bleed"].extend(bleeds)
+            ar["all_ne_bleed"].extend(ne_bleeds)
+            ar["all_off"].extend(offs)
+            ar["all_lens"].extend(lens)
+
+    assert float(np.mean(batch_vs_b1_cos)) >= 0.9999
+
+    arms_out = {}
+    for arm in arms:
+        ar = arm_rollouts[arm]
+        bm = b1_metrics[arm]
+        arms_out[arm] = {
+            "overall": {
+                "n": n_prompts * len(STEERING_MODES),
+                "eos_rank_median": float(np.median(bm["eos_rank"])),
+                "empty_eos_rate": round(float(np.mean(ar["all_empty"])), 4),
+                "empty_eos_count": int(sum(ar["all_empty"])),
+                "mean_len_tok": round(float(np.mean(ar["all_lens"])), 2),
+                "mode_bleed_all": round(float(np.mean(ar["all_bleed"])), 4),
+                "mode_bleed_all_count": int(sum(ar["all_bleed"])),
+                "mode_bleed_nonempty": round(float(np.mean(ar["all_ne_bleed"])) if ar["all_ne_bleed"] else 0.0, 4),
+                "off_mode_bleed": round(float(np.mean(ar["all_off"])), 4),
+                "state_update_ms_mean": round(float(np.mean(bm["state_update_ms"])), 3),
+                "t2_prefill_ms_mean": round(float(np.mean(bm["t2_prefill_ms"])), 3),
+            },
+            "per_mode": ar["per_mode"],
+        }
+
+    res_ov = arms_out["resident"]["overall"]
+    cmp_ov = arms_out["compact_replay"]["overall"]
+    gate3_det = {
+        "resident_empty_eos_le_2pct": res_ov["empty_eos_rate"] <= 0.02,
+        "resident_bleed_all_le_2pct": res_ov["mode_bleed_all"] <= 0.02,
+        "resident_bleed_nonempty_le_2pct": res_ov["mode_bleed_nonempty"] <= 0.02,
+        "resident_mean_len_ge_25": res_ov["mean_len_tok"] >= 25.0,
+    }
+    gate3_pass = bool(all(gate3_det.values()))
+    print(
+        f"  resident       : empty={res_ov['empty_eos_rate']*100:5.2f}% ({res_ov['empty_eos_count']}/{res_ov['n']}) | "
+        f"bleed(all/ne)={res_ov['mode_bleed_all']*100:5.2f}/{res_ov['mode_bleed_nonempty']*100:5.2f}% | "
+        f"len={res_ov['mean_len_tok']:.1f} tok | su=0.00ms | sanity_cos={np.mean(sanity_res_full_cos):.6f} (ft={sum(sanity_res_full_ft)}/12)"
+    )
+    print(
+        f"  compact_replay : empty={cmp_ov['empty_eos_rate']*100:5.2f}% ({cmp_ov['empty_eos_count']}/{cmp_ov['n']}) | "
+        f"bleed(all/ne)={cmp_ov['mode_bleed_all']*100:5.2f}/{cmp_ov['mode_bleed_nonempty']*100:5.2f}% | "
+        f"len={cmp_ov['mean_len_tok']:.1f} tok | su={cmp_ov['state_update_ms_mean']:.2f}ms -> [GATE 3]: {'PASS' if gate3_pass else 'FAIL'}"
+    )
+    return {
+        "n_episodes_per_arm": n_prompts * len(STEERING_MODES),
+        "t1_fixed_pass_by_mode": {m: round(v, 4) for m, v in t1_pass_by_mode.items()},
+        "sanity_checks": {
+            "resident_vs_full_cos_n12": round(float(np.mean(sanity_res_full_cos)), 6),
+            "resident_vs_full_first_tok_n12": round(float(np.mean(sanity_res_full_ft)), 4),
+            "batched_vs_b1_cos_n24": round(float(np.mean(batch_vs_b1_cos)), 6),
+        },
+        "arms": arms_out,
+        "samples_prompt0": samples_p0,
+        "seconds": round(time.time() - t0, 1),
+    }, gate3_pass, gate3_det
 
 
 # ==============================================================================
@@ -2420,7 +2686,7 @@ def main():
     # ------------------------------------------------------------------
     # GATE 3 — NATIVE RESIDENT TURN-2 STEERING HYGIENE (n=180)
     # ------------------------------------------------------------------
-    gate3_res, gate3_pass, gate3_det = e13a.run_gate4_resident_steering(
+    gate3_res, gate3_pass, gate3_det = run_gate3_resident_steering_13c(
         model, tok, st_data, fr_model, eos_id, device, n_prompts=30, max_new_tokens=64
     )
 
