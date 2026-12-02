@@ -1,0 +1,135 @@
+{
+  "build_seconds": 3.94,
+  "assertions_passed": {
+    "glaive_schema_recovery_100pct": true,
+    "zero_cross_split_tool_name_desc_overlap": true,
+    "zero_inter_suite_tool_overlap": true,
+    "zero_steering_cue_overlap_and_3gram_guard": true,
+    "francophone_absent_from_train_and_dev": true,
+    "gold_mock_executor_and_grounding_100pct": true
+  },
+  "files_sha256_16": {
+    "glaive_enriched_13c.json": "d19f77f08cd43033",
+    "chains_2hop_aligned.json": "302d4874a496923b",
+    "clarify_pairs_aligned.json": "8658fcc481e9265c",
+    "typed_nested_aligned.json": "6162da484f697e19",
+    "expanded_steering_cues_13c.json": "c248f19d30c6834b"
+  },
+  "glaive_enriched": {
+    "interfaces_recovered_pct": 100.0,
+    "train_ifaces": 5308,
+    "dev_ifaces": 558,
+    "test_ifaces": 565,
+    "natural_clarify_train": 3884,
+    "mt_1hop_train": 12778,
+    "mt_1hop_dev": 1386,
+    "mt_1hop_test": 1244
+  },
+  "chains_2hop": {
+    "train": {
+      "tools": 44,
+      "episodes": 1022,
+      "data_dependent": 653,
+      "sequential_dual": 369
+    },
+    "dev": {
+      "tools": 12,
+      "episodes": 54,
+      "data_dependent": 34,
+      "sequential_dual": 20
+    },
+    "test": {
+      "tools": 16,
+      "episodes": 64,
+      "data_dependent": 40,
+      "sequential_dual": 24
+    }
+  },
+  "clarify_pairs": {
+    "train": {
+      "tools": 22,
+      "pairs": 789,
+      "episodes": 1578
+    },
+    "dev": {
+      "tools": 6,
+      "pairs": 48,
+      "episodes": 96
+    },
+    "test": {
+      "tools": 8,
+      "pairs": 40,
+      "episodes": 80
+    }
+  },
+  "typed_nested": {
+    "train": {
+      "tools": 18,
+      "examples": 798,
+      "by_category": {
+        "integer": 150,
+        "array": 150,
+        "enum": 112,
+        "number": 150,
+        "boolean": 112,
+        "object": 124
+      }
+    },
+    "dev": {
+      "tools": 6,
+      "examples": 60,
+      "by_category": {
+        "boolean": 10,
+        "array": 10,
+        "number": 10,
+        "enum": 10,
+        "integer": 10,
+        "object": 10
+      }
+    },
+    "test": {
+      "tools": 12,
+      "examples": 60,
+      "by_category": {
+        "array": 10,
+        "boolean": 10,
+        "integer": 10,
+        "number": 10,
+        "object": 10,
+        "enum": 10
+      }
+    }
+  },
+  "expanded_steering_cues": {
+    "UPPERCASE": {
+      "train": 15,
+      "dev": 4,
+      "test": 2
+    },
+    "BULLET_LIST": {
+      "train": 14,
+      "dev": 4,
+      "test": 2
+    },
+    "NUMBERED_STEPS": {
+      "train": 14,
+      "dev": 4,
+      "test": 2
+    },
+    "JSON_WRAP": {
+      "train": 14,
+      "dev": 4,
+      "test": 2
+    },
+    "FRENCH_SWITCH": {
+      "train": 16,
+      "dev": 4,
+      "test": 2
+    },
+    "REFUSE_ABSTAIN": {
+      "train": 12,
+      "dev": 4,
+      "test": 2
+    }
+  }
+}

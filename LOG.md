@@ -3365,3 +3365,41 @@ Verdict:   1/2 STRICT PRE-REGISTERED GATES PASS (Gate 1 FAIL on 1/15 sub-checks,
            (3) Untied per-channel INT8 quantization of W_vocab added negligible error on top of INT4-g128 (+0.0005 WT103 NLL,
                +0.0001 TS NLL), and resident Turn-2 hygiene (0.00% empty/bleed/refire/echo) survived even int4_g128_lm8 + recal
                (93.5% grounding), while 13a's frozen delta_done*=-3.45 transferred better than the n=100 dev-refit tie-broken 0.00.
+
+---
+### Experiment `13c_v2_agentic_loop` (OMM v2 Work Order 2 — Single-Model Agentic Parity on Pure Zero-Text Level 2)
+Date:      2026-12-02
+Branch:    v2-13c-agentic-loop (branched from a0201af on v2-13a-multiturn-l2)
+Hypothesis: Upgrading `13a_v2_multiturn_l2` on `Qwen/Qwen2.5-0.5B` (fresh warm-start from `P1_multi`, frozen `W_vocab` and `E_opt` L0..17, 3,200 steps, seed 0, `0.0` prompt schema tokens) with (1) balanced 1-hop vs. 2-hop resident tool chaining (including data-dependent handoffs from `<tool_response_1>`), (2) Level-1 `| REQ: ...` enrichment + live minimal-pair complete-vs-missing contrast + resident clarify-then-execute multi-turn supervision (mixing synthetic minimal pairs + 3,884 natural Glaive clarify dialogs), (3) typed/nested Level-2 (`PARAM: <tool> | <key> | <type> | <desc>` + 1-slot `R_in(e_param_k)` value conditioning + depth-2 recursive submenus for nested `object` parameters), and (4) expanded train-only steering cue paraphrases (`12-16`/mode, strictly disjoint & zero 3-gram overlap with held-out test cues, `"francophone"` absent from train & dev) will achieve single-model agentic parity across all 6 pre-registered gates under ONE unified dev-fit `(tau_tool*, tau_steer*, delta_done*)` and `0.00 ms` resident KV replay.
+Setup:     Scripts: `experiments/13c_v2_agentic_loop/prep_agentic_data.py`, `experiments/13c_v2_agentic_loop/train_13c_v2_agentic_loop.py`, `experiments/13c_v2_agentic_loop/eval_13c_v2_agentic_loop.py`.
+           Verified data manifest (`experiments/13c_v2_agentic_loop/data_manifest.json`, all 6 programmatic leakage/schema/grounding assertions PASS):
+           - `glaive_enriched_13c.json` (sha16 `d19f77f08cd43033`): 100.0% schema recovery (`required_keys` + `param_specs` across 5,308 train / 558 dev / 565 test interfaces), 12,778 / 1,386 / 1,244 1-hop multi-turn episodes, 3,884 natural Glaive clarify train dialogs.
+           - `chains_2hop_aligned.json` (sha16 `302d4874a496923b`): train 44 tools / 1,022 eps (653 data-dep + 369 dual); dev 12 tools / 54 eps (34 + 20); test 16 tools / 64 eps (40 + 24; Gate 4 samples exact 30 data-dep + 20 dual = 50).
+           - `clarify_pairs_aligned.json` (sha16 `8658fcc481e9265c`): train 22 tools / 789 pairs (1,578 eps); dev 6 tools / 48 pairs (96 eps); test 8 tools / 40 pairs (80 eps), symmetric prompt-length distribution (test complete 14.2±3.7 vs missing 14.3±3.2 words).
+           - `typed_nested_aligned.json` (sha16 `6162da484f697e19`): train 18 tools / 798 ex; dev 6 tools / 60 ex (10/cat); test 12 tools / 60 ex (10/cat across `integer`, `number`, `boolean`, `enum`, `array`, `object`).
+           - `expanded_steering_cues_13c.json` (sha16 `c248f19d30c6834b`): 12-16 train cues/mode, 4 dev cues/mode, 2 held-out test cues/mode; 0 overlap, 0 >=3-word n-gram overlap, `"francophone"` absent from train & dev.
+           Training: 3,200 optimizer steps (seed 0, warm-start `experiments/12a_unified_loop/runs/p1_multi/model.pt`, frozen `W_vocab` & `E_opt` L0..17, `opt_grad_ckpt=True`, AdamW `trunk_lr=5e-5`, `opt_lr=1.5e-4`, `scalar_lr=5e-3`). Every step: `1.0*L_tok` (grad_accum=2) + `1.0*L_tool_menu_13c` (10 rows incl. minimal-pair complete/missing contrast + pairwise margin) + `1.0*L_l2_menu + 1.0*L_l2_val` (6 rows incl. typed/nested + `R_in(e_param_k)` + depth-2 recursion) + `1.0*L_steer_reinj` + `0.5*L_steer_menu`. Rotating 4-step resident multi-turn schedule (`step % 4`): `0: L_steer_mt`, `1: L_tool_1hop`, `2: L_tool_2hop`, `3: L_clarify_mt`.
+           Dev-Only Calibration (ZERO test access): ONE shared `tau_tool*` calibrated jointly across 6 dev tool states (`dev` T1 pos/del/chat/prose, 1-hop post-r1 NULL, 2-hop post-r1 fire, clarify T1 complete/missing & T2 fire; primary constraints `t1_pos >= 0.95`, `chat/prose/1hop_null >= 0.95`); multi-cue per-mode-protected `tau_steer*` (`min_per_mode_dev_cued_fire >= 0.90`); `delta_done*` on 200 dev tools (140 Glaive + 60 typed/nested).
+Prediction: Expanded train-only steering cues should close 13a's single `FRENCH_SWITCH` routing gap and push M4 >= 90.0% while keeping M1 zero-tax and resident Turn-2 steering hygiene at <= 1% empty/bleed. Balanced 1-hop vs. 2-hop supervision should reach >= 90% combined post-`<tool_response_1>` balanced accuracy and >= 85% data-handoff accuracy. `R_in(e_param_k)` + depth-2 nested submenus should push Gate 6 mock-executor pass >= 88-92% (100% `T <= C / valid`). The hardest gate is Gate 5 (minimal-pair missing-arg abstention + zero-prompt clarifying question >= 75% on strictly unseen tools under ONE unified `tau_tool*`), where live paired `| REQ: ...` contrasts plus 3,884 natural Glaive clarify dialogs should carry us over the 80% abstain / 75% clarify / 85% T2-recovery thresholds.
+Metric:    Pre-registered 6-Gate Pass/Fail Suite (`max_new_tokens=128`, `resident` KV cache, frozen unified dev `(tau_tool*, tau_steer*, delta_done*)`, stamped to `experiments/13c_v2_agentic_loop/results/eval_13c_v2_agentic_loop.json`):
+           - Gate 1 (M1 Zero-Tax LM Guardrail): WT103 & TinyStories norm S2 NLL <= 1.02x P1_multi (`2.7752`/`1.6117`), E[sum p] in `[0.95, 1.05]`, WT103 Uniform drift <= 2.0 pp, Hard-Ban AUROC >= 0.95 on both.
+           - Gate 2 (Core v1.1 Parity, 0.0 Schema Tokens):
+             * M3 Neutral 6x6 diag >= 92.0%, off-diag <= 5.0%, max ctrl <= 5.0%, post-R_in E[sum p] in `[0.90, 1.10]`; Sec 5 Suffix-Cue: NS >= 5/6 & total >= 16/18.
+             * M4 Autonomous Joint (n=300): overall >= 90.0%, tool_pos >= 94.0%, null_all >= 80.0%, steer_cued >= 92.0%, L1/L2 order_diff == 0.0.
+             * M4 Arm-(a) 100 unseen tools: T<=C/valid == 100.0%, valid_json >= 94.0%, exact_key_match >= 93.0%, key_f1 >= 96.0%.
+             * Sec 2 (n=12, zero prompt schema): A vs B == 12/12 (24/24 hits) AND A vs A' >= 11/12.
+           - Gate 3 (Native Resident Turn-2 Steering Hygiene, n=180 fixed-T1_gen): resident empty-<EOS> <= 2.0%, mode bleed <= 2.0% (all & non-empty), mean len >= 25.0 tok.
+           - Gate 4 (Conditional 1-Hop vs. 2-Hop Chaining, n=100: 50 1-Hop + 50 2-Hop [30 data-dep + 20 dual], resident):
+             * 1-Hop (valid T1): empty <= 2.0%, post-r1 refire <= 5.0%, JSON echo <= 3.0%, payload grounding >= 90.0%.
+             * 2-Hop (valid H1; report unconditional /50 too): post-r1 fire + tool_2 Top-1 >= 85.0%, tool_1 self-loop <= 5.0%, Hop-2 valid+T<=C+exact >= 85.0%, data-handoff exact-value (n=30) >= 80.0%, post-r2 refire <= 5.0%, final empty <= 2.0%, final grounding >= 85.0%.
+             * Combined post-`<tool_response_1>` balanced decision accuracy >= 90.0%.
+           - Gate 5 (3-Way Abstention & Clarify-Then-Execute Minimal Pairs, n=80: 40 complete + 40 missing, resident):
+             * Complete (n=40): fire + exact tool + valid strict JSON + exact keys >= 90.0%.
+             * Missing (n=40): abstain (NULL) >= 80.0%, raw JSON hallucination <= 3.0%, clarifying-question check >= 75.0% (over abstained).
+             * Turn-2 recovery (over abstained; report unconditional /40 too): fire + exact tool + valid JSON + exact keys + supplied value accurately populated >= 85.0%.
+             * Minimal-pair contrast accuracy >= 75.0%.
+           - Gate 6 (Nested/Typed Level-2 & Mock-Executor Grading, n=60 unseen typed/nested tools):
+             * Arm-(a) closed loop: strict no-dup valid JSON >= 92.0%, T<=C/valid == 100.0%, exact key match >= 90.0%, strict JSON value-type match >= 88.0%, deterministic mock-executor exact pass >= 85.0% (report per-category breakdown).
+           - Descriptive Bonus Diagnostics (no pass/fail): (1) Sec 4 Routing & G2; (2) 2-second `b(q_t)` ridge recalibration on `fp8_e4m3` (WT103 & TS E[sum p] in `[0.97, 1.03]`); (3) Merged-`ctx` serving-only peak VRAM & Batch-1 timing (M=16).
+Result:    
+Verdict:   
