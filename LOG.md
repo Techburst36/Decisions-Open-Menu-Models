@@ -2755,3 +2755,387 @@ Takeaway:  1. Large-Menu Scaling (M=16 -> 94 unseen tools): Zero-prompt-overhead
               (+18.3 pp @ 0.5B concentrated in BULLET_LIST/NUMBERED_STEPS at 50-54% empty; +22.7 pp @ 3B across modes), because Stage-2
               L_steer_reinj only ever trained single-turn R_in episodes terminating in <EOS>. Evicting the single R_in KV slot at turn
               boundaries (Arm 2) cures premature <EOS> cleanly (0.0-1.0% empty, 52-56 tok) with minimal text echo (0.0-2.7%).
+
+---
+
+## 2026-11-30  12f_v1_1_fixes  decoupled h23 reinjection probe (K=1 vs K=8, exploratory)
+Status:    EXPLICITLY EXPLORATORY / RETROSPECTIVE (not pre-registered before running).
+Question:  Does bypassing the 256-d routing bottleneck with a decoupled MultiSlotReinjectionHead (K=1 or K=8) over h23 +
+           same-prompt key-swap pairs + 3x key-token weighting enable zero-shot exact parameter-key spelling?
+Config:    experiments/12f_v1_1_fixes/probe_decoupled_reinj.py --num-slots 1|8 --steps 500
+           (warm-start: unified_12f_v4_aligned/ckpt_resume.pt @1000; git 739c072)
+Metric:    (exploratory — not pre-registered) 12-pair synthetic key-swap greedy switches, key hits, and 2x2 interaction.
+Result:    - K=1 (probe_k1_decoupled, 1457s, 4122 MiB): t_reinj=0.762, cos_r=0.9904, 2x2_int=-0.0046, switched=0/12, identical=11/12, key_hits=10/24.
+           - K=8 (probe_k8_decoupled, 1470s, 4119 MiB): t_reinj=0.752, cos_r=0.9911, 2x2_int=+0.0020, switched=0/12, identical=10/12, key_hits=11/24.
+           - Both arms fixed the translate_text <-> FRENCH_SWITCH collision (valid JSON output).
+Verdict:   FAIL — 8x slot capacity and bypassing the 256-d bottleneck still gave 0/12 key switches. Exact unseen snake_case
+           parameter spelling is a lexical copy task that compressed non-native h23 slots cannot solve at 0.5B.
+           Next: test lazy O(1) winning-tool native-token hydration (Fork 2) to establish the copy-head ceiling.
+
+## 2026-11-30  12f_v1_1_fixes  Fork 2 ceiling (unified_12f_v5_fork2, exploratory)
+Status:    EXPLICITLY EXPLORATORY / RETROSPECTIVE (not pre-registered before running; clean train with zero dev/test access, single held-out test eval).
+Question:  Keeping System 1 routing (L_tool_menu, L_steer_menu) and steering (L_steer_reinj) 100% continuous (0 text),
+           what ceiling does lazy O(1) winning-tool hydration (R_in(e_{m*}) + [PARAMS: ...]) reach on glaive_splits_aligned.json?
+Config:    experiments/12f_v1_1_fixes/train_12f_fork2.py --name unified_12f_v5_fork2 --steps 3000 (clean from p1_multi)
+           experiments/12f_v1_1_fixes/eval_12f_fork2_aligned.py (single held-out test eval; git 739c072)
+Metric:    (exploratory — not pre-registered) Held-out test routing (M=16/80), strict execution (200 unseen test:
+           valid JSON, exact key match, T<=C compliance, key F1), continuous steering, and 12-pair key-swap.
+Result:    Train: 7895.9s, 4523 MiB, 16.798M trainable, order_diff=0.0, family_disjoint=OK, T<=C=OK, b_opt=-3.04.
+           - Routing test M=16: pos_top1=99.28%, pos_fire_and_top1=38.73% (uncalibrated logit>0), del_tool_null=97.19%, notool_chat_null=100.0%, prose_null=100.0%.
+           - Routing test M=80: pos_top1=94.87%, pos_fire_and_top1=38.41%, del_tool_null=86.05%, notool_chat_null=100.0%, prose_null=100.0%.
+           - Execution test (n=200): valid_json=99.0%, exact_key_match=97.0%, T<=C=99.0%, key_prec=98.96%, key_rec=97.95%, key_f1=98.45%.
+           - 12-pair key-swap: switched=12/12, identical=0/12, key_hits=24/24, 2x2_int=+1.6843.
+           - Continuous steering: steer_menu_top1=99.17%, steer_menu_fire_top1=91.67%, steer_neutral_null=100.0%.
+Verdict:   PASS (exploratory ceiling established) — 97.0% exact key match / 98.45% F1 and 12/12 key-swap without hurting routing or continuous steering.
+           Next: calibrate firing threshold on dev; test zero-text Level 2 embedded parameter menus against this ceiling.
+
+## 2026-11-30  12f_v1_1_fixes  Level 2 embedded parameter menu probe (exploratory)
+Status:    EXPLICITLY EXPLORATORY / RETROSPECTIVE (not pre-registered before running; one-shot 200-row test slice, no tuning on test).
+Question:  Can a nested Level 2 parameter menu (scoring remaining keys + DONE via E_opt, deterministically emitting `"<key>": `,
+           and decoding only values via W_vocab) match Fork 2 with ZERO [PARAMS: ...] text in the prompt and 100% T<=C by construction?
+Config:    experiments/12f_v1_1_fixes/probe_level2_embedded_menu.py --steps 300
+           (warm-start: unified_12f_v5_fork2/model.pt; git 739c072)
+Metric:    (exploratory — not pre-registered) 12-pair key-swap and 200 unseen test execution (valid JSON, exact key, T<=C, key F1).
+Result:    997s, 5687 MiB.
+           - 12-pair key-swap: switched=12/12, identical=0/12, key_hits=24/24 (fixed convert_currency extra-key hallucination).
+           - Execution test (n=200): valid_json=96.5% (3.5% hit max_new_tokens=48 on long values), exact_key_match=88.0%,
+             T<=C=96.5% (100% of valid JSON), key_prec=99.45%, key_rec=92.56%, key_f1=95.88%.
+Verdict:   PROMISING (exploratory) — zero prompt text, 12/12 swap, 99.45% precision, and 100% T<=C on valid JSON in 300 steps.
+           Next (pre-register on dev first): raise max_new_tokens (48->128), train 3,000 steps from p1_multi, tune DONE calibration on dev.
+
+## 2026-11-30  12f_v1_1_fixes  Fork 1 native-subspace residual probe (exploratory)
+Status:    EXPLICITLY EXPLORATORY / RETROSPECTIVE (not pre-registered before running; one-shot 200-row test slice, no tuning on test).
+Question:  Does injecting R_in(e_{m*}) + [embed_tokens(param_ids) + gate * proj(h23_param)] into inputs_embeds match Fork 2?
+Config:    experiments/12f_v1_1_fixes/probe_fork1_native_residual.py --steps 300
+           (warm-start: unified_12f_v4_aligned/ckpt_resume.pt @1000; git 739c072)
+Metric:    (exploratory — not pre-registered) 12-pair key-swap, 200 unseen test execution, and mean res/emb RMS ratio.
+Result:    792s, 3811 MiB.
+           - 12-pair key-swap: switched=12/12, identical=0/12, key_hits=24/24, 2x2_int=+1.4419.
+           - Execution test (n=200): valid_json=96.0%, exact_key_match=89.5%, T<=C=91.0%, key_prec=96.73%, key_rec=98.46%, key_f1=97.59%.
+           - Diagnostic caveat: mean_res_to_emb_rms=0.0000 throughout (double-zero init on proj[3] and gate -> pure embed_tokens).
+Verdict:   INCONCLUSIVE for h23 residual (double-zero saddle point), CONFIRMED that native embed_tokens alone drives the 12/12 jump.
+           Next (if revisited, pre-register on dev): initialize gate=0.1 with proj[3]=0 so h23 receives gradient.
+
+## (pre-registered)  12f_v1_1_fixes  dev threshold calibration & mixed seen/unseen menu audit on v5_fork2 (2026-11-30)
+Question:  Can a single scalar firing threshold tau_logit* tuned strictly on dev (M=16) recover unified_12f_v5_fork2's
+           unseen-tool autonomous firing rate (pos_fire_and_top1, 38.73% at logit>0) on held-out test (M=16 and M=80)
+           without collapsing Deleted-Tool, No-Tool Chat, or Prose NULL abstention? And how much does mixing seen train
+           tools (50% of distractors) into unseen test menus degrade unseen-tool Top-1 (Reviewer Section 4)?
+Config:    experiments/12f_v1_1_fixes/eval_12f_v5_dev_cal.py --ckpt experiments/12f_v1_1_fixes/runs/unified_12f_v5_fork2/model.pt
+           (asserts clean git tree before running; stamps git_sha into eval_12f_v5_dev_cal.json)
+Metric:    - M16 PASS: on held-out test (M=16) with frozen dev tau_logit*, pos_fire_and_top1 >= 80.0% AND
+             del_tool_null >= 80.0% AND notool_chat_null >= 95.0% AND prose_null >= 95.0%.
+           - M80 PASS: on held-out test (M=80) with the SAME M=16 dev tau_logit*, pos_fire_and_top1 >= 75.0% AND
+             del_tool_null >= 70.0%.
+           - Mixed Seen/Unseen M=16 (descriptive): report unseen pos_top1 and pos_fire_and_top1 drop when 50% of
+             distractors are seen train tools.
+Result:    git_sha=596a033, 25.2s, b_opt=-3.0417. Dev fit (M=16): tau_logit*=-4.40 (dev bal_pos_del=92.51%,
+           pos_fire_and_top1=94.89%, del_tool_null=90.14%, notool_chat_null=98.5%, prose_null=100.0%).
+           - Test M=16 raw (tau=0.0):  pos_top1=99.28%, pos_fire_and_top1=38.73%, del_tool_null=97.19%, chat=100.0%, prose=100.0%.
+           - Test M=16 cal (tau=-4.4): pos_top1=99.28%, pos_fire_and_top1=97.27%, del_tool_null=85.57%, chat=100.0%, prose=99.50% (bal=91.42%).
+           - Test M=80 cal (tau=-4.4): pos_top1=94.87%, pos_fire_and_top1=93.10%, del_tool_null=50.92%, chat=94.50%, prose=97.50% (bal=72.01%).
+           - Test M=16 mixed seen/unseen (50% train distractors, tau=-4.4): pos_top1=98.16% (-1.12 pp), pos_fire_and_top1=96.23% (-1.04 pp),
+             del_tool_null=87.73%, chat=98.50%, prose=99.00% (bal=91.98%).
+Verdict:   M16 PASS (all 4 thresholds cleared: 97.27%/85.57%/100.0%/99.50%); M80 FAIL (del_tool_null 50.92% < 70.0%).
+           Mixed seen/unseen M=16 held 98.16% Top-1 / 96.23% fire+top1 (-1.1 pp vs pure unseen).
+           Takeaway: a single M=16 dev scalar solves M=16 autonomous firing and resists seen-tool distractors, but fails at M=80
+           because max_j logit_j rises with menu size M — confirming Reviewer Sec 4 (large-M abstention needs a tau(M) or margin gate).
+
+## (pre-registered)  12f_v1_1_fixes  full M1/M3/M4 + reviewer Sec 2/3/5 audit on unified_12f_v5_fork2 (2026-12-01)
+Question:  Does unified_12f_v5_fork2 (trained with aligned interfaces, variable-M routing, cued_reinj_prob=0.50, and
+           Fork 2 lazy winning-tool hydration) preserve M1 zero-tax LM calibration and M3 silent steering, fix Reviewer
+           Sec 5 suffix-cue steering, hold A/A-prime paraphrase invariance, and close the 12e M4 autonomous gap (>=80%
+           vs P-LoRA 81.0%) under frozen dev-only thresholds?
+Config:    experiments/12f_v1_1_fixes/eval_12f_v5_full_audit.py --ckpt experiments/12f_v1_1_fixes/runs/unified_12f_v5_fork2/model.pt
+           (frozen dev tau_tool*=-4.40 from 596a033; tau_steer* fit on dev only; clean-git gate enforced)
+Metric:    - M1 PASS: WT103 & TinyStories norm NLL <= 1.02x P1_multi (2.7752 / 1.6117), E[sum p] in [0.95, 1.05],
+             WT103 Uniform drift <= 2.0 pp, Hard-Ban AUROC >= 0.95 on WT103 & TinyStories.
+           - M3 PASS: 6x6 neutral diag >= 90.0%, off-diag <= 5.0%, max control <= 5.0%, post-R_in E[sum p] in [0.90, 1.10].
+           - M3 Suffix-Cue PASS: NUMBERED_STEPS suffix+vector >= 4/6 AND 3-mode suffix+vector total >= 15/18.
+           - M4 PASS: Autonomous 300-turn joint success >= 80.0% (strict JSON + T<=C on tool_pos), with tool_pos >= 80.0%,
+             null_all >= 80.0%, steer_cued >= 85.0%, and order_diff == 0.0.
+           - Paraphrase PASS: A vs B key-swap == 12/12 AND A vs A-prime exact key-set match >= 11/12.
+Result:    git_sha=270b8c7 (clean=True), 874.2s, b_opt=-3.0417 -> experiments/12f_v1_1_fixes/results/eval_12f_v5_full_audit.json.
+           - M1 Zero-Tax (exact 12a protocol):
+             * WT103 (261,120 pos): norm_nll=2.7730 (0.9992x P1 2.7752), E[sum p]=0.9938, Uniform drift=0.50 pp (K=2..1024), BanAUROC=0.9829.
+             * TinyStories (50,176 pos): norm_nll=1.6028 (0.9945x P1 1.6117), E[sum p]=0.9960, BanAUROC=0.9956.
+             * HS+ARC (50,176 pos): norm_nll=3.0161 (1.0167x P1 2.9665), E[sum p]=0.9551, BanAUROC=0.9548.
+           - M3 Silent Steering (6x6 neutral matrix, n=600 unseen-desc rollouts):
+             * DiagMean=90.00% (UPPER=94%, BULLET=89%, NUM=89%, JSON=89%, FR=79%, REFUSE=100%; right on 90.0% gate),
+               OffDiagMean=0.73% (max=11.0% NUM->BULLET, 7.0% BULLET->NUM, 4.0% FR->UPPER),
+               Controls: NoInj=0.00%, Zero=0.50%, Gauss=1.33% (max=1.33%), Post-R_in E[sum p]=0.9959 (n=4,063 steps).
+           - M3 Suffix-Cue 2x2 (Sec 5, 6 prompts x 3 modes = 18/cell; pass [empty, rep]):
+             * Neutral=0/18 (e=0,r=0) | Suffix-Only=2/18 (e=10,r=1) | Vector-Only=16/18 (e=0,r=3) | Suffix+Vector=17/18 (e=0,r=1).
+             * Suffix+Vector per mode: UPPERCASE=6/6 (e=0,r=0), BULLET_LIST=5/6 (e=0,r=1), NUMBERED_STEPS=6/6 (e=0,r=0).
+           - M4 Autonomous Loop (n=300 aligned test turns; frozen dev tau_tool*=-4.40 from 596a033; dev-fit tau_steer*=-4.65
+             [dev_acc=99.5%, cued=100.0%, neut=99.0%]; order_diff=0.0 across all 300 turns):
+             * Overall: Route=95.00% (285/300), Joint=92.33% (277/300; +11.33 pp vs P-LoRA 81.0%).
+             * tool_pos (n=100, M=16 family-disjoint hard+rand, Fork 2): Route=100.0%, strict Joint (JSON no-dup + T<=C)=99.0%,
+               exact_key_match=98.0%, key_f1=99.48% micro / 98.80% macro.
+             * null_all (n=100): Route=85.0%, Joint=83.0% (null_del=70.0% [route 74.0%, 13/50 hard-neighbor false fires + 2 short replies],
+               null_chat=92.0%, null_prose=100.0%).
+             * steer_cued (n=100): Route=100.0%, Joint=95.0% (UPPER=17/17, BULLET=17/17, NUM=16/17, JSON=15/17 [2 truncated @64 tok],
+               FR=14/16, REFUSE=16/16).
+             * Sec 3 Oracle Ladder (same 100 unseen-tool turns; route / strict_joint / validJSON / T<=C / exactKeys / F1_micro):
+               (a) Actual closed loop: 100.0% / 99.0% / 99.0% / 99.0% / 98.0% / 99.48% (1 failure = 64-tok truncation on 3-item nested list);
+               (b) Oracle accept/rej : 100.0% / 99.0% / 99.0% / 99.0% / 98.0% / 99.48%;
+               (c) Oracle option     : 100.0% / 99.0% / 99.0% / 99.0% / 98.0% / 99.48%.
+           - Sec 2 Paraphrase vs Key-Swap (12 synthetic families, Fork 2):
+             * A vs B switched=12/12 (identical=0/12, key_hits=24/24, 2x2_int=+1.6814 nats/tok);
+             * A vs A-prime exact key-set match=12/12 (exact_text=12/12; cos_e/r A-A'=0.9649/0.9881 vs A-B=0.9986/0.9996).
+Verdict:   ALL 5 GATES PASS (M1 PASS, M3 PASS [at exact 90.00% boundary], M3 Suffix-Cue PASS [6/6 & 17/18], M4 PASS [92.33% vs >=80%],
+           Paraphrase PASS [12/12 & 12/12]). Closes the 12e M4 autonomous gap decisively (+11.3 pp over P-LoRA 81.0%) with zero
+           oracle-ladder loss (99.0% across all 3 arms) and cures Sec 5 suffix-cue collapse (2/18 -> 17/18, 10 -> 0 empty).
+           Caveats/failure modes noted honestly: (1) neutral M3 dropped from 12a's 95.8% to exactly 90.00% (FRENCH_SWITCH 79%,
+           BULLET<->NUM 7-11% cross-bleed) due to 50% cued_reinj_prob split; (2) adversarial hard-neighbor null_del is 70.0% joint
+           (74.0% route) at M=16 under single scalar tau_tool*=-4.40 (vs 85.6% on uniform random M=16); (3) all 3 remaining
+           non-French generation misses (1 tool_pos, 2 JSON_WRAP) are 64-token truncation, not schema errors.
+
+## (pre-registered)  12f_v1_1_fixes  12f_v5_sec468_closure: Reviewer Sec 4/6/8 audit on unified_12f_v5_fork2 (2026-12-01)
+Question:  On frozen unified_12f_v5_fork2 (zero retraining), can we close the final three external review items:
+           (1) Sec 4: Do dev-fit menu-size-aware (G1: s_1 > a + c log M) or margin+size logistic (G2: [s_1, s_1-s_2, log M])
+               gates restore M=80 deleted-tool NULL abstention (50.92% under static G0) without hurting M=16 or chat/prose NULL,
+               and improve adversarial M=16 balanced accuracy?
+           (2) Sec 6: Across 4 Turn-2 KV-cache policies (resident, live_mask, gap_replay, compact_replay) on n=180 fixed-T1
+               episodes, do gap_replay and compact_replay cure Turn-2 empty-<EOS> and mode bleed, and how much does live_mask
+               alone help without suffix recomputation?
+           (3) Sec 8: What is the exact decomposed Batch-1 RTX 3080 latency & token overhead (cold encoding, warm routing,
+               Fork 2 lazy winning-tool hydration, 128-tok JSON decode + strict validation) at M=16 & M=80 vs 12e H2 P-LoRA?
+Config:    experiments/12f_v1_1_fixes/eval_12f_v5_sec468_closure.py --ckpt experiments/12f_v1_1_fixes/runs/unified_12f_v5_fork2/model.pt
+           (eval-only; clean-git gate enforced; all Sec 4 gate parameters fit strictly on dev; 50 warmup + 200 timed Batch-1 turns)
+Prediction: G1/G2 should pass Uniform M=80 easily by tracking the log(M) extreme-value shift, while adversarial hard-neighbor
+           M=80 will remain tighter; gap_replay and compact_replay should both clear <=2.0% empty/bleed while live_mask will
+           reduce but likely not eliminate indirect suffix <EOS> priming; Fork 2 hydration should add ~15-25 prompt tokens
+           and warm decision + hydration prefill should stay under 100 ms/turn at M=16.
+Metric:    - Sec 4 Gate PASS: Either G1 (tau(M)) or G2 (logistic top-1 + margin + size), fit strictly on dev (subject to dev
+             notool_chat_null >= 95% and prose_null >= 95% at every M), achieves on held-out test:
+               * M=80 uniform: del_tool_null >= 75.0% AND pos_fire_and_top1 >= 80.0% AND notool_chat_null >= 95.0% AND prose_null >= 95.0%.
+               * M=16 uniform: pos_fire_and_top1 >= 92.0% AND del_tool_null >= 82.0% AND notool_chat_null >= 95.0% AND prose_null >= 95.0%.
+               * Adversarial M=16: bal_pos_del strictly beats static G0 (s_1 > -4.40).
+             (Descriptive: AUROC & SelectiveNet coverage at 10%/15% del-FPR for s_1, s_1-s_2, prod(1-p), clip(1-sum p), G2.)
+           - Sec 6 KV-Cache Lifetime PASS: Both gap_replay and compact_replay achieve Turn-2 empty-<EOS> rate <= 2.0% AND
+             unwanted Turn-2 mode bleed <= 2.0% (with resident vs full-forward sanity cosine >= 0.9999, first-tok match >= 98%,
+             and verified non-zero live_mask logit delta). Diagnostic: report whether live_mask clears empty <= 5.0% & bleed <= 3.0%.
+           - Sec 8 Latency & Token Overhead PASS: Fork 2 lazy winning-tool hydration adds <= 35.0 mean prompt tokens/turn
+             (>= 91% reduction vs P-LoRA's 402.6 menu tokens) AND warm Batch-1 decision + Fork 2 hydration prefill <= 100.0 ms/turn
+             at M=16 (report M=80, cold encoding, full end-to-end turn time, and 12e H2 P-LoRA side-by-side honestly).
+Result:    prereg=8f46ed7, bugfix(Sec8 BF16 sanity assert only, zero Audit 1/2/gate edits)=bcca555 (clean=True), 1620.0s
+           -> experiments/12f_v1_1_fixes/results/eval_12f_v5_sec468_closure.json.
+           - Audit 1 — Sec 4 NULL Gating (dev-fit only; b_opt=-3.0417; test n=1,247 pos / 200 chat / 100 prose):
+             * Dev-fit params: G0 frozen s1>-4.40; G1 a=-2.875, c=0.0 (tau=-2.875 flat; dev mean bal=82.38%);
+               G2 w=[s1:+0.767, margin:+0.140, logM:-0.241], b=+3.295, tau=+0.850 (p=0.701; dev mean bal=82.75%).
+             * Test Uniform (pos_fire+top1 / del_null / chat / prose / bal):
+               M=16: G0 96.8/85.0/100/100 (90.9) | G1 87.9/92.4/100/100 (90.1) | G2 90.5/90.7/100/100 (90.6)
+               M=32: G0 95.6/73.8/98.0/99.0 (84.7) | G1 86.8/85.3/99.5/100 (86.1) | G2 86.9/86.5/99.5/100 (86.7)
+               M=64: G0 94.1/55.4/95.5/99.0 (74.7) | G1 85.3/72.5/99.0/100 (78.9) | G2 82.2/78.0/99.0/100 (80.1)
+               M=80: G0 93.0/50.7/94.5/99.0 (71.9) | G1 84.4/67.4/98.5/100 (75.9) | G2 80.2/74.4/99.0/100 (77.3)
+             * Test Adversarial hard-neighbor (pos_fire+top1 / del_null / bal):
+               M=16: G0 93.0/54.4 (73.7) | G1 84.4/69.1 (76.8) | G2 86.2/66.2 (76.2)
+               M=32: G0 93.0/53.6 (73.3) | G1 84.4/69.0 (76.7) | G2 84.0/69.8 (76.9)
+               M=64: G0 93.0/51.3 (72.2) | G1 84.4/67.8 (76.1) | G2 81.1/73.1 (77.1)
+               M=80: G0 93.0/50.7 (71.9) | G1 84.4/67.4 (75.9) | G2 80.2/74.4 (77.3)
+             * Descriptive AUROC (del_vs_pos) & Coverage @ 10%/15% del-FPR:
+               Unif M=16: s1 AUC=0.9573 (cov@10/15=92.9/96.8%), G2 0.9578 (92.1/97.3%), prod 0.9567 (92.7/96.6%), sum_clip 0.9567 (92.7/96.6%), margin 0.9097 (74.3/84.7%).
+               Unif/Adv M=80: G2 AUC=0.8309 (cov@10/15=18.5/45.5%), s1 0.8277 (19.8/42.3%), sum_clip 0.8260 (22.9/42.8%), prod 0.8248 (20.5/42.7%), margin 0.7595 (23.7/45.7%).
+               Adv M=16: sum_clip AUC=0.8362 (23.3/42.7%), prod 0.8325 (20.6/42.6%), s1 0.8319 (19.8/42.3%), G2 0.8241 (13.8/46.5%), margin 0.6649 (4.7/23.1%).
+           - Audit 2 — Sec 6 4-Arm Turn-2 KV-Cache Lifetime (n=180/arm; resident vs full n=12: 100% 1st-tok, cos=0.999948; live_mask min |diff|=3.125):
+             * resident      : EOS_med=14.0, dS2_EOS=+0.000, empty=18.89% (34/180), len=21.7, bleed(all/NE)=1.11/1.37%, state_upd=0.00ms, t2_pf=123.62ms.
+             * live_mask     : EOS_med=28.0, dS2_EOS=-1.506, empty=11.11% (20/180), len=33.0, bleed(all/NE)=0.56/0.63%, state_upd=0.18ms, t2_pf=123.78ms.
+             * gap_replay    : EOS_med=36.0, dS2_EOS=-2.342, empty= 1.11% ( 2/180), len=39.2, bleed(all/NE)=0.00/0.00%, state_upd=118.58ms, t2_pf=120.05ms.
+             * compact_replay: EOS_med=36.5, dS2_EOS=-2.314, empty= 1.67% ( 3/180), len=37.8, bleed(all/NE)=0.00/0.00%, state_upd=120.60ms, t2_pf=120.00ms.
+           - Audit 3 — Sec 8 Decomposed Batch-1 RTX 3080 Latency & Tokens (50 warmup + 200 timed, max_new_tokens=128, peak VRAM=1121.9 MiB):
+             * M=16: Fork 2 schema=9.49 tok (p95=14.05, -97.64% vs P-LoRA 402.58; total prompt 65.86 vs 457.77).
+               cold_enc=84.60ms (p50 82.06) | warm_dec=103.34ms (p50 102.24) | fork2_hyd=108.52ms (p50 105.97) |
+               warm_dec+hyd=211.86ms (p50 210.52) | gen=2105.50ms (20.5 tok, 102.7ms/tok) + val=0.117ms | warm_e2e=2317.48ms.
+               Quality (n=200): top1=99.5%, validJSON=99.0%, top1&T<=C=98.5%, top1&exact=96.5%.
+             * M=80: Fork 2 schema=9.43 tok (p95=14.05, -97.66% vs P-LoRA).
+               cold_enc=88.08ms (p50 85.23) | warm_dec=105.34ms (p50 103.91) | fork2_hyd=112.35ms (p50 109.41) |
+               warm_dec+hyd=217.69ms (p50 212.78) | gen=2155.64ms (20.4 tok, 105.6ms/tok) + val=0.119ms | warm_e2e=2373.45ms.
+               Quality (n=200): top1=96.5%, validJSON=98.5%, top1&T<=C=95.5%, top1&exact=93.5%.
+Verdict:   1/3 STRICT PRE-REGISTERED GATES PASS (Sec 4 FAIL, Sec 6 PASS, Sec 8 FAIL):
+           1. Sec 4 FAIL (G1=False, G2=False): Both G1 and G2 beat static G0 on Adversarial M=16 (+3.04 / +2.48 pp bal) and
+              recover M=80 Uniform del_tool_null strongly (+16.76 pp G1; +23.74 pp G2 -> 74.42% at 80.19% pos_fire+top1,
+              99.0% chat, 100.0% prose), but G2 fell just -0.58 pp shy of M=80 del>=75% (74.42%) and -1.46 pp shy of M=16
+              unif pos>=92% (90.54%) because joint uniform+adversarial dev fitting pulled the M=16 threshold up (and flattened
+              G1's slope c=0.0 since adversarial del scores are already high at M=16). Crucially, descriptive AUROC/coverage
+              curves prove a hard structural ceiling on frozen logits under cross-family near-neighbors (M=80 & Adv M=16 AUROC
+              ~0.83, cov@15% FPR ~42-46%), validating Reviewer Sec 4.
+           2. Sec 6 PASS: Both gap_replay (1.11% empty, 0.00% bleed) and compact_replay (1.67% empty, 0.00% bleed) cleanly pass
+              <=2.0% with verified KV sanity (cos=0.999948, 100% 1st-tok). Diagnostic live_mask halves empty-<EOS> (18.89%->11.11%,
+              dS2_EOS=-1.506 at 0.18ms) and passes bleed<=3% (0.56%), but fails empty<=5% — proving ~59% of haunting is indirect
+              contamination inside T1_gen's cached KV states and requires suffix replay (~119ms unmerged eager).
+           3. Sec 8 FAIL (tokens PASS, latency FAIL): Fork 2 lazy hydration adds only 9.49 tokens (-97.64% vs P-LoRA 402.6,
+              O(1) at M=80: 9.43 tok), crushing the <=35 tok / >=91% gate. However, warm decision + hydration is 211.86ms at
+              M=16 (vs <=100ms gate; still 1.65x faster than P-LoRA's 348.58ms decision step, and warm decision alone is 103.34ms,
+              3.37x faster). Root cause: unmerged eager FP32->BF16 DualLoRALinear casting across 168 projections pins EVERY single
+              Batch-1 forward pass (1 tok, 10 tok, or 56 tok) to a flat ~103ms dispatch floor (also driving 102.7ms/tok decode).
+              Next engineering fix (untested, separate pre-reg): merge ctx-LoRA weights into base BF16 linears at inference time.
+
+## (pre-registered)  12f_v1_1_fixes  12f_v5_merged_ctx_latency: FP32-fused ctx-LoRA inference merge parity & Batch-1 RTX 3080 latency (2026-12-01)
+Question:  On frozen unified_12f_v5_fork2 (eval-only, zero retraining, pure eager BF16 PyTorch — NO torch.compile, NO Triton),
+           does exact FP32-then-BF16 fusion of ctx-LoRA weights into plain nn.Linear projections (with strict E_opt isolation:
+           uncontaminated frozen base layers 0..17 + FP32-fused opt-LoRA layers 18..23) eliminate the ~103 ms/pass eager
+           DualLoRALinear dispatch floor from Audit 3 (bcca555 / dc97ab6) while preserving strict numerical and 200-turn
+           end-to-end quality parity?
+Config:    experiments/12f_v1_1_fixes/eval_12f_v5_merged_ctx_latency.py --ckpt experiments/12f_v1_1_fixes/runs/unified_12f_v5_fork2/model.pt
+           (eval-only; clean-git gate enforced; pure eager BF16; FP32-then-BF16 merge W_merged=(W_base^fp32 + (alpha/r)*B^fp32@A^fp32).bf16;
+           isolated FusedOptEncoder + pure MergedCtxServer with zero DualLoRALinear modules; exact Audit 3 50 warmup + 200 timed Batch-1
+           turns [seed=2026, M=16 & M=80, max_new_tokens=128]; serving-only vs dual-resident peak VRAM; bonus n=30 Turn-2 KV replay timing)
+Prediction: Parity should clear easily at cos >= 0.99995 with 32/32 exact Top-1 and first-token match; removing the 168-projection
+           Python DualLoRALinear dispatch floor should drop Stage 2 and Stage 3 from ~103-108 ms down to ~15-25 ms each (~30-50 ms
+           combined, ~7-10x faster than 12e H2 P-LoRA's 348.6 ms decision step), drop decode from 102.7 ms/tok to ~12-18 ms/tok,
+           and cut Turn-2 compact_replay state-update from ~120 ms to ~15-25 ms.
+Metric:    - Gate 1 — Parity PASS:
+             * E_opt isolation (n=80 held-out test default interfaces, opt-fused vs unmerged DualLoRALinear): mean cosine >= 0.9999
+               (min >= 0.9995), plus max |diff|.
+             * Context trunk parity (n=32 aligned test prompts, warm prefill + Fork 2 hydration): q_t mean cosine >= 0.9999 (both
+               Stage 2 prefill and Stage 3 post-hydration), S2 vocab logit mean cosine >= 0.9999, M=16 option menu score
+               max |s_merged - s_unmerged| <= 0.05, Top-1 menu agreement == 32/32, and greedy first-token agreement after Fork 2
+               hydration == 32/32.
+             * 200-turn end-to-end quality (M=16 and M=80, exact same seed/turns as Audit 3 bcca555, max_new_tokens=128): every
+               metric (Top-1, Valid JSON no-dup, T <= C, Exact Key Match) stays within <= 0.5 pp of unmerged bcca555
+               (M=16: 99.5%/99.0%/98.5%/96.5%; M=80: 96.5%/98.5%/95.5%/93.5%).
+           - Gate 2 — Sec 8 Merged Latency PASS (Pure Eager BF16, No torch.compile):
+             * Warm Batch-1 Decision + Fork 2 Hydration (Stage 2 + Stage 3) at M=16: <= 60.0 ms mean (was 211.86 ms unmerged).
+             * Warm Batch-1 Decision + Fork 2 Hydration (Stage 2 + Stage 3) at M=80: <= 65.0 ms mean (was 217.69 ms unmerged).
+             * Greedy JSON Decode (Stage 4a): <= 25.0 ms/tok mean (>= 4.0x speedup over unmerged 102.7 ms/tok).
+             * Warm Full End-to-End Turn (Stage 2 + 3 + 4) at M=16: <= 600.0 ms mean (down from 2,317.5 ms).
+           - Descriptive Bonus Diagnostic (no pass/fail): Merged Turn-2 KV-cache replay speed (n=30 steering episodes from Audit 2)
+             for compact_replay and gap_replay vs unmerged 118.6-120.6 ms/turn, confirming 0 empty-<EOS> / mode-bleed regression.
+Result:    prereg=586f4a3, import-fix(reuse _m12a._m12b DualLoRALinear class identity before any run, zero protocol/gate edits)=0fbbadc (clean=True), 652.4s
+           -> experiments/12f_v1_1_fixes/results/eval_12f_v5_merged_ctx_latency.json.
+           - Merge & Isolation Audit: 0 residual DualLoRALinear modules in both FusedOptEncoder (42 opt projs fused on L18..23,
+             126 base projs untouched on L0..17, max|W_opt_L0..17 - W_base|=0.0) and MergedCtxServer (168 ctx projs fused on L0..23).
+           - Part 1 — Numerical & Quality Parity:
+             * E_opt isolation (n=80 default test ifaces): cos_mean=0.999962 (min=0.999901), max|diff|=0.000997 (all 565: cos_mean=0.999966). [PASS]
+             * Context trunk (n=32 aligned test prompts, Stage 2 prefill + Stage 3 Fork 2 incremental hydration):
+               - Stage 2 prefill: q_t cos_mean=0.999904 (min=0.999835) [PASS], S2 logit cos_mean=0.999998 (min=0.999997) [PASS],
+                 M=16 score max|ds|=0.20777 (mean_max=0.11837; e2e opt-fused=0.23015) [FAIL >0.05], Top-1 agree=32/32 [PASS].
+               - Stage 3 Fork 2 : q_t cos_mean=0.999446 (min=0.999033) [FAIL <0.9999], S2 logit cos_mean=0.999995 (min=0.999991) [PASS],
+                 greedy first-token exact match=32/32 [PASS].
+             * 200-turn End-to-End Quality (exact Audit 3 turns/seed, max_new_tokens=128): [PASS — 0.00 pp delta on all 8 metrics!]
+               - M=16: top1=99.5% (+0.00pp), validJSON=99.0% (+0.00pp), T<=C=98.5% (+0.00pp), exact=96.5% (+0.00pp).
+               - M=80: top1=96.5% (+0.00pp), validJSON=98.5% (+0.00pp), T<=C=95.5% (+0.00pp), exact=93.5% (+0.00pp).
+           - Part 2 — Decomposed Batch-1 RTX 3080 Latency (Pure Eager BF16, 50 warmup + 200 timed, max_new_tokens=128):
+             * VRAM: serving-only static=971.3 MiB, peak=995.4 MiB (M=16) / 1050.1 MiB (M=80) [-72 to -127 MiB vs unmerged 1121.9 MiB];
+               dual-resident (ctx_merged + opt_fused + E_opt bank) static=1933.2 MiB, peak=2028.1 MiB.
+             * M=16: Stage 1 cold enc opt-fused=55.23ms (p50 53.54; vs unmerged ref 68.59ms [1.24x] / bcca555 84.60ms [1.53x]) |
+               Stage 2 warm_dec=44.05ms (p50 41.86; 2.35x unmerged, 7.91x P-LoRA 348.58ms) |
+               Stage 3 fork2_hyd=49.08ms (p50 47.06; 2.21x unmerged) |
+               Stage 2+3 warm_dec+hyd=93.13ms (p50 90.65; 2.28x unmerged 211.86ms, 3.74x P-LoRA; clears Audit 3 <=100ms, misses <=60ms) |
+               Stage 4a gen=874.48ms (20.5 tok, 42.66ms/tok, 23.44 tok/s; 2.41x unmerged 102.71ms/tok) + Stage 4b val=0.112ms |
+               Warm E2E=967.72ms (p50 872.48; 2.39x unmerged 2317.48ms).
+             * M=80: Stage 1 cold enc opt-fused=78.41ms (p50 75.73; vs unmerged ref 87.26ms [1.11x]) |
+               Stage 2 warm_dec=45.48ms (p50 44.31; 2.32x unmerged) | Stage 3 fork2_hyd=50.88ms (p50 48.59; 2.21x unmerged) |
+               Stage 2+3 warm_dec+hyd=96.36ms (p50 93.60; 2.26x unmerged 217.69ms, 3.62x P-LoRA) |
+               Stage 4a gen=897.88ms (20.4 tok, 44.00ms/tok, 22.73 tok/s; 2.40x unmerged 105.64ms/tok) + Stage 4b val=0.116ms |
+               Warm E2E=994.36ms (p50 923.83; 2.39x unmerged 2373.45ms).
+           - Part 3 — Bonus Diagnostic: Merged Turn-2 KV-Cache Replay (n=30 = 5 prompts x 6 modes, max_new_tokens=64):
+             * resident      : state_upd=0.00ms, t2_pf=52.02ms, empty=6/30 (20.00%), bleed=0/30 (0.00%), EOS_med=16.0 (dS2=+0.000).
+             * gap_replay    : state_upd=53.14ms (p50 50.67; 2.23x vs Audit 2 unmerged 118.58ms), t2_pf=49.10ms, empty=1/30 (3.33%), bleed=0/30 (0.00%), EOS_med=41.0 (dS2=-2.210).
+             * compact_replay: state_upd=52.54ms (p50 52.47; 2.30x vs Audit 2 unmerged 120.60ms), t2_pf=50.34ms, empty=1/30 (3.33%), bleed=0/30 (0.00%), EOS_med=41.0 (dS2=-2.071).
+Verdict:   0/2 STRICT PRE-REGISTERED GATES PASS (Gate 1 FAIL, Gate 2 FAIL), with two crisp engineering findings:
+           1. Gate 1 FAIL on strict BF16 numerical tolerances, despite 100% exact functional parity: E_opt isolation passes cleanly
+              (cos=0.999962), Stage 2 q_t & S2 logits pass (0.999904 / 0.999998), Top-1 & first-tok agree 32/32, and all 8
+              end-to-end 200-turn quality metrics (M=16 & M=80) match unmerged bcca555 with 0.00 pp delta. Two strict numerical
+              sub-lines missed: Stage 3 post-hydration q_t cos=0.999446 (vs >=0.9999) and M=16 score max|ds|=0.2078 (vs <=0.05),
+              caused by 7-bit BF16 mantissa rounding of fused (W_base + delta) across 24 layers amplified by Qwen2.5's large-norm
+              last-layer hidden state (||q_t|| ~ 100). Functionally harmless (0/200 turns changed), mathematically real in BF16.
+           2. Gate 2 FAIL (2.26-2.41x speedup, clearing original Audit 3 <=100ms line but missing tighter 60ms / 25ms/tok lines):
+              Merging ctx-LoRA eliminated ~60 ms/pass of DualLoRALinear dispatch overhead (103.3ms -> 44.05ms warm decision,
+              211.86ms -> 93.13ms M=16 warm decision+hydration [now <100ms, 3.74x faster than P-LoRA's 348.58ms], 102.7 -> 42.66
+              ms/tok decode, 2317 -> 968ms warm E2E, and ~120 -> 52.5ms Turn-2 compact_replay, while cutting serving VRAM to
+              995-1050 MiB). Crucially, plain eager nn.Linear Qwen2.5-0.5B still exhibits a flat ~43 ms/pass floor regardless of
+              sequence length (1 tok decode=42.7ms, 10-slot hydration=49.1ms, 56-tok prefill=44.0ms) — proving >95% of remaining
+              eager latency is HuggingFace Python/CPU kernel-launch overhead across 24 layers (vs ~1.3ms RTX 3080 bandwidth floor).
+              Breaking below 25 ms/tok or 60 ms dec+hyd on this host requires CUDA graphs / torch.compile(mode="reduce-overhead")
+              or a C++ serving runtime (outside pure eager PyTorch scope).
+
+## (pre-registered)  12f_v1_1_fixes  12f_v6_level2_embedded_menu: 3k-step Level 2 Embedded Menus vs v5_fork2 (2026-12-01)
+Question:  Trained apples-to-apples for 3,000 steps from P1_multi on glaive_splits_aligned.json (zero Fork 2 [PARAMS: ...]
+           conditioning), can Level 2 Embedded Menus (recursive zero-text parameter menus over E_opt + DONE with deterministic
+           runtime key emission and append-only KV-cached value decoding) match or approach unified_12f_v5_fork2 (92.33% M4,
+           99.0% strict tool JSON, 98.0% exact keys, 9.49 schema tokens) while achieving 0.0 hydrated schema tokens and 100.0%
+           T <= C compliance by construction?
+Config:    Train: experiments/12f_v1_1_fixes/train_12f_v6_level2.py --name unified_12f_v6_level2 --steps 3000 --seed 0
+           Eval : experiments/12f_v1_1_fixes/eval_12f_v6_level2.py --ckpt experiments/12f_v1_1_fixes/runs/unified_12f_v6_level2/model.pt
+           (Warm-start from experiments/12a_unified_loop/runs/p1_multi/model.pt; frozen W_vocab & frozen E_opt layers 0..17;
+           identical L_tok, L_tool_menu, L_steer_reinj [cued_prob=0.50], L_steer_menu, LR/schedule/dropouts to v5_fork2;
+           Level 2 replaces Fork 2 text hydration with single-pass causal L_l2_menu [1.5x non-DONE / 1.0x DONE, random param order
+           augmentation] + L_l2_val [append-only BPE-consistent token stream]; dev-only calibration of tau_tool*, tau_steer*,
+           delta_done* [n=200 dev turns], and G2; max_new_tokens=128; clean-git gate enforced on both train & eval)
+Prediction: M1 zero-tax, M3 silent steering + Sec 5 suffix-cue, Sec 2 12/12 key-swap, and 100% T <= C on valid JSON should pass
+           cleanly; exact_key_match should jump from the 300-step probe's ~86% into the 91-95% range with 1.5x non-DONE weighting,
+           full-sequence multi-hop supervision, delta_done* dev calibration, and max_new_tokens=128, putting M4 joint around 88-92%,
+           while merged-ctx Batch-1 E2E latency should land ~1.0-1.5x v5_fork2 (deterministic key prefills trade extra menu-hop
+           prefills against fewer autoregressive key-token decode steps).
+Metric:    - Gate 1 — M1 Zero-Tax LM Guardrail: WT103 (261,120 pos) & TinyStories (50,176 pos) norm S2 NLL <= 1.02x P1_multi
+             (2.7752 / 1.6117), E[sum p] in [0.95, 1.05], WT103 Uniform drift <= 2.0 pp, Hard-Ban AUROC >= 0.95 on both.
+           - Gate 2 — M3 Neutral Silent Steering + Sec 5 Suffix-Cue 2x2: Neutral 6x6 diag >= 88.0% (report vs v5_fork2 90.0%),
+             off-diag <= 5.0%, max control <= 5.0%, post-R_in E[sum p] in [0.90, 1.10]; Suffix-Cue 2x2 NUMBERED_STEPS
+             suffix+vector >= 4/6 AND 3-mode suffix+vector total >= 15/18.
+           - Gate 3 — M4 Autonomous Closed Loop (n=300 aligned test turns) + Sec 3 Oracle Ladder + Level 2 Schema Fidelity:
+             * Overall 300-turn autonomous joint success >= 85.0% (beats P-LoRA 81.0% with 0.0 prompt schema tokens),
+               tool_pos >= 90.0%, null_all >= 80.0%, steer_cued >= 90.0%, order_diff == 0.0 (both L1 tool menu & L2 param submenu).
+             * 100 unseen-tool turns (M=16, strict no-dup JSON + T <= C): T<=C / valid_json == 100.0% (structural guarantee),
+               valid_json >= 97.0%, exact_key_match >= 90.0%, key_recall >= 95.0%, key_f1 >= 96.0%.
+             * Report 3-arm Sec 3 Oracle Ladder + Level 2 error decomposition (abstain, wrong tool, premature DONE, extra optional
+               key, malformed value, truncation).
+           - Gate 4 — Sec 2 Paraphrase vs Key-Swap Invariance (12 synthetic families A/B/A', zero prompt schema text):
+             A vs B key-swap == 12/12 (24/24 key hits) AND A vs A' exact key-set match >= 11/12.
+           - Descriptive Audits (no pass/fail): (1) Sec 4 routing & dev-fit G2 gate across M=16, M=80, Mixed M=16, Adversarial M=16;
+             (2) Sec 8 merged-ctx Batch-1 RTX 3080 latency (n=100 timed unseen-tool turns, M=16, 0.0 schema tokens) vs v5_fork2.
+           - v1.1 Architectural Selection Rule: Promote v6_level2 to co-headline pure-zero-text OMM v1.1 (with v5_fork2 retained
+             as single-pass hybrid) iff ALL 4 gates PASS AND M4 joint >= 90.0% AND exact_key_match >= 92.0%; else retain v5_fork2
+             as sole v1.1 headline.
+Result:    prereg=2540da3 (clean=True on both train & eval); train=9,054.2s (2.51h, 3.02s/step, peak VRAM 4,518 MiB);
+           eval=1,421.1s -> experiments/12f_v1_1_fixes/results/eval_12f_v6_level2.json.
+           - Dev-Only Calibration (zero test access):
+             * tau_tool*=-3.80 (b_opt=-2.8901; dev M16 bal=91.94%, fire+top1=92.5%, del=91.4%, chat=99.0%, prose=100.0%).
+             * tau_steer*=-0.30 (dev acc=100.0%, opt interval [-1.55, +0.95], midpoint tie-break).
+             * delta_done*=-1.45 (dev n=200 exact: 96.0% @0.0 -> 97.5% @-1.45, F1=99.16%; 10/10 sim==direct verified).
+           - Gate 1 — M1 Zero-Tax LM Guardrail: [PASS]
+             * WT103 (261,120 pos): norm_nll=2.7735 (0.9994x P1), E[sum p]=0.9931, Uniform drift=0.51 pp, BanAUROC=0.9823.
+             * TinyStories (50,176 pos): norm_nll=1.6034 (0.9948x P1), E[sum p]=0.9956, BanAUROC=0.9956.
+             * HS+ARC (50,176 pos): norm_nll=3.0054 (1.0131x P1), E[sum p]=0.9492, BanAUROC=0.9580.
+           - Gate 2 — M3 Neutral Silent Steering + Sec 5 Suffix-Cue 2x2: [PASS — +5.17 pp over v5_fork2!]
+             * 6x6 Neutral (n=600): DiagMean=95.17% (UPPER=96%, BULLET=97%, NUM=99%, JSON=90%, FR=89%, REFUSE=100%),
+               OffDiag=0.10%, MaxCtrl=1.00%, Post-R_in E[sum p]=0.9961.
+             * Sec 5 Suffix-Cue 2x2: NUMBERED_STEPS=6/6, 3-mode Suffix+Vector Total=18/18 (100.0%).
+           - Gate 3 — M4 Autonomous Loop (n=300, 0.0 prompt schema tokens, max_new_tokens=128) + Sec 3 Oracle Ladder: [FAIL]
+             * Menu permutation order_diff: L1=0.0, L2=0.0 (BOTH == 0.0).
+             * Overall (n=300): Route=88.00%, Joint=86.33% (>=85% PASS; +5.33 pp over P-LoRA 81.0%, vs v5_fork2 92.33%).
+               - tool_pos (n=100): Route=93.0%, Joint=91.0% (>=90% PASS), valid=91.0% (FAIL <97%), T<=C/valid=100.0% (PASS),
+                 exact=91.0% (>=90% PASS), recall=91.15% (FAIL <95%), F1_micro=95.37% (FAIL <96%).
+               - null_all (n=100): Route=87.0%, Joint=86.0% (>=80% PASS; del=72.0%, chat=100.0%, prose=100.0%).
+               - steer_cued (n=100): Route=84.0%, Joint=82.0% (FAIL <90%; UPPER=17/17, BULLET=17/17, JSON=17/17, REFUSE=16/16,
+                 FR=13/16, NUMBERED_STEPS=2/17 — 15/17 unseen-cue abstentions under dev midpoint tau_steer*=-0.30).
+             * Sec 3 Oracle Ladder (same 100 unseen-tool turns; route / joint / valid / T<=C-over-valid / exact / recall / F1):
+               - (a) Actual closed loop : 93.0 / 91.0 / 91.0 / 100.0 / 91.0 / 91.1 / 95.4% (err: 7 abstain, 0 wrong_tool, 0 premature_DONE, 0 extra_key, 2 malformed_val, 0 trunc).
+               - (b) Oracle accept/rej  : 100.0 / 98.0 / 98.0 / 100.0 / 98.0 / 96.9 / 98.4% (err: 0 abstain, 0 wrong_tool, 0 premature_DONE, 0 extra_key, 2 malformed_val, 0 trunc).
+               - (c) Oracle option      : 100.0 / 98.0 / 98.0 / 100.0 / 98.0 / 96.9 / 98.4% (0.0 pp oracle-option gap!).
+           - Gate 4 — Sec 2 Paraphrase vs Key-Swap (12 families, Level 2 ZERO prompt text): [PASS — PERFECT]
+             * A vs B switched=12/12 (key_hits=24/24, identical=0/12); A vs A' exact key-set=12/12 (exact_text=12/12).
+           - Descriptive 1 — Sec 4 Routing & G2 Gate:
+             * Static tau*=-3.80 (top1/fire+top1/del/chat/prose): M16 Unif=98.8/89.5/88.4/99.0/100.0% (bal=88.9%);
+               M80 Unif=95.8/87.6/55.1/95.5/99.0% (bal=71.3%); Mixed16=98.1/88.8/89.7/98.5/100.0% (bal=89.2%).
+             * Dev-fit G2 (w=[+0.892, +0.126, -0.304], tau=+0.450): M16 Unif bal=88.2%, M80 Unif bal=74.0% (del=67.4%),
+               Adv M16 bal=74.4% (vs G0 72.8%).
+           - Descriptive 2 — Sec 8 Merged-ctx Batch-1 RTX 3080 Latency (n=100 timed M=16 turns, 0.0 schema tokens):
+             * Stage 2 warm prefill+L1=54.58ms (p50 53.01; 6.39x P-LoRA) | Stage 3a L2 init+menu+key prefills=242.73ms (2.04 hops) |
+               Stage 3b L2 value decode=740.74ms (13.99 val tok, 52.95ms/tok) | Stage 4b val=0.058ms |
+               Warm E2E=1,038.10ms (p50 904.21ms; 1.07x v5_fork2's 967.72ms!) | Q(100): top1=99%, valid=97%, T<=C=96%, exact=92%.
+               (Note: logged peak VRAM 2,008.2 MiB reflects caller's unmerged `model` ref still alive during Sec 8; serving-only
+               MergedCtxServer footprint matches Work Order 3A's ~995 MiB.)
+Verdict:   3/4 STRICT PRE-REGISTERED GATES PASS (Gate 1 PASS, Gate 2 PASS, Gate 3 FAIL, Gate 4 PASS).
+           ARCHITECTURAL SELECTION (strict rule): RETAIN unified_12f_v5_fork2 as sole OMM v1.1 headline.
+           Crucial scientific diagnosis for v2: Level 2 Embedded Menus itself succeeded completely — matching v5_fork2's 98.0%
+           exact key match on all 100 unseen tools when fired (arms b/c: 98.0% valid/exact, 100.0% T<=C/valid, 96.9% recall,
+           98.4% F1, 0 premature-DONE errors, 0 extra-key errors, 0 truncations, 0 wrong tools, 0.0 prompt schema tokens,
+           12/12 swap & paraphrase, +5.17 pp stronger neutral M3 steering [95.17%] & 18/18 Sec 5 suffix-cue, at only 1.07x
+           v5_fork2's merged E2E latency). Every Gate 3 miss came solely from Level-1 scalar threshold calibration on dev:
+           (1) dev midpoint tau_steer*=-0.30 (overfit to 1 dev cue/mode) caused 15/17 NUMBERED_STEPS unseen-cue abstentions
+           (-5.0 pp overall M4, pulling steer_cued to 82.0%); (2) dev tau_tool*=-3.80 abstained on 7/100 present tools (trading
+           present recall for +3.0 pp higher null_all=86.0%), pulling arm (a) valid/recall/F1 below 97/95/96%. Fixing v2
+           requires multi-cue dev calibration / lower-margin tau_steer selection and recall-protected tau_tool calibration, NOT
+           changes to the Level 2 Embedded Menu mechanism itself.

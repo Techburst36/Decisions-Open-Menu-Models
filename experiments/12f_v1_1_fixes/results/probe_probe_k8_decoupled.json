@@ -1,0 +1,134 @@
+{
+  "name": "probe_k8_decoupled",
+  "num_slots": 8,
+  "key_swap": {
+    "identical": "10/12",
+    "switched": "0/12",
+    "key_hits": "11/24",
+    "mean_cos_r": 0.991086353858312,
+    "mean_2x2_int": 0.001971095836525536,
+    "details": [
+      {
+        "tool": "get_weather",
+        "kA": "city",
+        "kB": "location",
+        "cos_r": 0.9983121156692505,
+        "int": 0.0011379448571849082,
+        "switched": false,
+        "gA": "{\"location\": \"Oslo\"}",
+        "gB": "{\"location\": \"Oslo\"}"
+      },
+      {
+        "tool": "calculate_loan",
+        "kA": "principal",
+        "kB": "loan_amount",
+        "cos_r": 0.9903337955474854,
+        "int": 0.0030814485816347964,
+        "switched": false,
+        "gA": "{\"loan_amount\": 250000}",
+        "gB": "{\"loan_amount\": 250000}"
+      },
+      {
+        "tool": "convert_currency",
+        "kA": "amount",
+        "kB": "value",
+        "cos_r": 0.9990494847297668,
+        "int": 0.006662583754181828,
+        "switched": false,
+        "gA": "{\"amount\": 150, \"from_currency\": \"USD\", \"to_currency\": \"EUR\"}",
+        "gB": "{\"amount\": 150, \"from_currency\": \"USD\", \"to_currency\": \"EUR\"}"
+      },
+      {
+        "tool": "translate_text",
+        "kA": "text",
+        "kB": "content",
+        "cos_r": 0.9959139823913574,
+        "int": -0.014688076238986214,
+        "switched": false,
+        "gA": "{\"text\": \"hello world\", \"source_language\": \"fr\", \"target_language\": \"en\"}",
+        "gB": "{\"text\": \"hello world\", \"source_language\": \"English\", \"target_language\": \"French\"}"
+      },
+      {
+        "tool": "get_stock_price",
+        "kA": "ticker",
+        "kB": "symbol",
+        "cos_r": 0.9985824227333069,
+        "int": -0.006587414401243191,
+        "switched": false,
+        "gA": "{\"symbol\": \"AAPL\"}",
+        "gB": "{\"symbol\": \"AAPL\"}"
+      },
+      {
+        "tool": "search_web",
+        "kA": "query",
+        "kB": "keyword",
+        "cos_r": 0.9983385801315308,
+        "int": 0.005113935325896435,
+        "switched": false,
+        "gA": "{\"keyword\": \"quantum computing\"}",
+        "gB": "{\"keyword\": \"quantum computing\"}"
+      },
+      {
+        "tool": "send_email",
+        "kA": "recipient",
+        "kB": "to_address",
+        "cos_r": 0.9932999014854431,
+        "int": -0.006419386737445687,
+        "switched": false,
+        "gA": "{\"recipient\": \"alice@example.com\"}",
+        "gB": "{\"recipient\": \"alice@example.com\"}"
+      },
+      {
+        "tool": "check_calendar",
+        "kA": "date",
+        "kB": "start_date",
+        "cos_r": 0.9711045026779175,
+        "int": 0.008594785946830268,
+        "switched": false,
+        "gA": "{\"date\": \"2026-12-01\"}",
+        "gB": "{\"date\": \"2026-12-01\"}"
+      },
+      {
+        "tool": "search_flights",
+        "kA": "origin",
+        "kB": "departure_city",
+        "cos_r": 0.9940078258514404,
+        "int": 0.0013997597624211267,
+        "switched": false,
+        "gA": "{\"origin\": \"Montreal\"}",
+        "gB": "{\"origin\": \"Montreal\"}"
+      },
+      {
+        "tool": "play_music",
+        "kA": "artist",
+        "kB": "singer",
+        "cos_r": 0.9976762533187866,
+        "int": 0.004423662345893364,
+        "switched": false,
+        "gA": "{\"artist\": \"Daft Punk\"}",
+        "gB": "{\"artist\": \"Daft Punk\"}"
+      },
+      {
+        "tool": "find_recipe",
+        "kA": "ingredient",
+        "kB": "main_item",
+        "cos_r": 0.9711569547653198,
+        "int": -0.024405572428021827,
+        "switched": false,
+        "gA": "{\"query\": \"salmon\"}",
+        "gB": "{\"query_str\": \"salmon\"}"
+      },
+      {
+        "tool": "get_movie_info",
+        "kA": "title",
+        "kB": "film_name",
+        "cos_r": 0.9852604269981384,
+        "int": 0.045339479269960625,
+        "switched": false,
+        "gA": "{\"title\": \"Dune\"}",
+        "gB": "{\"title\": \"Dune\"}"
+      }
+    ]
+  },
+  "seconds": 1510.0
+}

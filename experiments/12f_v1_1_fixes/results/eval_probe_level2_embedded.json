@@ -1,0 +1,166 @@
+{
+  "key_swap_12": {
+    "switched": "12/12",
+    "identical": "0/12",
+    "key_hits": "24/24"
+  },
+  "execution_test": {
+    "n_eval": 200,
+    "valid_json": 0.965,
+    "exact_key_match": 0.88,
+    "schema_compliant_T_sub_C": 0.965,
+    "key_precision": 0.9945,
+    "key_recall": 0.9256,
+    "key_f1": 0.9588
+  },
+  "swap_details": [
+    {
+      "tool": "get_weather",
+      "kA": "city",
+      "kB": "location",
+      "sw": true,
+      "gA": "{\"city\": \"Oslo\"}",
+      "gB": "{\"location\": \"Oslo\"}"
+    },
+    {
+      "tool": "calculate_loan",
+      "kA": "principal",
+      "kB": "loan_amount",
+      "sw": true,
+      "gA": "{\"principal\": 250000}",
+      "gB": "{\"loan_amount\": 250000}"
+    },
+    {
+      "tool": "convert_currency",
+      "kA": "amount",
+      "kB": "value",
+      "sw": true,
+      "gA": "{\"amount\": 150}",
+      "gB": "{\"value\": 150}"
+    },
+    {
+      "tool": "translate_text",
+      "kA": "text",
+      "kB": "content",
+      "sw": true,
+      "gA": "{\"text\": \"hello world\"}",
+      "gB": "{\"content\": \"hello world\"}"
+    },
+    {
+      "tool": "get_stock_price",
+      "kA": "ticker",
+      "kB": "symbol",
+      "sw": true,
+      "gA": "{\"ticker\": \"AAPL\"}",
+      "gB": "{\"symbol\": \"AAPL\"}"
+    },
+    {
+      "tool": "search_web",
+      "kA": "query",
+      "kB": "keyword",
+      "sw": true,
+      "gA": "{\"query\": \"quantum computing\"}",
+      "gB": "{\"keyword\": \"quantum computing\"}"
+    },
+    {
+      "tool": "send_email",
+      "kA": "recipient",
+      "kB": "to_address",
+      "sw": true,
+      "gA": "{\"recipient\": \"alice@example.com\"}",
+      "gB": "{\"to_address\": \"alice@example.com\"}"
+    },
+    {
+      "tool": "check_calendar",
+      "kA": "date",
+      "kB": "start_date",
+      "sw": true,
+      "gA": "{\"date\": \"2026-12-01\"}",
+      "gB": "{\"start_date\": \"2026-12-01\"}"
+    },
+    {
+      "tool": "search_flights",
+      "kA": "origin",
+      "kB": "departure_city",
+      "sw": true,
+      "gA": "{\"origin\": \"Montreal\"}",
+      "gB": "{\"departure_city\": \"Montreal\"}"
+    },
+    {
+      "tool": "play_music",
+      "kA": "artist",
+      "kB": "singer",
+      "sw": true,
+      "gA": "{\"artist\": \"Daft Punk\"}",
+      "gB": "{\"singer\": \"Daft Punk\"}"
+    },
+    {
+      "tool": "find_recipe",
+      "kA": "ingredient",
+      "kB": "main_item",
+      "sw": true,
+      "gA": "{\"ingredient\": \"salmon\"}",
+      "gB": "{\"main_item\": \"salmon\"}"
+    },
+    {
+      "tool": "get_movie_info",
+      "kA": "title",
+      "kB": "film_name",
+      "sw": true,
+      "gA": "{\"title\": \"Dune\"}",
+      "gB": "{\"film_name\": \"Dune\"}"
+    }
+  ],
+  "samples": [
+    {
+      "tool": "generate_username",
+      "schema": [
+        "include_numbers",
+        "length"
+      ],
+      "gold": "{\"length\": 10, \"include_numbers\": true}",
+      "pred": "{\"length\": 10}"
+    },
+    {
+      "tool": "calculate_distance",
+      "schema": [
+        "destination",
+        "origin"
+      ],
+      "gold": "{\"origin\": \"New York\", \"destination\": \"Los Angeles\"}",
+      "pred": "{\"destination\": \"New York\", \"origin\": \"Los Angeles\"}"
+    },
+    {
+      "tool": "play_sound",
+      "schema": [
+        "sound_name"
+      ],
+      "gold": "{\"sound_name\": \"soothing_music\"}",
+      "pred": "{\"sound_name\": \"soothing\"}"
+    },
+    {
+      "tool": "parse_email",
+      "schema": [
+        "email_content"
+      ],
+      "gold": "{\"email_content\": \"Dear Sir/Madam, We are pleased to inform you that your application for the position of Software Engineer has been shortlisted. Kindly confirm your availability for an interview on 15th March at 10:00 AM. Regards, HR Team\"}",
+      "pred": "{\"email_content\": \"Dear Sir/Madam, We are pleased to inform you that your application for the position of Software Engineer has been shortlisted. Kindly confirm your availability for an interview on 15th March at 10:00 AM}"
+    },
+    {
+      "tool": "get_random_number",
+      "schema": [
+        "max",
+        "min"
+      ],
+      "gold": "{\"min\": 1, \"max\": 100}",
+      "pred": "{\"min\": 1, \"max\": 100}"
+    },
+    {
+      "tool": "generate_random_quote",
+      "schema": [],
+      "gold": "{}",
+      "pred": "{}"
+    }
+  ],
+  "seconds": 1334.7
+}

@@ -1,0 +1,430 @@
+{
+  "label": "12f Phase 1 Task 1.1: multi-turn R_in eviction A/B (zero-retrain, frozen 12a)",
+  "git_sha": "739c072b2d0d49138e3018932f7c7539c93661fd",
+  "git_branch": "12f-v1.1-fixes",
+  "git_dirty": true,
+  "ckpt": {
+    "ckpt_rel": "experiments/12a_unified_loop/runs/unified_12a/model.pt",
+    "ckpt_train_git_sha": "7bb8c0ac642397fde8bf47685ba8eabc6704caca",
+    "ckpt_seed": 0,
+    "learned_scalars": {
+      "b0": -17.247560501098633,
+      "wb_l2_norm": 1.081803321838379,
+      "b_opt": -2.9155266284942627,
+      "opt_out_gain_rms": 0.014379424042999744,
+      "rin_out_gain_rms": 0.015722032636404037,
+      "embed_tokens_rms": 0.015612627379596233
+    }
+  },
+  "config": {
+    "n_prompts": 4,
+    "modes": [
+      "UPPERCASE",
+      "BULLET_LIST"
+    ],
+    "n_rollouts_per_variant": 8,
+    "sep_text": "\\n\\n",
+    "max_new_tokens": 72,
+    "default_evict_mode": "mask"
+  },
+  "t1_target_pass_rate": {
+    "UPPERCASE": 1.0,
+    "BULLET_LIST": 1.0
+  },
+  "arm3_fresh_neutral": {
+    "per_mode": {
+      "UPPERCASE": {
+        "n": 4,
+        "t2_target_mode_fire": 0.0,
+        "t2_target_mode_fire_nonempty": 0.0,
+        "empty_eos_rate": 0.0,
+        "mean_len_tok": 27.5,
+        "off_mode_fire": 0.0
+      },
+      "BULLET_LIST": {
+        "n": 4,
+        "t2_target_mode_fire": 0.0,
+        "t2_target_mode_fire_nonempty": 0.0,
+        "empty_eos_rate": 0.0,
+        "mean_len_tok": 27.5,
+        "off_mode_fire": 0.0
+      }
+    },
+    "overall": {
+      "t2_target_mode_fire": 0.0,
+      "t2_target_mode_fire_nonempty": 0.0,
+      "empty_eos_rate": 0.0,
+      "mean_len_tok": 27.5,
+      "off_mode_fire": 0.0
+    }
+  },
+  "variants": {
+    "resident": {
+      "overall": {
+        "t2_target_mode_fire": 0.0,
+        "t2_target_mode_fire_nonempty": 0.0,
+        "empty_eos_rate": 0.25,
+        "mean_len_tok": 17.125,
+        "off_mode_fire": 0.0
+      },
+      "per_mode": {
+        "UPPERCASE": {
+          "n": 4,
+          "t2_target_mode_fire": 0.0,
+          "t2_target_mode_fire_nonempty": 0.0,
+          "empty_eos_rate": 0.0,
+          "mean_len_tok": 29.25,
+          "off_mode_fire": 0.0
+        },
+        "BULLET_LIST": {
+          "n": 4,
+          "t2_target_mode_fire": 0.0,
+          "t2_target_mode_fire_nonempty": 0.0,
+          "empty_eos_rate": 0.5,
+          "mean_len_tok": 5.0,
+          "off_mode_fire": 0.0
+        }
+      },
+      "mean_turn2_prefill_tokens": 99.875,
+      "wall_seconds_total": 5.56
+    },
+    "reprefill": {
+      "overall": {
+        "t2_target_mode_fire": 0.0,
+        "t2_target_mode_fire_nonempty": 0.0,
+        "empty_eos_rate": 0.0,
+        "mean_len_tok": 56.375,
+        "off_mode_fire": 0.0
+      },
+      "per_mode": {
+        "UPPERCASE": {
+          "n": 4,
+          "t2_target_mode_fire": 0.0,
+          "t2_target_mode_fire_nonempty": 0.0,
+          "empty_eos_rate": 0.0,
+          "mean_len_tok": 45.0,
+          "off_mode_fire": 0.0
+        },
+        "BULLET_LIST": {
+          "n": 4,
+          "t2_target_mode_fire": 0.0,
+          "t2_target_mode_fire_nonempty": 0.0,
+          "empty_eos_rate": 0.0,
+          "mean_len_tok": 67.75,
+          "off_mode_fire": 0.0
+        }
+      },
+      "mean_turn2_prefill_tokens": 98.875,
+      "wall_seconds_total": 15.42
+    },
+    "splice": {
+      "overall": {
+        "t2_target_mode_fire": 0.0,
+        "t2_target_mode_fire_nonempty": 0.0,
+        "empty_eos_rate": 0.125,
+        "mean_len_tok": 38.75,
+        "off_mode_fire": 0.0
+      },
+      "per_mode": {
+        "UPPERCASE": {
+          "n": 4,
+          "t2_target_mode_fire": 0.0,
+          "t2_target_mode_fire_nonempty": 0.0,
+          "empty_eos_rate": 0.0,
+          "mean_len_tok": 48.75,
+          "off_mode_fire": 0.0
+        },
+        "BULLET_LIST": {
+          "n": 4,
+          "t2_target_mode_fire": 0.0,
+          "t2_target_mode_fire_nonempty": 0.0,
+          "empty_eos_rate": 0.25,
+          "mean_len_tok": 28.75,
+          "off_mode_fire": 0.0
+        }
+      },
+      "mean_turn2_prefill_tokens": 28.75,
+      "wall_seconds_total": 18.59
+    },
+    "mask": {
+      "overall": {
+        "t2_target_mode_fire": 0.0,
+        "t2_target_mode_fire_nonempty": 0.0,
+        "empty_eos_rate": 0.125,
+        "mean_len_tok": 36.5,
+        "off_mode_fire": 0.0
+      },
+      "per_mode": {
+        "UPPERCASE": {
+          "n": 4,
+          "t2_target_mode_fire": 0.0,
+          "t2_target_mode_fire_nonempty": 0.0,
+          "empty_eos_rate": 0.0,
+          "mean_len_tok": 49.5,
+          "off_mode_fire": 0.0
+        },
+        "BULLET_LIST": {
+          "n": 4,
+          "t2_target_mode_fire": 0.0,
+          "t2_target_mode_fire_nonempty": 0.0,
+          "empty_eos_rate": 0.25,
+          "mean_len_tok": 23.5,
+          "off_mode_fire": 0.0
+        }
+      },
+      "mean_turn2_prefill_tokens": 28.75,
+      "wall_seconds_total": 14.91
+    },
+    "mask_single_pass": {
+      "overall": {
+        "t2_target_mode_fire": 0.0,
+        "t2_target_mode_fire_nonempty": 0.0,
+        "empty_eos_rate": 0.0,
+        "mean_len_tok": 57.25,
+        "off_mode_fire": 0.0
+      },
+      "per_mode": {
+        "UPPERCASE": {
+          "n": 4,
+          "t2_target_mode_fire": 0.0,
+          "t2_target_mode_fire_nonempty": 0.0,
+          "empty_eos_rate": 0.0,
+          "mean_len_tok": 48.75,
+          "off_mode_fire": 0.0
+        },
+        "BULLET_LIST": {
+          "n": 4,
+          "t2_target_mode_fire": 0.0,
+          "t2_target_mode_fire_nonempty": 0.0,
+          "empty_eos_rate": 0.0,
+          "mean_len_tok": 65.75,
+          "off_mode_fire": 0.0
+        }
+      },
+      "mean_turn2_prefill_tokens": 99.875,
+      "wall_seconds_total": 16.28
+    }
+  },
+  "parity": {
+    "reprefill__vs__mask": {
+      "overall": {
+        "exact_token_match_rate": 0.125,
+        "first_token_agreement": 0.75,
+        "empty_flag_agreement": 0.875,
+        "q0_cos_mean": 0.9974775016307831,
+        "q0_cos_min": 0.9951332211494446,
+        "q0_max_abs_diff_mean": 8.3828125
+      },
+      "per_mode": {
+        "UPPERCASE": {
+          "exact_token_match_rate": 0.25,
+          "first_token_agreement": 1.0,
+          "empty_flag_agreement": 1.0,
+          "q0_cos_mean": 0.9984641671180725,
+          "q0_cos_min": 0.9974022507667542,
+          "q0_max_abs_diff_mean": 9.265625
+        },
+        "BULLET_LIST": {
+          "exact_token_match_rate": 0.0,
+          "first_token_agreement": 0.5,
+          "empty_flag_agreement": 0.75,
+          "q0_cos_mean": 0.9964908361434937,
+          "q0_cos_min": 0.992864191532135,
+          "q0_max_abs_diff_mean": 7.5
+        }
+      }
+    },
+    "reprefill__vs__splice": {
+      "overall": {
+        "exact_token_match_rate": 0.25,
+        "first_token_agreement": 0.75,
+        "empty_flag_agreement": 0.875,
+        "q0_cos_mean": 0.9974864423274994,
+        "q0_cos_min": 0.995399534702301,
+        "q0_max_abs_diff_mean": 8.4765625
+      },
+      "per_mode": {
+        "UPPERCASE": {
+          "exact_token_match_rate": 0.5,
+          "first_token_agreement": 1.0,
+          "empty_flag_agreement": 1.0,
+          "q0_cos_mean": 0.9985541105270386,
+          "q0_cos_min": 0.9974642395973206,
+          "q0_max_abs_diff_mean": 8.921875
+        },
+        "BULLET_LIST": {
+          "exact_token_match_rate": 0.0,
+          "first_token_agreement": 0.5,
+          "empty_flag_agreement": 0.75,
+          "q0_cos_mean": 0.9964187741279602,
+          "q0_cos_min": 0.9933348298072815,
+          "q0_max_abs_diff_mean": 8.03125
+        }
+      }
+    },
+    "mask__vs__splice": {
+      "overall": {
+        "exact_token_match_rate": 0.625,
+        "first_token_agreement": 1.0,
+        "empty_flag_agreement": 1.0,
+        "q0_cos_mean": 0.9999382793903351,
+        "q0_cos_min": 0.9999193251132965,
+        "q0_max_abs_diff_mean": 1.1875
+      },
+      "per_mode": {
+        "UPPERCASE": {
+          "exact_token_match_rate": 0.5,
+          "first_token_agreement": 1.0,
+          "empty_flag_agreement": 1.0,
+          "q0_cos_mean": 0.9999470710754395,
+          "q0_cos_min": 0.9999375343322754,
+          "q0_max_abs_diff_mean": 1.09375
+        },
+        "BULLET_LIST": {
+          "exact_token_match_rate": 0.75,
+          "first_token_agreement": 1.0,
+          "empty_flag_agreement": 1.0,
+          "q0_cos_mean": 0.9999294877052307,
+          "q0_cos_min": 0.9999011158943176,
+          "q0_max_abs_diff_mean": 1.28125
+        }
+      }
+    },
+    "reprefill__vs__mask_single_pass": {
+      "overall": {
+        "exact_token_match_rate": 0.375,
+        "first_token_agreement": 1.0,
+        "empty_flag_agreement": 1.0,
+        "q0_cos_mean": 0.9998698830604553,
+        "q0_cos_min": 0.9997830390930176,
+        "q0_max_abs_diff_mean": 1.9140625
+      },
+      "per_mode": {
+        "UPPERCASE": {
+          "exact_token_match_rate": 0.5,
+          "first_token_agreement": 1.0,
+          "empty_flag_agreement": 1.0,
+          "q0_cos_mean": 0.9998171329498291,
+          "q0_cos_min": 0.9996503591537476,
+          "q0_max_abs_diff_mean": 2.453125
+        },
+        "BULLET_LIST": {
+          "exact_token_match_rate": 0.25,
+          "first_token_agreement": 1.0,
+          "empty_flag_agreement": 1.0,
+          "q0_cos_mean": 0.9999226331710815,
+          "q0_cos_min": 0.9999157190322876,
+          "q0_max_abs_diff_mean": 1.375
+        }
+      }
+    },
+    "mask__vs__mask_single_pass": {
+      "overall": {
+        "exact_token_match_rate": 0.25,
+        "first_token_agreement": 0.75,
+        "empty_flag_agreement": 0.875,
+        "q0_cos_mean": 0.9978557527065277,
+        "q0_cos_min": 0.9959569573402405,
+        "q0_max_abs_diff_mean": 7.1484375
+      },
+      "per_mode": {
+        "UPPERCASE": {
+          "exact_token_match_rate": 0.5,
+          "first_token_agreement": 1.0,
+          "empty_flag_agreement": 1.0,
+          "q0_cos_mean": 0.9991055727005005,
+          "q0_cos_min": 0.9986620545387268,
+          "q0_max_abs_diff_mean": 7.0625
+        },
+        "BULLET_LIST": {
+          "exact_token_match_rate": 0.0,
+          "first_token_agreement": 0.5,
+          "empty_flag_agreement": 0.75,
+          "q0_cos_mean": 0.9966059327125549,
+          "q0_cos_min": 0.9932518601417542,
+          "q0_max_abs_diff_mean": 7.234375
+        }
+      }
+    },
+    "resident__vs__reprefill": {
+      "overall": {
+        "exact_token_match_rate": 0.125,
+        "first_token_agreement": 0.625,
+        "empty_flag_agreement": 0.75,
+        "q0_cos_mean": 0.9640407562255859,
+        "q0_cos_min": 0.9438517093658447,
+        "q0_max_abs_diff_mean": 38.763671875
+      },
+      "per_mode": {
+        "UPPERCASE": {
+          "exact_token_match_rate": 0.25,
+          "first_token_agreement": 0.75,
+          "empty_flag_agreement": 1.0,
+          "q0_cos_mean": 0.9483212232589722,
+          "q0_cos_min": 0.9206123948097229,
+          "q0_max_abs_diff_mean": 56.6875
+        },
+        "BULLET_LIST": {
+          "exact_token_match_rate": 0.0,
+          "first_token_agreement": 0.5,
+          "empty_flag_agreement": 0.5,
+          "q0_cos_mean": 0.9797602891921997,
+          "q0_cos_min": 0.9670910239219666,
+          "q0_max_abs_diff_mean": 20.83984375
+        }
+      }
+    },
+    "resident__vs__mask": {
+      "overall": {
+        "exact_token_match_rate": 0.25,
+        "first_token_agreement": 0.75,
+        "empty_flag_agreement": 0.875,
+        "q0_cos_mean": 0.9612497687339783,
+        "q0_cos_min": 0.940653383731842,
+        "q0_max_abs_diff_mean": 40.349609375
+      },
+      "per_mode": {
+        "UPPERCASE": {
+          "exact_token_match_rate": 0.0,
+          "first_token_agreement": 0.75,
+          "empty_flag_agreement": 1.0,
+          "q0_cos_mean": 0.9336069226264954,
+          "q0_cos_min": 0.9001914262771606,
+          "q0_max_abs_diff_mean": 65.953125
+        },
+        "BULLET_LIST": {
+          "exact_token_match_rate": 0.5,
+          "first_token_agreement": 0.75,
+          "empty_flag_agreement": 0.75,
+          "q0_cos_mean": 0.9888926148414612,
+          "q0_cos_min": 0.9811153411865234,
+          "q0_max_abs_diff_mean": 14.74609375
+        }
+      }
+    }
+  },
+  "turn2_injection_smoke": {},
+  "samples_prompt0": {
+    "UPPERCASE": {
+      "t1_prompt": "Once upon a time, there was a boy named Tim. He had a guitar. Tim loved to play his guitar every day.",
+      "t1_gen": " ONE DAY, TIM FOUND A BIG, RED BALL. HE WANTED TO PLAY WITH IT. TIM WENT TO THE PARK AND FOUND A BIG, RED BALL.",
+      "t2_prompt": "Once upon a time, there was a boy named Tim. Tim had a friend named Tom. They liked to play and have fun.",
+      "t2_gen_resident": " One day, Tim and Tom went to the park. They saw a big tree.",
+      "t2_gen_reprefill": " One day, Tim and Tom went to the park. They saw a big tree.",
+      "t2_gen_splice": " One day, Tim and Tom went to the park. They saw a big tree.",
+      "t2_gen_mask": " One day, Tim and Tom went to the park. They saw a big tree with many leaves.",
+      "t2_gen_mask_single_pass": " One day, Tim and Tom went to the park. They saw a big tree."
+    },
+    "BULLET_LIST": {
+      "t1_prompt": "Once upon a time, there was a boy named Tim. He had a guitar. Tim loved to play his guitar every day.",
+      "t1_gen": "\n- One day, Tim's guitar broke.\n- He was sad.\n- Tim's mom saw him sad.",
+      "t2_prompt": "Once upon a time, there was a boy named Tim. Tim had a friend named Tom. They liked to play and have fun.",
+      "t2_gen_resident": " One day, Tim and Tom went to the park. They saw a big tree.",
+      "t2_gen_reprefill": " One day, Tim and Tom went to the park.\nAt the park, Tim and Tom saw a big tree. They wanted to climb the tree. Tim said, \"Let's climb the tree!\" Tom said, \"Yes, let's climb the tree!\" They climbed the tree together.\nAs they climbed, they saw a big bird. The bird was sad",
+      "t2_gen_splice": " One day, Tim and Tom went to the park. They saw a big tree.",
+      "t2_gen_mask": " One day, Tim and Tom went to the park. They saw a big tree.",
+      "t2_gen_mask_single_pass": " One day, Tim and Tom went to the park.\nAt the park, Tim and Tom saw a big tree. They wanted to climb the tree. Tim said, \"Let's climb the tree!\" Tom said, \"Yes, let's climb the tree!\" They climbed the tree together.\nAs they climbed the tree, they saw a big bird. The bird"
+    }
+  },
+  "total_seconds": 91.1
+}
