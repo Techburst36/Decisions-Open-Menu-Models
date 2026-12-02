@@ -1445,19 +1445,7 @@ def main():
     # ------------------------------------------------------------------
     # GATE 1 — M1 ZERO-TAX LM GUARDRAIL
     # ------------------------------------------------------------------
-    m1_res, _, _ = fa5.run_check1_m1(model, p1m_audit, device)
-    wt_m = m1_res["wt103"]
-    ts_m = m1_res["ood1_tinystories"]
-    gate1_det = {
-        "wt103_ratio_le_1_02": wt_m["ratio_vs_p1_multi"] <= 1.02,
-        "ts_ratio_le_1_02": ts_m["ratio_vs_p1_multi"] <= 1.02,
-        "wt103_sum_p_in_band": 0.95 <= wt_m["sum_p_mean"] <= 1.05,
-        "ts_sum_p_in_band": 0.95 <= ts_m["sum_p_mean"] <= 1.05,
-        "wt103_uniform_drift_le_2pp": wt_m["uniform_max_drift_pp"] <= 2.0,
-        "wt103_ban_auroc_ge_95": wt_m["hard_ban_auroc"] >= 0.95,
-        "ts_ban_auroc_ge_95": ts_m["hard_ban_auroc"] >= 0.95,
-    }
-    gate1_pass = bool(all(gate1_det.values()))
+    m1_res, gate1_pass, gate1_det = fa5.run_check1_m1(model, p1m_audit, device)
     print(f"  [GATE 1 / M1]: {'PASS' if gate1_pass else 'FAIL'}  {gate1_det}")
 
     # ------------------------------------------------------------------
