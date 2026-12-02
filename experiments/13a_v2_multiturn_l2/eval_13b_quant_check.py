@@ -1048,16 +1048,16 @@ def eval_m1_dual_bhead(
         m1_null_wt = fa5._e12a.eval_metric2_null_and_ban(
             server, q_m2, a_wt["s2_py"], a_wt["s2_sum"], p0_wt_py, fixed_menus, device
         )
-        # TinyStories Hard-Ban AUROC (exact 12a formula: high-conf P_P0 >= 0.50, 1 - s2_sum vs 1 - (s2_sum - s2_py))
+        # TinyStories Hard-Ban AUROC (exact 11b/12a formula: raw unclipped AUROC + clipped delta_p_null on P_P0 >= 0.50)
         a_ts = ts_acc[vn]
         hc_mask = p0_o1_py >= 0.50
-        null_pres = np.clip(1.0 - a_ts["s2_sum"][hc_mask], 0.0, 1.0)
-        null_ban = np.clip(1.0 - (a_ts["s2_sum"][hc_mask] - a_ts["s2_py"][hc_mask]), 0.0, 1.0)
+        raw_pres = 1.0 - a_ts["s2_sum"][hc_mask]
+        raw_ban = 1.0 - (a_ts["s2_sum"][hc_mask] - a_ts["s2_py"][hc_mask])
         ts_ban_auroc = float(fa5._e12a.binary_auroc(
-            np.concatenate([null_pres, null_ban]),
-            np.concatenate([np.zeros(len(null_pres), dtype=np.int64), np.ones(len(null_ban), dtype=np.int64)]),
+            np.concatenate([raw_pres, raw_ban]),
+            np.concatenate([np.zeros(len(raw_pres), dtype=np.int64), np.ones(len(raw_ban), dtype=np.int64)]),
         ))
-        ts_ban_delta = float(np.mean(null_ban - null_pres))
+        ts_ban_delta = float(np.mean(np.clip(raw_ban, 0.0, 1.0) - np.clip(raw_pres, 0.0, 1.0)))
 
         wt_ps_mean = a_wt["ps_sum"] / n_tok
         ts_ps_mean = a_ts["ps_sum"] / n_tok_ts
@@ -1070,7 +1070,7 @@ def eval_m1_dual_bhead(
                 "std_prob_sum": round(math.sqrt(max(0.0, a_wt["ps_sum2"] / n_tok - wt_ps_mean ** 2)), 4),
                 "uniform_drift_pp": round(float(m1_null_wt["uniform_drift_pp"]), 3),
                 "hard_ban_auroc": round(float(m1_null_wt["hard_ban_high_conf_ge_050"]["auroc"]), 4),
-                "hard_ban_delta": round(float(m1_null_wt["hard_ban_high_conf_ge_050"]["mean_delta_null"]), 4),
+                "hard_ban_delta": round(float(m1_null_wt["hard_ban_high_conf_ge_050"]["delta_p_null"]), 4),
             },
             "tinystories": {
                 "n_positions": n_tok_ts,
