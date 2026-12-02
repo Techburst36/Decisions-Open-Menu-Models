@@ -3050,3 +3050,43 @@ Verdict:   0/2 STRICT PRE-REGISTERED GATES PASS (Gate 1 FAIL, Gate 2 FAIL), with
               eager latency is HuggingFace Python/CPU kernel-launch overhead across 24 layers (vs ~1.3ms RTX 3080 bandwidth floor).
               Breaking below 25 ms/tok or 60 ms dec+hyd on this host requires CUDA graphs / torch.compile(mode="reduce-overhead")
               or a C++ serving runtime (outside pure eager PyTorch scope).
+
+## (pre-registered)  12f_v1_1_fixes  12f_v6_level2_embedded_menu: 3k-step Level 2 Embedded Menus vs v5_fork2 (2026-12-01)
+Question:  Trained apples-to-apples for 3,000 steps from P1_multi on glaive_splits_aligned.json (zero Fork 2 [PARAMS: ...]
+           conditioning), can Level 2 Embedded Menus (recursive zero-text parameter menus over E_opt + DONE with deterministic
+           runtime key emission and append-only KV-cached value decoding) match or approach unified_12f_v5_fork2 (92.33% M4,
+           99.0% strict tool JSON, 98.0% exact keys, 9.49 schema tokens) while achieving 0.0 hydrated schema tokens and 100.0%
+           T <= C compliance by construction?
+Config:    Train: experiments/12f_v1_1_fixes/train_12f_v6_level2.py --name unified_12f_v6_level2 --steps 3000 --seed 0
+           Eval : experiments/12f_v1_1_fixes/eval_12f_v6_level2.py --ckpt experiments/12f_v1_1_fixes/runs/unified_12f_v6_level2/model.pt
+           (Warm-start from experiments/12a_unified_loop/runs/p1_multi/model.pt; frozen W_vocab & frozen E_opt layers 0..17;
+           identical L_tok, L_tool_menu, L_steer_reinj [cued_prob=0.50], L_steer_menu, LR/schedule/dropouts to v5_fork2;
+           Level 2 replaces Fork 2 text hydration with single-pass causal L_l2_menu [1.5x non-DONE / 1.0x DONE, random param order
+           augmentation] + L_l2_val [append-only BPE-consistent token stream]; dev-only calibration of tau_tool*, tau_steer*,
+           delta_done* [n=200 dev turns], and G2; max_new_tokens=128; clean-git gate enforced on both train & eval)
+Prediction: M1 zero-tax, M3 silent steering + Sec 5 suffix-cue, Sec 2 12/12 key-swap, and 100% T <= C on valid JSON should pass
+           cleanly; exact_key_match should jump from the 300-step probe's ~86% into the 91-95% range with 1.5x non-DONE weighting,
+           full-sequence multi-hop supervision, delta_done* dev calibration, and max_new_tokens=128, putting M4 joint around 88-92%,
+           while merged-ctx Batch-1 E2E latency should land ~1.0-1.5x v5_fork2 (deterministic key prefills trade extra menu-hop
+           prefills against fewer autoregressive key-token decode steps).
+Metric:    - Gate 1 — M1 Zero-Tax LM Guardrail: WT103 (261,120 pos) & TinyStories (50,176 pos) norm S2 NLL <= 1.02x P1_multi
+             (2.7752 / 1.6117), E[sum p] in [0.95, 1.05], WT103 Uniform drift <= 2.0 pp, Hard-Ban AUROC >= 0.95 on both.
+           - Gate 2 — M3 Neutral Silent Steering + Sec 5 Suffix-Cue 2x2: Neutral 6x6 diag >= 88.0% (report vs v5_fork2 90.0%),
+             off-diag <= 5.0%, max control <= 5.0%, post-R_in E[sum p] in [0.90, 1.10]; Suffix-Cue 2x2 NUMBERED_STEPS
+             suffix+vector >= 4/6 AND 3-mode suffix+vector total >= 15/18.
+           - Gate 3 — M4 Autonomous Closed Loop (n=300 aligned test turns) + Sec 3 Oracle Ladder + Level 2 Schema Fidelity:
+             * Overall 300-turn autonomous joint success >= 85.0% (beats P-LoRA 81.0% with 0.0 prompt schema tokens),
+               tool_pos >= 90.0%, null_all >= 80.0%, steer_cued >= 90.0%, order_diff == 0.0 (both L1 tool menu & L2 param submenu).
+             * 100 unseen-tool turns (M=16, strict no-dup JSON + T <= C): T<=C / valid_json == 100.0% (structural guarantee),
+               valid_json >= 97.0%, exact_key_match >= 90.0%, key_recall >= 95.0%, key_f1 >= 96.0%.
+             * Report 3-arm Sec 3 Oracle Ladder + Level 2 error decomposition (abstain, wrong tool, premature DONE, extra optional
+               key, malformed value, truncation).
+           - Gate 4 — Sec 2 Paraphrase vs Key-Swap Invariance (12 synthetic families A/B/A', zero prompt schema text):
+             A vs B key-swap == 12/12 (24/24 key hits) AND A vs A' exact key-set match >= 11/12.
+           - Descriptive Audits (no pass/fail): (1) Sec 4 routing & dev-fit G2 gate across M=16, M=80, Mixed M=16, Adversarial M=16;
+             (2) Sec 8 merged-ctx Batch-1 RTX 3080 latency (n=100 timed unseen-tool turns, M=16, 0.0 schema tokens) vs v5_fork2.
+           - v1.1 Architectural Selection Rule: Promote v6_level2 to co-headline pure-zero-text OMM v1.1 (with v5_fork2 retained
+             as single-pass hybrid) iff ALL 4 gates PASS AND M4 joint >= 90.0% AND exact_key_match >= 92.0%; else retain v5_fork2
+             as sole v1.1 headline.
+Result:
+Verdict:
