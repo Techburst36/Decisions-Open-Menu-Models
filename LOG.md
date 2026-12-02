@@ -3320,5 +3320,48 @@ Metric:    Pre-registered 2-Gate Pass/Fail Suite (results stamped to experiments
              * Sec 2 key-swap >= 11/12; Unseen Tools (n=50) Arm (a) T<=C/valid == 100.0% and exact key match within <= 8.0 pp of bf16_ref.
              * resident Turn-2 Steering (n=60): empty-<EOS> <= 3.5% AND bleed <= 3.5% (all & non-empty).
              * resident Turn-2 Tool-Return (n=50, valid T1): empty-<EOS> <= 3.5%, false re-fire <= 5.0%, grounding >= 85.0%.
-Result:    [pending 13b_quant_check evaluation]
-Verdict:   [pending]
+Result:    [prereg_sha=fa68f7b, eval_sha=0a730c1 (dict-key fix delta_p_null + unclipped TS Hard-Ban AUROC matching 11b/eval.py;
+           zero threshold/calibration changes), eval_time=1,416.8s,
+           results=experiments/13a_v2_multiturn_l2/results/eval_13b_quant_check.json]
+           - Unit Test & Quantization Verification (168 FP32-fused ctx trunk Linears; embed_tokens bitwise untouched):
+             * bf16_ref (rel_rmse=0.00166), fp8_e4m3 (0.02634), nf4_g64 (0.09517), int4_g128 (0.13232),
+               int4_g128_lm8 (trunk=0.13232, untied INT8 W_vocab=0.00913).
+           - Closed-Form Exact-S2-Root Ridge Recalibration of b(q_t) (2,048 p1_multi TRAIN positions, 897 params) + Dev Refit:
+             * nf4_g64      : b(q_t) ridge in 2.05s (max_res=1.07e-5, lam*=10000, val_R2=0.9123, full_R2=0.9717,
+                              cal E[sum p]: 1.0311 -> 1.0012); dev refit (86.4s): tau_tool=-4.45 (-0.15), delta_done=0.00 (+3.45).
+             * int4_g128    : b(q_t) ridge in 2.03s (max_res=9.35e-7, lam*=10000, val_R2=0.9069, full_R2=0.9619,
+                              cal E[sum p]: 1.0159 -> 1.0047); dev refit (83.6s): tau_tool=-3.80 (+0.50), delta_done=0.00 (+3.45).
+             * int4_g128_lm8: b(q_t) ridge in 1.85s (max_res=9.42e-7, lam*=10000, val_R2=0.9064, full_R2=0.9619,
+                              cal E[sum p]: 1.0156 -> 1.0047); dev refit (80.4s): tau_tool=-3.80 (+0.50), delta_done=0.00 (+3.45).
+           - Tier A (all 8 variants — WT103 NLL / E[sum p] / drift / Ban | TS NLL / E[sum p] / Ban | M16 bal [top1] / M80 bal | Sec 2):
+             * bf16_ref           : 2.7759 / 0.9937 / 0.48pp / 0.9819 | 1.6057 / 0.9946 / 0.9958 | 93.0% [99.4%] / 77.3% | 12/12 (12/12 A')
+             * fp8_e4m3 (raw)     : 2.7822 / 0.9768 / 0.53pp / 0.9825 | 1.6100 / 0.9471 / 0.9962 | 92.8% [99.5%] / 76.1% | 12/12 (12/12 A')
+             * nf4_g64_raw        : 2.9102 / 1.1607 / 0.65pp / 0.9641 | 1.7254 / 1.1042 / 0.9843 | 92.3% [99.1%] / 76.9% | 12/12 (12/12 A')
+             * nf4_g64_recal      : 2.9126 / 0.9957 / 0.59pp / 0.9542 | 1.7274 / 1.0233 / 0.9769 | 92.3% [99.1%] / 76.3% | 12/12 (12/12 A')
+             * int4_g128_raw      : 3.0547 / 1.0815 / 0.77pp / 0.9408 | 1.8345 / 1.0120 / 0.9728 | 91.7% [98.8%] / 78.8% | 12/12 (12/12 A')
+             * int4_g128_recal    : 3.0595 / 0.9912 / 0.64pp / 0.9232 | 1.8396 / 1.0405 / 0.9635 | 91.5% [98.8%] / 80.1% | 11/12 (12/12 A')
+             * int4_g128_lm8_raw  : 3.0552 / 1.0794 / 0.75pp / 0.9407 | 1.8346 / 1.0109 / 0.9732 | 91.7% [98.8%] / 78.8% | 12/12 (12/12 A')
+             * int4_g128_lm8_recal: 3.0600 / 0.9917 / 0.62pp / 0.9232 | 1.8396 / 1.0398 / 0.9639 | 91.5% [98.8%] / 80.1% | 11/12 (12/12 A')
+           - Tier B (Core Arms — Unseen50 Arm-a exact [valid / T<=C-val / F1 / Arm-c] | M3 diag [post sum_p] | G4 res empty/bleed | G5 res vT1 / empty / refire / echo / gnd):
+             * bf16_ref           : 94.0% [96.0/100.0/97.6/98.0%] | 95.0% [0.9908] | 0.00% / 0.00% (26.3 tok) | 49/50 / 0.00% / 0.00% / 0.00% / 100.0% (49/49)
+             * fp8_e4m3 (raw)     : 94.0% [96.0/100.0/97.6/98.0%] | 91.7% [0.9624] | 0.00% / 0.00% (32.2 tok) | 49/50 / 0.00% / 0.00% / 0.00% / 100.0% (49/49)
+             * nf4_g64_raw        : 90.0% [90.0/100.0/94.6/98.0%] (Unseen50 recal comparison)
+             * nf4_g64_recal      : 88.0% [90.0/100.0/94.1/96.0%] | 91.7% [0.9742] | 0.00% / 0.00% (33.5 tok) | 49/50 / 0.00% / 0.00% / 0.00% / 100.0% (49/49)
+             * int4_g128_lm8_recal: 74.0% [80.0/100.0/85.7/90.0%] | 86.7% [1.0784] | 0.00% / 0.00% (37.1 tok) | 46/50 / 0.00% / 0.00% / 0.00% /  93.5% (43/46)
+           - Pre-Registered Gates:
+             * Gate 1 (FP8 Zero-Recal Survival): FAIL (14/15 sub-checks PASS; ONLY miss: TinyStories E[sum p]=0.9471 < 0.97).
+             * Gate 2 (4-Bit nf4_g64 + recal Survival): PASS (14/14 sub-checks PASS; WT103 E[sum p]=0.9957, TS=1.0233,
+               WT103 NLL 1.0492x bf16_ref <= 1.08x, Ban AUROC 0.9542/0.9769, Sec 2 12/12, Unseen50 Arm-a exact -6.0pp <= 8.0pp,
+               T<=C/val 100.0%, G4 0.00%/0.00%, G5 0.00% empty / 0.00% refire / 100.0% grounding).
+Verdict:   1/2 STRICT PRE-REGISTERED GATES PASS (Gate 1 FAIL on 1/15 sub-checks, Gate 2 PASS on 14/14 sub-checks).
+           Key findings:
+           (1) 4-bit NF4-g64 + 2.05s closed-form ridge recalibration of b(q_t) (897 params) passed all 14 Gate 2 sub-checks,
+               snapping WT103 E[sum p] from 1.1607 -> 0.9957 and TinyStories E[sum p] from 1.1042 -> 1.0233 while preserving
+               12/12 Sec 2 key-swap, 100.0% T<=C/valid, 0.00% resident Turn-2 empty-<EOS>/bleed, and 100.0% (49/49) Turn-2
+               tool-return payload grounding at 0.00% false re-fire.
+           (2) FP8 E4M3 zero-recal preserved 0.0 pp drift on Unseen50 (94.0%), 12/12 Sec 2, 1.0023x/1.0027x NLL, and 0.00%/100.0%
+               resident Turn-2 hygiene, failing Gate 1 solely on OOD TinyStories E[sum p]=0.9471 (vs [0.97, 1.03]) — showing
+               that the 2-second closed-form b(q_t) ridge recalibration should be applied universally to FP8 exports as well.
+           (3) Untied per-channel INT8 quantization of W_vocab added negligible error on top of INT4-g128 (+0.0005 WT103 NLL,
+               +0.0001 TS NLL), and resident Turn-2 hygiene (0.00% empty/bleed/refire/echo) survived even int4_g128_lm8 + recal
+               (93.5% grounding), while 13a's frozen delta_done*=-3.45 transferred better than the n=100 dev-refit tie-broken 0.00.
