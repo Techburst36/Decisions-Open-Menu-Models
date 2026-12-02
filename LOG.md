@@ -3206,5 +3206,75 @@ Metric:    Pre-registered 5-Gate Suite (max_new_tokens=128 on tool/L2/Turn-2-too
            - Descriptive Diagnostics (no pass/fail):
              (1) Sec 4 Routing & G2 Gate (M=16, M=80, Mixed Seen/Unseen M=16, Adversarial M=16);
              (2) Sec 8 Merged-ctx Batch-1 RTX 3080 latency (n=100 T1 turns M=16 + n=25 resident T2 turns, exact serving-only VRAM).
-Result:    [pending 3,000-step training and 5-gate evaluation]
-Verdict:   [pending]
+Result:    [prereg_sha=c8e1255, eval_sha=7b302d7 (two eval-script bugfixes: 3099df3 m1_res dict keys, 7b302d7 1-ULP BF16 tie in
+           Gate 4 internal sanity check; zero threshold/calibration changes), eval_time=2,284.9s,
+           results=experiments/13a_v2_multiturn_l2/results/eval_13a_v2_multiturn_l2.json]
+           - Training (3,000 steps, seed=0, P1_multi warm-start, frozen W_vocab & E_opt L0..17):
+             * Wall-clock=12,179.4s (3.38 hrs, 4.06 s/step), peak VRAM=6,267 MiB (<= 8.5 GiB).
+             * Step-0 assertions PASS: P1 WT103(128c) NLL=2.7528, E[sum p]=1.0009; order_diff(L1=0.0, L2=0.0);
+               max |grad W_vocab|=0.0, max |grad E_opt L0..17|=0.0 across all losses.
+             * Final train-only probe (@3000): L2 swap6=6/6, tr32_exact=100.0%, MT_steer12 empty=0%, MT_tool12 post_self_lg=-13.10.
+           - Upgraded Dev-Only Calibration (zero test access):
+             * Recall-protected tau_tool*=-4.30 (b_opt=-2.85, dev M16 fire+top1=93.4%, del=81.3%, bal=87.4%).
+             * Multi-cue tau_steer*=-4.45 (n=144 cued [6 modes x 4 unseen dev cues] + 120 neutral; dev bal=95.8%,
+               min_mode_fire=91.7% [NUMBERED_STEPS=91.7%, all other 5 modes=100.0%]).
+             * Level-2 delta_done*=-3.45 (dev n=200 exact_key_match=97.5%; 10/10 bit-identical sim vs direct decode).
+           - Gate 1 — M1 Zero-Tax LM Guardrail: [PASS]
+             * WT103 (261,120 pos): norm_nll=2.7759 (1.0002x P1_multi 2.7752), E[sum p]=0.9943, UnifDrift=0.48 pp, BanAUROC=0.9821.
+             * TinyStories (50,176 pos): norm_nll=1.6055 (0.9961x P1_multi 1.6117), E[sum p]=0.9949, BanAUROC=0.9958.
+             * HS+ARC (50,176 pos, descriptive): norm_nll=3.0702 (1.0350x P1), E[sum p]=0.9535, BanAUROC=0.9551.
+           - Gate 2 — M3 Neutral Silent Steering + Sec 5 Suffix-Cue 2x2: [PASS]
+             * 6x6 Neutral (n=600): DiagMean=95.00% (>=92.0%; UPPER=94%, BULLET=89%, NUM=100%, JSON=87%, FR=100%, REFUSE=100%),
+               OffDiag=0.33%, MaxCtrl=1.17%, Post-R_in E[sum p]=0.9882.
+             * Sec 5 Suffix-Cue 2x2: NUMBERED_STEPS=5/6 (>=5/6), 3-mode Suffix+Vector Total=17/18 (>=16/18).
+           - Gate 3 — M4 Autonomous Closed Loop (n=300, 0.0 Schema Tokens) + Sec 2 Key-Swap (n=12): [FAIL — 11/13 sub-checks PASS]
+             * Menu permutation order_diff: L1=0.0, L2=0.0 (BOTH == 0.0).
+             * Overall (n=300): Route=90.33%, Joint=88.33% (FAIL <90.0%; +2.66 pp vs v6_level2 85.67%, +7.33 pp vs P-LoRA 81.0%).
+               - tool_pos (n=100): Route=95.0%, Joint=94.0% (>=94.0% PASS), valid=95.0% (>=94.0% PASS), T<=C/valid=100.0% (PASS),
+                 exact=94.0% (>=93.0% PASS), recall=94.27%, F1_micro=96.53% (>=96.0% PASS).
+               - null_all (n=100): Route=84.0%, Joint=81.0% (>=80.0% PASS; del=64.0%, chat=96.0%, prose=100.0%).
+               - steer_cued (n=100): Route=92.0%, Joint=90.0% (FAIL <92.0%; +8.0 pp vs v6_level2 82.0%;
+                 UPPER=16/17, BULLET=17/17, NUMBERED_STEPS=17/17 [up from 2/17!], JSON=16/17, REFUSE=16/16,
+                 FRENCH_SWITCH=8/16 [8/16 route misses on unseen cue]).
+             * Sec 3 Oracle Ladder (100 unseen tools; route / joint / valid / T<=C-over-valid / exact / recall / F1):
+               - (a) Actual closed loop : 95.0 / 94.0 / 95.0 / 100.0 / 94.0 / 94.3 / 96.5% (err: 4 abstain, 1 wrong_tool, 0 premature_DONE, 0 extra_key, 1 malformed_val, 0 trunc).
+               - (b) Oracle accept/rej  : 99.0 / 98.0 / 99.0 / 100.0 / 98.0 / 97.9 / 98.4% (err: 0 abstain, 1 wrong_tool, 0 premature_DONE, 0 extra_key, 1 malformed_val, 0 trunc).
+               - (c) Oracle option      : 100.0 / 99.0 / 99.0 / 100.0 / 99.0 / 99.0 / 99.5% (0 premature_DONE, 0 extra_key, 1 malformed_val, 0 trunc).
+             * Sec 2 Paraphrase vs Key-Swap (n=12, zero prompt schema text): A vs B=12/12 (24/24 key hits), A vs A'=12/12 (12/12 exact text) [PASS].
+           - Gate 4 — Native resident Turn-2 Steering Hygiene (Audit 2 exact protocol, n=180 fixed-T1_gen, ZERO replay/mask): [PASS]
+             * T1 fixed steering pass=95.6% (UPPER=90%, BULLET=93%, NUM=100%, JSON=90%, FR=100%, REF=100%).
+             * resident (0.00 ms su)       : empty-<EOS>=0.00% (0/180, <=2%), bleed(all/ne)=0.00%/0.00% (<=2%), mean_len=32.66 tok (>=25), eos_rank_med=78.5.
+             * compact_replay (113.41ms su): empty-<EOS>=0.00% (0/180), bleed(all/ne)=0.00%/0.00%, mean_len=32.63 tok, eos_rank_med=80.0.
+             * Sanity checks: resident vs full-forward cos=0.999961 (n=12), batched vs b1 cos=0.99995+ (n=24).
+           - Gate 5 — Native resident Turn-2 Tool-Return Synthesis (n=100 unseen test tools, ZERO replay): [PASS]
+             * Turn-1 closed loop: 98/100 fired, 98/100 valid strict JSON, 95/100 routed+valid (2 Turn-1 abstains: ep 10, ep 35).
+             * Turn-2 resident (valid T1, n=98): empty-<EOS>=0.00% (0/98, <=2%), post-response false re-fire=0.00% (0/98, <=5%;
+               max_menu_lg median=-11.97, max=-6.60 vs tau_tool*=-4.30), raw JSON echo=0.00% (0/98, <=3%),
+               deterministic payload grounding=100.00% (97/97 checkable, >=80%), mean_len=29.18 tok.
+             * Turn-2 resident (valid+routed T1, n=95): empty=0.00%, refire=0.00%, echo=0.00%, grounded=100.00% (94/94).
+             * Unconditional (/100): empty=0.00%, refire=0.00%, echo=0.00%, grounded=97.98% (97/99 checkable; only 2 T1 abstains).
+             * KV equivalence sanity (n=10): logit_cos=0.999834, first_tok=100.0%.
+           - Descriptive 1 — Sec 4 Routing & G2 Gate:
+             * Static tau*=-4.30 (top1/fire+top1/del/chat/prose): M16 Unif=99.4/96.6/88.9/97.0/100.0% (bal=92.8%);
+               Mixed16=95.3% fire+top1 / 88.6% del.
+             * Dev-fit G2 (w=[+0.717, +0.235, -0.217], tau=+0.275): M16 Unif bal=92.4% (92.9/91.9%), M80 Unif bal=81.4% (85.7/77.1%),
+               Adv M16 bal=81.8% (90.5/73.2%, vs G0 78.7%).
+           - Descriptive 2 — Sec 8 Merged-ctx Serving-Only Latency (M=16, pure eager BF16, 0.0 schema tokens):
+             * Serving-only VRAM: 976.8 MiB static -> 994.7 MiB peak (sub-1 GiB).
+             * Turn-1 L2 (n=100): Stage2=49.64ms (p50 48.59), L2_menu+keys=228.95ms (2.05 hops), val_dec=656.48ms (13.3 tok),
+               Warm E2E=935.12ms (p50 867.44ms; 0.966x v5_fork2's 967.72ms!) | Q(100): top1=100%, valid=100%, T<=C=100%, exact=99%.
+             * Resident Turn-2 Tool-Return (n=25): state_update=0.00ms, <tool_response> prefill=55.41ms (p50 55.45),
+               post-response M=16 NULL route=0.36ms, Turn-2 prose decode=2,021.8ms (39.2 tok, 51.63 ms/tok).
+Verdict:   4/5 STRICT PRE-REGISTERED GATES PASS (Gate 1 PASS, Gate 2 PASS, Gate 3 FAIL, Gate 4 PASS, Gate 5 PASS).
+           Major v2 milestones achieved with 0.0 prompt schema tokens and 0.00 ms Turn-2 state-update overhead:
+           (1) Native resident multi-turn steering hygiene completely eliminated Turn-2 <EOS> haunting (18.89% -> 0.00%, 0/180)
+               and mode bleed (5.56%/6.85% -> 0.00%/0.00%) with zero KV-cache replay or masking, matching compact_replay (113.4ms).
+           (2) Native resident Turn-2 tool-return synthesis achieved 0.00% empty-<EOS>, 0.00% post-response false re-fire (max
+               menu logit -6.60 vs tau_tool* -4.30), 0.00% raw JSON echo, and 100.00% (97/97) deterministic payload grounding across
+               all 98 valid Turn-1 calls (97.98% unconditional over all 100 unseen-tool episodes).
+           (3) Pure zero-text Level 2 passed EVERY tool/schema/key-swap sub-gate (arm-a 94.0% joint/exact, 95.0% valid, 100.0%
+               T<=C/valid, 96.5% F1; arm-c oracle-option 99.0% exact / 99.5% F1; Sec 2 12/12 & 12/12; merged Warm E2E 935.1ms =
+               0.966x v5_fork2 at 994.7 MiB peak VRAM), and fixed NUMBERED_STEPS cued routing (2/17 -> 17/17).
+           (4) Sole Gate 3 miss: 8/16 FRENCH_SWITCH route misses on one unseen test cue ("francophone continuation please"),
+               pulling steer_cued to 90.0% (-2.0 pp below 92.0%) and overall M4 to 88.33% (-1.67 pp below 90.0%). Note that
+               expanding French cue phrasing diversity in L_steer_menu is the single remaining gap to 5/5 gates.
