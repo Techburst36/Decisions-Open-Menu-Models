@@ -3278,3 +3278,47 @@ Verdict:   4/5 STRICT PRE-REGISTERED GATES PASS (Gate 1 PASS, Gate 2 PASS, Gate 
            (4) Sole Gate 3 miss: 8/16 FRENCH_SWITCH route misses on one unseen test cue ("francophone continuation please"),
                pulling steer_cued to 90.0% (-2.0 pp below 92.0%) and overall M4 to 88.33% (-1.67 pp below 90.0%). Note that
                expanding French cue phrasing diversity in L_steer_menu is the single remaining gap to 5/5 gates.
+
+## (pre-registered)  13a_v2_multiturn_l2  13b_quant_check: Post-Training Quantization Survival & b(q_t) Ridge Recalibration Probe (2026-12-02)
+Question:  Do OMM's Zero-Softmax S2 calibration (E[sum p] ~= 1.0, Hard-Ban AUROC), zero-text Level-1/Level-2 routing,
+           Sec 2 key-swap binding, and native resident Turn-2 multi-turn hygiene survive post-training FP8 (E4M3),
+           NF4-g64, INT4-g128, and GGUF-style INT4 trunk + INT8 W_vocab quantization on v2_13a_multiturn_l2/model.pt
+           (07395b2)—and does a fast (~3-5s) closed-form exact-S2-root ridge recalibration of b(q_t) (897 params)
+           plus dev-only scalar refit recover 4-bit calibration drift?
+Config:    Eval-only: .venv/bin/python -u experiments/13a_v2_multiturn_l2/eval_13b_quant_check.py
+           Checkpoint: experiments/13a_v2_multiturn_l2/runs/v2_13a_multiturn_l2/model.pt (07395b2; 168 FP32-fused ctx
+           nn.Linear projections on MergedCtxServer; precomputed clean BF16 E_opt vectors from FusedOptEncoder;
+           embed_tokens, R_in, and b(q_t) kept BF16/FP32; clean-git gate enforced at startup).
+           Simulated weight-quantization arms (pure PyTorch FP32 -> quant -> BF16 dequant, zero external wheels):
+             1. bf16_ref      : Unquantized FP32-fused BF16 MergedCtxServer + BF16 W_vocab.
+             2. fp8_e4m3      : Per-output-channel absmax FP8 (float8_e4m3fn) on 168 trunk Linears; BF16 W_vocab (zero-recal).
+             3. nf4_g64       : QLoRA 16-level NF4 codebook, group-64 absmax on 168 trunk Linears; BF16 W_vocab (raw & +recal).
+             4. int4_g128     : Symmetric 4-bit RTN [-7, 7], group-128 absmax on 168 trunk Linears; BF16 W_vocab (raw & +recal).
+             5. int4_g128_lm8 : int4_g128 trunk + untied per-output-channel INT8 [-127, 127] on W_vocab (raw & +recal).
+           Fast Post-Quantization Recalibration (+ recal; ZERO test access):
+             - Exact S2-root Newton solver (10 iters, max |sum(sigma) - 1| < 1e-4) + FP64 ridge regression on b(q_t)
+               (897 params, internal 80/20 cal-split lambda selection) over 2,048 balanced token positions from
+               p1_multi_qwen25.npz TRAIN chunks (512/domain x 4 domains).
+             - Dev-only refit of recall-protected tau_tool* (M=16), multi-cue tau_steer*, and delta_done* (n=100 dev tools).
+           Tier A (all 8 variants): M1 WT103 (261,120 pos) & TinyStories (50,176 pos) S2 NLL/E[sum p]/Uniform drift/Ban AUROC;
+           Level-1 Routing M=16 & M=80 Uniform (test split); Sec 2 Key-Swap & Paraphrase (n=12).
+           Tier B (4 core arms: bf16_ref, fp8_e4m3, nf4_g64 + recal, int4_g128_lm8 + recal + nf4_g64 raw on Unseen Tools):
+           Unseen Tools L2 (n=50, Arm a + Arm c, max_new_tokens=128); M3 Neutral Steering (n=60); Gate 4 resident Turn-2
+           Steering (n=60); Gate 5 resident Turn-2 Tool-Return (n=50).
+Prediction: fp8_e4m3 (zero recalibration) should pass Gate 1 with virtually zero drift across M1, Level-2 tool schema, and
+           resident Turn-2 hygiene; raw 4-bit nf4_g64/int4_g128 will likely show noticeable E[sum p] drift and ~4-6% WT103
+           NLL increase on a 0.5B model, while ~3-5s exact-S2-root ridge recalibration of b(q_t) should snap E[sum p] right
+           back to ~1.00, preserving Level-2 T<=C compliance, key-swap binding, and resident Turn-2 hygiene.
+Metric:    Pre-registered 2-Gate Pass/Fail Suite (results stamped to experiments/13a_v2_multiturn_l2/results/eval_13b_quant_check.json):
+           - Gate 1 — FP8 Zero-Recal Survival (fp8_e4m3, zero recalibration):
+             * WT103 & TinyStories NLL <= 1.01x bf16_ref, E[sum p] in [0.97, 1.03] on both, Hard-Ban AUROC >= 0.95 on both.
+             * Sec 2 key-swap == 12/12; Unseen Tools (n=50) Arm (a) T<=C/valid == 100.0% and exact key match within <= 2.0 pp of bf16_ref.
+             * resident Turn-2 Steering (n=60): empty-<EOS> <= 2.0% AND bleed <= 2.0% (all & non-empty).
+             * resident Turn-2 Tool-Return (n=50, valid T1): empty-<EOS> <= 2.0%, false re-fire <= 5.0%, grounding >= 90.0%.
+           - Gate 2 — 4-Bit Survival with 5-Second Ridge Recalibration (nf4_g64 + recal; tracking int4_g128_lm8 + recal alongside):
+             * E[sum p] in [0.97, 1.03] on BOTH WT103 & TinyStories, Hard-Ban AUROC >= 0.94 on both, WT103 NLL <= 1.08x bf16_ref.
+             * Sec 2 key-swap >= 11/12; Unseen Tools (n=50) Arm (a) T<=C/valid == 100.0% and exact key match within <= 8.0 pp of bf16_ref.
+             * resident Turn-2 Steering (n=60): empty-<EOS> <= 3.5% AND bleed <= 3.5% (all & non-empty).
+             * resident Turn-2 Tool-Return (n=50, valid T1): empty-<EOS> <= 3.5%, false re-fire <= 5.0%, grounding >= 85.0%.
+Result:    [pending 13b_quant_check evaluation]
+Verdict:   [pending]
