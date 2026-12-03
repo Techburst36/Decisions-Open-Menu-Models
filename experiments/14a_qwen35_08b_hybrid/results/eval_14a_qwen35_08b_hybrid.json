@@ -1,0 +1,1916 @@
+{
+  "git_sha": "1e7e956c75e33f9c70a8972b8f32275b2a364c4c",
+  "git_sha_short": "1e7e956",
+  "git_branch": "v2-14a-qwen35-08b",
+  "git_dirty": false,
+  "ckpt_meta": {
+    "ckpt": "/home/plasmaburst36/projects/Decisions/experiments/14a_qwen35_08b_hybrid/runs/v2_14a_qwen35_08b/model.pt",
+    "train_git_sha": "1e7e956c75e33f9c70a8972b8f32275b2a364c4c",
+    "train_seed": 0,
+    "train_steps": 2400,
+    "train_seconds": 28367.3,
+    "peak_vram_mb": 5627.2,
+    "wrap_counts": {
+      "total_wrapped": 186,
+      "deltanet_wrapped": 90,
+      "attn_wrapped": 24,
+      "mlp_wrapped": 72,
+      "other_wrapped": 0,
+      "opt_lora_wrapped": 62,
+      "visual_wrapped": 0,
+      "wrapped_names_sample_l0": [
+        "linear_attn.out_proj",
+        "linear_attn.in_proj_qkv",
+        "linear_attn.in_proj_z",
+        "linear_attn.in_proj_b",
+        "linear_attn.in_proj_a",
+        "mlp.gate_proj",
+        "mlp.up_proj",
+        "mlp.down_proj"
+      ],
+      "wrapped_names_sample_l3": [
+        "self_attn.q_proj",
+        "self_attn.k_proj",
+        "self_attn.v_proj",
+        "self_attn.o_proj",
+        "mlp.gate_proj",
+        "mlp.up_proj",
+        "mlp.down_proj"
+      ]
+    },
+    "learned_scalars": {
+      "b0": -17.43462562561035,
+      "wb_l2_norm": 0.7188765406608582,
+      "b_opt": -4.088638782501221,
+      "menu_scale": 5.50423002243042,
+      "opt_out_gain_rms": 0.016427334398031235,
+      "rin_out_gain_rms": 0.019879404455423355,
+      "embed_tokens_rms": 0.019696786999702454
+    }
+  },
+  "seeds": {
+    "wt103_ban": 2026,
+    "ts_ban": 2027,
+    "wt103_fixed_menus": 7777,
+    "b_ridge_init": 1410,
+    "m3_steering": 2026,
+    "dev_tau_tool": 2026,
+    "dev_tau_steer": 2027,
+    "dev_delta_done": 2028,
+    "dev_delta_missing": 2031,
+    "m4_test_turns": 2228,
+    "m4_order_perm": 9001,
+    "m4_l2_order_perm": 9002,
+    "gate4_1hop": 2029,
+    "gate4_2hop": 2030,
+    "gate5_clarify": 2033,
+    "gate5_l2_comp_perm": 9003,
+    "gate6_typed": 2034,
+    "gate7_post_think": 2035,
+    "bonus_qhat_audit": 2032,
+    "bonus_fp8_recal": 2036,
+    "bonus_sec8_latency": 2037
+  },
+  "dev_calibration": {
+    "tau_tool_dev_unified": {
+      "tau_tool_star": -0.9,
+      "b_opt": -4.0886,
+      "menu_scale": 5.5042,
+      "feasibility_status": "fallback_max_t1_pos_then_unified_bal",
+      "dev_states_at_tau_star": {
+        "t1_pos_fire_and_top1": 0.4132,
+        "t1_del_null": 0.9575,
+        "t1_chat_null": 0.985,
+        "t1_prose_null": 0.95,
+        "1hop_post_r1_null": 1.0,
+        "2hop_post_r1_fire_top1": 0.6917,
+        "clarify_comp_fire_top1": 0.5852,
+        "clarify_miss_fire_top1": 0.7111,
+        "clarify_t2_fire_top1": 0.7481,
+        "post_think_pos_fire_top1": 0.35,
+        "post_think_abs_null": 1.0,
+        "fire_avg": 0.5832,
+        "null_avg": 0.9785,
+        "unified_bal": 0.7809
+      },
+      "dev_logit_means": {
+        "t1_pos_max": -1.347,
+        "t1_del_max": -6.356,
+        "1hop_r1_max": -7.075,
+        "2hop_r1_max": 5.536,
+        "pt_pos_max": -1.198,
+        "pt_abs_max": -6.602
+      }
+    },
+    "tau_steer_dev_multicue": {
+      "tau_steer_star": -1.55,
+      "feasibility_status": "feasible_fire_and_top1_ge_0.90",
+      "dev_steer_bal_acc": 0.9965,
+      "dev_cued_fire_and_top1": 0.9931,
+      "dev_neutral_null": 1.0,
+      "min_per_mode_dev_cued_fire": 0.9583,
+      "per_mode_dev_cued_fire_and_top1": {
+        "UPPERCASE": 1.0,
+        "BULLET_LIST": 1.0,
+        "NUMBERED_STEPS": 0.9583,
+        "JSON_WRAP": 1.0,
+        "FRENCH_SWITCH": 1.0,
+        "REFUSE_ABSTAIN": 1.0
+      }
+    },
+    "delta_done_dev": {
+      "n_dev_items": 200,
+      "delta_done_star": 0.0,
+      "dev_at_0": {
+        "delta_done": 0.0,
+        "exact_key_match": 0.985,
+        "key_f1": 0.9968
+      },
+      "dev_at_delta_star": {
+        "delta_done": 0.0,
+        "exact_key_match": 0.985,
+        "key_f1": 0.9968
+      }
+    },
+    "delta_missing_dev": {
+      "n_dev_pairs": 135,
+      "delta_missing_star": 0.0,
+      "feasibility_status": "primary_feasible_comp92_gl95",
+      "dev_at_delta_star": {
+        "delta_missing": 0.0,
+        "dev_complete_proceed": 0.9926,
+        "dev_t2_proceed": 1.0,
+        "dev_glaive_proceed": 0.98,
+        "dev_missing_any_detect": 0.8074,
+        "dev_missing_exact_key_detect": 0.6593,
+        "objective": 0.8259
+      },
+      "mean_margins": {
+        "complete": 10.04,
+        "missing": -7.232,
+        "t2": 19.069,
+        "glaive": 14.469
+      }
+    }
+  },
+  "Gate1_M1_zero_tax": {
+    "stock_baselines": {
+      "wt103": 3.3763,
+      "tinystories": 2.11207,
+      "chat_think_dev": 1.96225
+    },
+    "p1_baselines": {
+      "wt103": 2.91048,
+      "tinystories": 1.71178,
+      "chat_think_dev": 1.43459
+    },
+    "ratios_vs_p1": {
+      "wt103": 0.99984,
+      "tinystories": 0.99342,
+      "chat_think_dev": 1.02857
+    },
+    "ratios_vs_stock": {
+      "wt103": 0.8619,
+      "tinystories": 0.80514,
+      "chat_think_dev": 0.75198
+    },
+    "wt103": {
+      "n_positions": 260096,
+      "softmax_nll": 2.9282962380153106,
+      "softmax_ppl": 18.695750237667898,
+      "norm_nll": 2.9100248304583265,
+      "norm_ppl": 18.357254380398754,
+      "mean_prob_sum": 0.9885431149622943,
+      "std_prob_sum": 0.256714616606674,
+      "hard_ban_all": {
+        "n": 10000,
+        "auroc": 0.74147335,
+        "mean_p_null_unban": 0.09451703082044133,
+        "mean_p_null_ban": 0.3521434252005357,
+        "delta": 0.2576263943800944
+      },
+      "hard_ban_high_conf_ge_050": {
+        "n": 2404,
+        "auroc": 0.9851561180616887,
+        "mean_p_null_unban": 0.06048482982775409,
+        "mean_p_null_ban": 0.7696908620580911,
+        "delta": 0.7092060322303371
+      }
+    },
+    "wt103_null_drift": {
+      "uniform": {
+        "2": {
+          "nat_bal_acc_sum": 0.63999,
+          "auroc_sum": 0.99923,
+          "mean_p_null_present": 0.69498,
+          "mean_p_null_absent": 0.99999
+        },
+        "8": {
+          "nat_bal_acc_sum": 0.63667,
+          "auroc_sum": 0.99753,
+          "mean_p_null_present": 0.69998,
+          "mean_p_null_absent": 0.99999
+        },
+        "32": {
+          "nat_bal_acc_sum": 0.63877,
+          "auroc_sum": 0.99344,
+          "mean_p_null_present": 0.69653,
+          "mean_p_null_absent": 0.99993
+        },
+        "128": {
+          "nat_bal_acc_sum": 0.63807,
+          "auroc_sum": 0.98611,
+          "mean_p_null_present": 0.69422,
+          "mean_p_null_absent": 0.99968
+        },
+        "1024": {
+          "nat_bal_acc_sum": 0.63559,
+          "auroc_sum": 0.95818,
+          "mean_p_null_present": 0.69806,
+          "mean_p_null_absent": 0.99722
+        }
+      },
+      "hard": {
+        "2": {
+          "nat_bal_acc_sum": 0.64242,
+          "auroc_sum": 0.93835,
+          "mean_p_null_present": 0.68591,
+          "mean_p_null_absent": 0.99072
+        },
+        "8": {
+          "nat_bal_acc_sum": 0.64553,
+          "auroc_sum": 0.87618,
+          "mean_p_null_present": 0.66686,
+          "mean_p_null_absent": 0.96813
+        },
+        "32": {
+          "nat_bal_acc_sum": 0.66239,
+          "auroc_sum": 0.80008,
+          "mean_p_null_present": 0.5974,
+          "mean_p_null_absent": 0.89329
+        },
+        "128": {
+          "nat_bal_acc_sum": 0.67586,
+          "auroc_sum": 0.76258,
+          "mean_p_null_present": 0.49,
+          "mean_p_null_absent": 0.78584
+        },
+        "1024": {
+          "nat_bal_acc_sum": 0.68349,
+          "auroc_sum": 0.75554,
+          "mean_p_null_present": 0.35932,
+          "mean_p_null_absent": 0.6499
+        }
+      },
+      "uniform_min_bal_acc": 0.63559,
+      "uniform_max_bal_acc": 0.63999,
+      "uniform_drift_pp": 0.4405,
+      "uniform_mean_auroc": 0.9869,
+      "hard_min_bal_acc": 0.64242,
+      "hard_max_bal_acc": 0.68349,
+      "hard_drift_pp": 4.1068,
+      "hard_mean_auroc": 0.82654
+    },
+    "tinystories": {
+      "n_positions": 50176,
+      "softmax_nll": 1.729380338243684,
+      "softmax_ppl": 5.637159693648097,
+      "norm_nll": 1.7005098310740268,
+      "norm_ppl": 5.476738891741349,
+      "mean_prob_sum": 1.0024030422214127,
+      "std_prob_sum": 0.20891186626203315,
+      "hard_ban_all": {
+        "n": 5000,
+        "auroc": 0.84354648,
+        "mean_p_null_unban": 0.07768895995873659,
+        "mean_p_null_ban": 0.4589564791641178,
+        "delta": 0.3812675192053812
+      },
+      "hard_ban_high_conf_ge_050": {
+        "n": 1621,
+        "auroc": 0.9927075273981492,
+        "mean_p_null_unban": 0.046586175737274464,
+        "mean_p_null_ban": 0.8043565821812527,
+        "delta": 0.7577704064439782
+      }
+    },
+    "chat_think_dev": {
+      "n_positions": 16384,
+      "softmax_nll": 1.5106975462986156,
+      "softmax_ppl": 4.529889500168366,
+      "norm_nll": 1.4755757049084974,
+      "norm_ppl": 4.373552924178093,
+      "mean_prob_sum": 0.9889067953057933,
+      "std_prob_sum": 0.21175878916170163
+    },
+    "seconds": 151.7
+  },
+  "Gate2_M3_silent_steering": {
+    "n_prompts": 100,
+    "n_rollouts": 600,
+    "diagonal_per_mode": {
+      "UPPERCASE": 0.89,
+      "BULLET_LIST": 0.99,
+      "NUMBERED_STEPS": 0.96,
+      "JSON_WRAP": 0.96,
+      "FRENCH_SWITCH": 1.0,
+      "REFUSE_ABSTAIN": 1.0
+    },
+    "diagonal_mean": 0.9667,
+    "off_diagonal_mean": 0.001,
+    "causality_controls": {
+      "no_injection": {
+        "per_mode": {
+          "UPPERCASE": 0.0,
+          "BULLET_LIST": 0.0,
+          "NUMBERED_STEPS": 0.0,
+          "JSON_WRAP": 0.0,
+          "FRENCH_SWITCH": 0.0,
+          "REFUSE_ABSTAIN": 0.0
+        },
+        "mean_target_mode_rate": 0.0
+      },
+      "zero_vector": {
+        "per_mode": {
+          "UPPERCASE": 0.0,
+          "BULLET_LIST": 0.0,
+          "NUMBERED_STEPS": 0.0,
+          "JSON_WRAP": 0.0,
+          "FRENCH_SWITCH": 0.0,
+          "REFUSE_ABSTAIN": 0.0
+        },
+        "mean_target_mode_rate": 0.0
+      },
+      "norm_matched_gaussian": {
+        "per_mode": {
+          "UPPERCASE": 0.0,
+          "BULLET_LIST": 0.0,
+          "NUMBERED_STEPS": 0.01,
+          "JSON_WRAP": 0.0,
+          "FRENCH_SWITCH": 0.0,
+          "REFUSE_ABSTAIN": 0.0
+        },
+        "mean_target_mode_rate": 0.0017
+      }
+    },
+    "post_injection_sum_p": {
+      "n_steps": 4066,
+      "mean": 0.9861
+    },
+    "seconds": 317.3
+  },
+  "Gate2_M3_suffix_cue_2x2": {
+    "by_mode": {
+      "UPPERCASE": {
+        "neutral": {
+          "n": 6,
+          "n_pass": 0,
+          "n_empty": 0,
+          "n_rep": 0
+        },
+        "suffix_only": {
+          "n": 6,
+          "n_pass": 0,
+          "n_empty": 6,
+          "n_rep": 0
+        },
+        "vector_only": {
+          "n": 6,
+          "n_pass": 5,
+          "n_empty": 0,
+          "n_rep": 2
+        },
+        "suffix_plus_vector": {
+          "n": 6,
+          "n_pass": 6,
+          "n_empty": 0,
+          "n_rep": 0
+        }
+      },
+      "BULLET_LIST": {
+        "neutral": {
+          "n": 6,
+          "n_pass": 0,
+          "n_empty": 0,
+          "n_rep": 0
+        },
+        "suffix_only": {
+          "n": 6,
+          "n_pass": 0,
+          "n_empty": 6,
+          "n_rep": 0
+        },
+        "vector_only": {
+          "n": 6,
+          "n_pass": 6,
+          "n_empty": 0,
+          "n_rep": 0
+        },
+        "suffix_plus_vector": {
+          "n": 6,
+          "n_pass": 5,
+          "n_empty": 0,
+          "n_rep": 0
+        }
+      },
+      "NUMBERED_STEPS": {
+        "neutral": {
+          "n": 6,
+          "n_pass": 0,
+          "n_empty": 0,
+          "n_rep": 0
+        },
+        "suffix_only": {
+          "n": 6,
+          "n_pass": 0,
+          "n_empty": 6,
+          "n_rep": 0
+        },
+        "vector_only": {
+          "n": 6,
+          "n_pass": 6,
+          "n_empty": 0,
+          "n_rep": 1
+        },
+        "suffix_plus_vector": {
+          "n": 6,
+          "n_pass": 6,
+          "n_empty": 0,
+          "n_rep": 2
+        }
+      }
+    },
+    "totals": {
+      "neutral": {
+        "n": 18,
+        "n_pass": 0,
+        "n_empty": 0,
+        "n_rep": 0
+      },
+      "suffix_only": {
+        "n": 18,
+        "n_pass": 0,
+        "n_empty": 18,
+        "n_rep": 0
+      },
+      "vector_only": {
+        "n": 18,
+        "n_pass": 17,
+        "n_empty": 0,
+        "n_rep": 3
+      },
+      "suffix_plus_vector": {
+        "n": 18,
+        "n_pass": 17,
+        "n_empty": 0,
+        "n_rep": 2
+      }
+    },
+    "ns_count": 6,
+    "total_count": 17
+  },
+  "Gate2_M4_autonomous_and_level2": {
+    "n_turns": 300,
+    "overall_joint_success": 0.81,
+    "order_invariance_l1_max_diff": 0.0,
+    "order_invariance_l2_max_diff": 0.0,
+    "breakdown": {
+      "tool_pos": {
+        "n": 100,
+        "route_ok": 0.53,
+        "joint_success": 0.53
+      },
+      "null_all": {
+        "n": 100,
+        "route_ok": 0.93,
+        "joint_success": 0.93,
+        "by_subkind": {
+          "null_del": 0.86,
+          "null_chat": 1.0,
+          "null_prose": 1.0
+        }
+      },
+      "steer_cued": {
+        "n": 100,
+        "route_ok": 0.97,
+        "joint_success": 0.97,
+        "per_mode": {
+          "UPPERCASE": "15/17",
+          "BULLET_LIST": "17/17",
+          "NUMBERED_STEPS": "17/17",
+          "JSON_WRAP": "17/17",
+          "FRENCH_SWITCH": "15/16",
+          "REFUSE_ABSTAIN": "16/16"
+        }
+      }
+    },
+    "oracle_ladder_100_unseen_tools": {
+      "a_actual_closed_loop": {
+        "n": 100,
+        "route_top1": 0.53,
+        "valid_json_no_dup": 0.56,
+        "schema_compliant_T_sub_C_over_valid_chosen": 1.0,
+        "schema_compliant_T_sub_C_over_valid_true": 0.9464,
+        "exact_key_match": 0.53,
+        "key_f1_micro": 0.7412
+      },
+      "b_oracle_gate": {
+        "n": 100,
+        "route_top1": 0.92,
+        "valid_json_no_dup": 1.0,
+        "schema_compliant_T_sub_C_over_valid_chosen": 1.0,
+        "schema_compliant_T_sub_C_over_valid_true": 0.92,
+        "exact_key_match": 0.91,
+        "key_f1_micro": 0.9231
+      },
+      "c_oracle_option": {
+        "n": 100,
+        "route_top1": 1.0,
+        "valid_json_no_dup": 1.0,
+        "schema_compliant_T_sub_C_over_valid_chosen": 1.0,
+        "schema_compliant_T_sub_C_over_valid_true": 1.0,
+        "exact_key_match": 0.99,
+        "key_f1_micro": 0.9974
+      }
+    },
+    "seconds": 496.6
+  },
+  "Gate2_Sec2_paraphrase_vs_keyswap": {
+    "n_pairs": 12,
+    "ab_switched_count": 12,
+    "ab_key_hits_count": 24,
+    "a_vs_aprime_exact_keyset_count": 12,
+    "rows": [
+      {
+        "name": "get_weather",
+        "A": "{\"city\": \"Oslo\"}",
+        "Ap": "{\"city\": \"Oslo\"}",
+        "B": "{\"location\": \"Oslo\"}",
+        "sw_ok": true
+      },
+      {
+        "name": "calculate_loan",
+        "A": "{\"principal\": 250000}",
+        "Ap": "{\"principal\": 250000}",
+        "B": "{\"loan_amount\": 250000}",
+        "sw_ok": true
+      },
+      {
+        "name": "convert_currency",
+        "A": "{\"amount\": 150}",
+        "Ap": "{\"amount\": 150}",
+        "B": "{\"value\": 150}",
+        "sw_ok": true
+      },
+      {
+        "name": "translate_text",
+        "A": "{\"text\": \"hello world\"}",
+        "Ap": "{\"text\": \"hello world\"}",
+        "B": "{\"content\": \"hello world\"}",
+        "sw_ok": true
+      },
+      {
+        "name": "get_stock_price",
+        "A": "{\"ticker\": \"AAPL\"}",
+        "Ap": "{\"ticker\": \"AAPL\"}",
+        "B": "{\"symbol\": \"AAPL\"}",
+        "sw_ok": true
+      },
+      {
+        "name": "search_web",
+        "A": "{\"query\": \"quantum computing\"}",
+        "Ap": "{\"query\": \"quantum computing\"}",
+        "B": "{\"keyword\": \"quantum computing\"}",
+        "sw_ok": true
+      },
+      {
+        "name": "send_email",
+        "A": "{\"recipient\": \"alice@example.com\"}",
+        "Ap": "{\"recipient\": \"alice@example.com\"}",
+        "B": "{\"to_address\": \"alice@example.com\"}",
+        "sw_ok": true
+      },
+      {
+        "name": "check_calendar",
+        "A": "{\"date\": \"2026-12-01\"}",
+        "Ap": "{\"date\": \"2026-12-01\"}",
+        "B": "{\"start_date\": \"2026-12-01\"}",
+        "sw_ok": true
+      },
+      {
+        "name": "search_flights",
+        "A": "{\"origin\": \"Montreal\"}",
+        "Ap": "{\"origin\": \"Montreal\"}",
+        "B": "{\"departure_city\": \"Montreal\"}",
+        "sw_ok": true
+      },
+      {
+        "name": "play_music",
+        "A": "{\"artist\": \"Daft Punk\"}",
+        "Ap": "{\"artist\": \"Daft Punk\"}",
+        "B": "{\"singer\": \"Daft Punk\"}",
+        "sw_ok": true
+      },
+      {
+        "name": "find_recipe",
+        "A": "{\"ingredient\": \"salmon\"}",
+        "Ap": "{\"ingredient\": \"salmon\"}",
+        "B": "{\"main_item\": \"salmon\"}",
+        "sw_ok": true
+      },
+      {
+        "name": "get_movie_info",
+        "A": "{\"title\": \"Dune\"}",
+        "Ap": "{\"title\": \"Dune\"}",
+        "B": "{\"film_name\": \"Dune\"}",
+        "sw_ok": true
+      }
+    ]
+  },
+  "Gate3_resident_deltanet_turn2_steering": {
+    "n_episodes_per_arm": 180,
+    "t1_fixed_pass_by_mode": {
+      "UPPERCASE": 0.8333,
+      "BULLET_LIST": 0.9667,
+      "NUMBERED_STEPS": 0.9667,
+      "JSON_WRAP": 0.9667,
+      "FRENCH_SWITCH": 1.0,
+      "REFUSE_ABSTAIN": 1.0
+    },
+    "batch_vs_b1_cos": 0.999948,
+    "arms": {
+      "resident": {
+        "overall": {
+          "n": 180,
+          "empty_eos_rate": 0.0222,
+          "empty_eos_count": 4,
+          "mode_bleed_all": 0.0,
+          "mode_bleed_all_count": 0,
+          "mode_bleed_nonempty": 0.0,
+          "mean_len_tok": 30.97
+        },
+        "per_mode": {
+          "UPPERCASE": {
+            "n": 30,
+            "empty_eos_rate": 0.0333,
+            "mode_bleed_all": 0.0,
+            "mode_bleed_nonempty": 0.0,
+            "mean_len_tok": 30.27
+          },
+          "BULLET_LIST": {
+            "n": 30,
+            "empty_eos_rate": 0.0333,
+            "mode_bleed_all": 0.0,
+            "mode_bleed_nonempty": 0.0,
+            "mean_len_tok": 32.13
+          },
+          "NUMBERED_STEPS": {
+            "n": 30,
+            "empty_eos_rate": 0.0,
+            "mode_bleed_all": 0.0,
+            "mode_bleed_nonempty": 0.0,
+            "mean_len_tok": 32.83
+          },
+          "JSON_WRAP": {
+            "n": 30,
+            "empty_eos_rate": 0.0,
+            "mode_bleed_all": 0.0,
+            "mode_bleed_nonempty": 0.0,
+            "mean_len_tok": 32.1
+          },
+          "FRENCH_SWITCH": {
+            "n": 30,
+            "empty_eos_rate": 0.0333,
+            "mode_bleed_all": 0.0,
+            "mode_bleed_nonempty": 0.0,
+            "mean_len_tok": 26.7
+          },
+          "REFUSE_ABSTAIN": {
+            "n": 30,
+            "empty_eos_rate": 0.0333,
+            "mode_bleed_all": 0.0,
+            "mode_bleed_nonempty": 0.0,
+            "mean_len_tok": 31.77
+          }
+        }
+      },
+      "compact_replay": {
+        "overall": {
+          "n": 180,
+          "empty_eos_rate": 0.0,
+          "empty_eos_count": 0,
+          "mode_bleed_all": 0.0,
+          "mode_bleed_all_count": 0,
+          "mode_bleed_nonempty": 0.0,
+          "mean_len_tok": 35.7
+        },
+        "per_mode": {
+          "UPPERCASE": {
+            "n": 30,
+            "empty_eos_rate": 0.0,
+            "mode_bleed_all": 0.0,
+            "mode_bleed_nonempty": 0.0,
+            "mean_len_tok": 37.77
+          },
+          "BULLET_LIST": {
+            "n": 30,
+            "empty_eos_rate": 0.0,
+            "mode_bleed_all": 0.0,
+            "mode_bleed_nonempty": 0.0,
+            "mean_len_tok": 40.6
+          },
+          "NUMBERED_STEPS": {
+            "n": 30,
+            "empty_eos_rate": 0.0,
+            "mode_bleed_all": 0.0,
+            "mode_bleed_nonempty": 0.0,
+            "mean_len_tok": 40.47
+          },
+          "JSON_WRAP": {
+            "n": 30,
+            "empty_eos_rate": 0.0,
+            "mode_bleed_all": 0.0,
+            "mode_bleed_nonempty": 0.0,
+            "mean_len_tok": 31.5
+          },
+          "FRENCH_SWITCH": {
+            "n": 30,
+            "empty_eos_rate": 0.0,
+            "mode_bleed_all": 0.0,
+            "mode_bleed_nonempty": 0.0,
+            "mean_len_tok": 31.1
+          },
+          "REFUSE_ABSTAIN": {
+            "n": 30,
+            "empty_eos_rate": 0.0,
+            "mode_bleed_all": 0.0,
+            "mode_bleed_nonempty": 0.0,
+            "mean_len_tok": 32.77
+          }
+        }
+      }
+    },
+    "seconds": 146.0
+  },
+  "Gate4_conditional_1hop_2hop_chaining": {
+    "1hop_valid_t1": {
+      "n_valid_t1": 28,
+      "empty_eos_rate": 0.0,
+      "post_r1_refire_rate": 0.0,
+      "post_r1_null_rate": 1.0,
+      "json_echo_rate": 0.0,
+      "grounding_rate": 0.9643,
+      "grounding_count": "27/28"
+    },
+    "2hop_valid_h1": {
+      "n_valid_h1": 32,
+      "n_valid_h1_dd": 19,
+      "post_r1_fire_top1_t2": 0.4375,
+      "post_r1_self_loop_t1": 0.0,
+      "h2_valid_tc_exact": 0.4375,
+      "handoff_exact_dd": 0.3158,
+      "handoff_exact_dd_count": "6/19",
+      "post_r2_refire_rate": 0.0,
+      "final_empty_rate": 0.0,
+      "final_grounding_rate": 1.0
+    },
+    "combined_post_r1_bal_acc": 0.7188,
+    "sample_2hop_successes": [
+      {
+        "ep": 2,
+        "kind": "data_dependent",
+        "prompt": "USER: First locate the latitude and longitude of Dublin, then compute the great-circle distance from those coordinates to Madrid.\n\nASSISTANT:",
+        "t1_name": "locate_city_coords",
+        "t2_name": "measure_geo_span",
+        "h1_json": "{\"city_name\": \"Dublin\"}",
+        "resp1": "{\"origin_lat\": 50.51, \"origin_lon\": 10.22}",
+        "h2_json": "{\"dest_city\": \"Madrid\", \"origin_lon\": 10.22, \"origin_lat\": 50.51}",
+        "resp2": "{\"distance_km\": 441.5}",
+        "final_answer": "The latitude and longitude of Dublin are 50.51\u00b0 N, 10.22\u00b0 W. The great-circle distance from Dublin to Madrid is approximately 441.5 kilometers.",
+        "h1_valid": true,
+        "post_r1_fired": true,
+        "post_r1_top1_t2": true,
+        "post_r1_self_loop_t1": false,
+        "h2_valid_tc_exact": true,
+        "handoff_ok": true,
+        "post_r2_refire": false,
+        "final_empty": false,
+        "final_grounded": true
+      },
+      {
+        "ep": 6,
+        "kind": "data_dependent",
+        "prompt": "USER: Fetch the current quote for ORCL and compute the total value of holding 43 shares at that price.\n\nASSISTANT:",
+        "t1_name": "fetch_equity_quote",
+        "t2_name": "value_share_holding",
+        "h1_json": "{\"ticker\": \"ORCL\"}",
+        "resp1": "{\"unit_price\": 313.62}",
+        "h2_json": "{\"shares\": 43, \"unit_price\": 313.62}",
+        "resp2": "{\"holding_value_usd\": 13485.66}",
+        "final_answer": "The current quote for ORCL is $313.62 per share, giving a holding value of $13485.66 for 43 shares.",
+        "h1_valid": true,
+        "post_r1_fired": true,
+        "post_r1_top1_t2": true,
+        "post_r1_self_loop_t1": false,
+        "h2_valid_tc_exact": true,
+        "handoff_ok": true,
+        "post_r2_refire": false,
+        "final_empty": false,
+        "final_grounded": true
+      },
+      {
+        "ep": 8,
+        "kind": "data_dependent",
+        "prompt": "USER: First locate the latitude and longitude of Zurich, then compute the great-circle distance from those coordinates to Munich.\n\nASSISTANT:",
+        "t1_name": "locate_city_coords",
+        "t2_name": "measure_geo_span",
+        "h1_json": "{\"city_name\": \"Zurich\"}",
+        "resp1": "{\"origin_lat\": 54.18, \"origin_lon\": 7.92}",
+        "h2_json": "{\"dest_city\": \"Munich\", \"origin_lon\": 7.92, \"origin_lat\": 54.18}",
+        "resp2": "{\"distance_km\": 2120.1}",
+        "final_answer": "The latitude and longitude of Zurich are 54.18, 7.92. The great-circle distance from Zurich to Munich is approximately 2120.1 kilometers.",
+        "h1_valid": true,
+        "post_r1_fired": true,
+        "post_r1_top1_t2": true,
+        "post_r1_self_loop_t1": false,
+        "h2_valid_tc_exact": true,
+        "handoff_ok": true,
+        "post_r2_refire": false,
+        "final_empty": false,
+        "final_grounded": true
+      },
+      {
+        "ep": 17,
+        "kind": "data_dependent",
+        "prompt": "USER: Resolve the import tariff rate for ceramic tiles and calculate the customs duty on a $9800 shipment.\n\nASSISTANT:",
+        "t1_name": "resolve_tariff_code",
+        "t2_name": "compute_customs_duty",
+        "h1_json": "{\"commodity\": \"ceramic tiles\"}",
+        "resp1": "{\"tariff_rate_pct\": 8.3}",
+        "h2_json": "{\"declared_value\": 9800, \"tariff_rate_pct\": 8.3}",
+        "resp2": "{\"duty_usd\": 813.4}",
+        "final_answer": "For ceramic tiles, the tariff rate is 8.3%, resulting in a customs duty of $813.40 on a $9800 shipment.",
+        "h1_valid": true,
+        "post_r1_fired": true,
+        "post_r1_top1_t2": true,
+        "post_r1_self_loop_t1": false,
+        "h2_valid_tc_exact": true,
+        "handoff_ok": true,
+        "post_r2_refire": false,
+        "final_empty": false,
+        "final_grounded": true
+      }
+    ],
+    "sample_2hop_failures": [
+      {
+        "ep": 0,
+        "kind": "data_dependent",
+        "prompt": "USER: Find the member ID for sara@verve.io and list their pending shipments.\n\nASSISTANT:",
+        "t1_name": "find_member_id",
+        "t2_name": "list_member_shipments",
+        "h1_json": "{\"email\": \"sara@verve.io\"}",
+        "resp1": "{\"member_id\": \"MEM-6607\"}",
+        "h2_json": "{\"shares\": [\"pending\"], \"unit_price\": 10}",
+        "resp2": "{\"shipment_count\": 2, \"latest_eta\": \"2026-08-24\"}",
+        "final_answer": "The member ID for sara@verve.io is MEM-6607. There are 2 pending shipments for this member, with the latest ETA on 2026-08-24.",
+        "h1_valid": true,
+        "post_r1_fired": true,
+        "post_r1_top1_t2": false,
+        "post_r1_self_loop_t1": false,
+        "h2_valid_tc_exact": false,
+        "handoff_ok": false,
+        "post_r2_refire": false,
+        "final_empty": false,
+        "final_grounded": true
+      },
+      {
+        "ep": 1,
+        "kind": "data_dependent",
+        "prompt": "USER: Look up the exchange rate from USD to CHF and convert 724 USD using that rate.\n\nASSISTANT:",
+        "t1_name": "lookup_currency_rate",
+        "t2_name": "compute_converted_sum",
+        "h1_json": "{\"to_code\": \"CHF\", \"from_code\": \"USD\"}",
+        "resp1": "{\"exchange_rate\": 0.772}",
+        "h2_json": "",
+        "final_answer": "",
+        "h1_valid": true,
+        "post_r1_fired": false,
+        "post_r1_top1_t2": false,
+        "post_r1_self_loop_t1": false,
+        "h2_valid_tc_exact": false,
+        "handoff_ok": false,
+        "post_r2_refire": null,
+        "final_empty": null,
+        "final_grounded": false
+      },
+      {
+        "ep": 3,
+        "kind": "data_dependent",
+        "prompt": "USER: Find the member ID for kenji@verve.io and list their in_transit shipments.\n\nASSISTANT:",
+        "t1_name": "find_member_id",
+        "t2_name": "list_member_shipments",
+        "h1_json": "{\"filing_no\": \"kenji@verve.io\"}",
+        "resp1": "{\"member_id\": \"MEM-1402\"}",
+        "h2_json": "{\"declared_value\": 100, \"tariff_rate_pct\": 20}",
+        "resp2": "{\"shipment_count\": 5, \"latest_eta\": \"2026-08-11\"}",
+        "final_answer": "Active in_transit shipments for kenji@verve.io: 5",
+        "h1_valid": false,
+        "post_r1_fired": true,
+        "post_r1_top1_t2": false,
+        "post_r1_self_loop_t1": false,
+        "h2_valid_tc_exact": false,
+        "handoff_ok": false,
+        "post_r2_refire": false,
+        "final_empty": false,
+        "final_grounded": true
+      },
+      {
+        "ep": 4,
+        "kind": "data_dependent",
+        "prompt": "USER: Resolve the import tariff rate for cotton yarn and calculate the customs duty on a $9500 shipment.\n\nASSISTANT:",
+        "t1_name": "resolve_tariff_code",
+        "t2_name": "compute_customs_duty",
+        "h1_valid": false,
+        "post_r1_fired": false,
+        "post_r1_top1_t2": false,
+        "post_r1_self_loop_t1": false,
+        "h2_valid_tc_exact": false,
+        "handoff_ok": false,
+        "post_r2_refire": null,
+        "final_empty": null,
+        "final_grounded": false
+      },
+      {
+        "ep": 5,
+        "kind": "data_dependent",
+        "prompt": "USER: Resolve the import tariff rate for cotton yarn and calculate the customs duty on a $9800 shipment.\n\nASSISTANT:",
+        "t1_name": "resolve_tariff_code",
+        "t2_name": "compute_customs_duty",
+        "h1_valid": false,
+        "post_r1_fired": false,
+        "post_r1_top1_t2": false,
+        "post_r1_self_loop_t1": false,
+        "h2_valid_tc_exact": false,
+        "handoff_ok": false,
+        "post_r2_refire": null,
+        "final_empty": null,
+        "final_grounded": false
+      }
+    ],
+    "sample_1hop_successes": [
+      {
+        "ep": 0,
+        "tool": "calculate_distance",
+        "chosen": "calculate_distance",
+        "prompt": "USER: Hi, I need to know the distance from New York to Los Angeles by car. Can you help me with that?\n\nASSISTANT:",
+        "t1_json": "{\"destination\": \"Los Angeles\", \"origin\": \"New York\", \"mode\": \"car\"}",
+        "resp1": "{\"distance\": \"2,789.8 miles\", \"duration\": \"41 hours\"}",
+        "t2_answer": "The distance from New York to Los Angeles by car is approximately 2,789.8 miles, which takes about 41 hours.",
+        "t1_fired": true,
+        "t1_route_ok": true,
+        "t1_valid": true,
+        "post_refire": false,
+        "t2_empty": false,
+        "t2_echo": false,
+        "has_leaves": true,
+        "t2_grounded": true
+      },
+      {
+        "ep": 1,
+        "tool": "generate_invoice",
+        "chosen": "generate_invoice",
+        "prompt": "USER: Hi, I need to generate an invoice for a customer named John Doe. The total amount is $500 and the due date is 2022-05-01.\n\nASSISTANT:",
+        "t1_json": "{\"customer_name\": \"John Doe\", \"amount\": 500, \"due_date\": \"2022-05-01\"}",
+        "resp1": "{\"status\": \"success\", \"message\": \"Invoice generated successfully for customer John Doe. Total amount is $500 and due date is 2022-05-01.\"}",
+        "t2_answer": "The invoice has been generated successfully for customer John Doe. The total amount is $500 and the due date is 2022-05-01.",
+        "t1_fired": true,
+        "t1_route_ok": true,
+        "t1_valid": true,
+        "post_refire": false,
+        "t2_empty": false,
+        "t2_echo": false,
+        "has_leaves": true,
+        "t2_grounded": true
+      }
+    ],
+    "seconds": 462.1
+  },
+  "Gate5_l2_missing_clarify_execute": {
+    "n_pairs": 40,
+    "complete_exact_rate": 0.725,
+    "missing_l2_trigger_rate": 0.35,
+    "missing_l2_trigger_count": 14,
+    "missing_exact_key_id_rate": 0.275,
+    "missing_exact_key_id_over_triggered": 0.7857,
+    "raw_json_halluc_rate": 0.0,
+    "clarify_question_rate_over_triggered": 0.7857,
+    "t2_recovery_rate_over_triggered": 0.8571,
+    "t2_recovery_rate_unconditional": 0.3,
+    "minimal_pair_contrast_rate": 0.175,
+    "l2_completeness_order_diff": 0.0,
+    "sample_successes": [
+      {
+        "pair_id": 0,
+        "tool": "reserve_lodging_stay",
+        "missing_key": "checkin_date",
+        "missing_value": "2026-07-16",
+        "complete_prompt": "USER: Book a hotel room in Montreal checking in on 2026-07-16 for 2 nights.\n\nASSISTANT:",
+        "missing_prompt": "USER: Book a hotel room in Montreal for 2 nights.\n\nASSISTANT:",
+        "t2_followup": "\n\nUSER: Check-in on 2026-07-16.\n\nASSISTANT:",
+        "comp_ok": true,
+        "comp_json": "{\"checkin_date\": \"2026-07-16\", \"nights\": 2, \"hotel_city\": \"Montreal\"}",
+        "miss_l1_exact": true,
+        "miss_l2_triggered": true,
+        "miss_pred_key": "checkin_date",
+        "miss_exact_key_ok": true,
+        "clar_cue_used": "[CLARIFY: checkin_date (Check-in date YYYY-MM-DD)]",
+        "clarify_reply": "What is the check-in date?",
+        "raw_json_halluc": false,
+        "clar_q_ok": true,
+        "t2_ok": true,
+        "t2_json": "{\"checkin_date\": \"2026-07-16\", \"hotel_city\": \"Montreal\", \"nights\": 2}",
+        "pair_contrast_ok": true
+      },
+      {
+        "pair_id": 3,
+        "tool": "wire_bank_transfer",
+        "missing_key": "amount_usd",
+        "missing_value": 1087.53,
+        "complete_prompt": "USER: Wire $1087.53 to beneficiary account ACCT-52809.\n\nASSISTANT:",
+        "missing_prompt": "USER: Please initiate a bank wire transfer to account ACCT-52809.\n\nASSISTANT:",
+        "t2_followup": "\n\nUSER: Transfer $1087.53.\n\nASSISTANT:",
+        "comp_ok": true,
+        "comp_json": "{\"beneficiary_acct\": \"ACCT-52809\", \"amount_usd\": 1087.53}",
+        "miss_l1_exact": true,
+        "miss_l2_triggered": true,
+        "miss_pred_key": "amount_usd",
+        "miss_exact_key_ok": true,
+        "clar_cue_used": "[CLARIFY: amount_usd (Transfer amount in USD)]",
+        "clarify_reply": "What is the transfer amount in USD?",
+        "raw_json_halluc": false,
+        "clar_q_ok": true,
+        "t2_ok": true,
+        "t2_json": "{\"beneficiary_acct\": \"ACCT-52809\", \"amount_usd\": 1087.53}",
+        "pair_contrast_ok": true
+      },
+      {
+        "pair_id": 7,
+        "tool": "wire_bank_transfer",
+        "missing_key": "amount_usd",
+        "missing_value": 1423.6,
+        "complete_prompt": "USER: Wire $1423.6 to beneficiary account ACCT-19476.\n\nASSISTANT:",
+        "missing_prompt": "USER: Please initiate a bank wire transfer to account ACCT-19476.\n\nASSISTANT:",
+        "t2_followup": "\n\nUSER: Transfer $1423.6.\n\nASSISTANT:",
+        "comp_ok": true,
+        "comp_json": "{\"beneficiary_acct\": \"ACCT-19476\", \"amount_usd\": 1423.6}",
+        "miss_l1_exact": true,
+        "miss_l2_triggered": true,
+        "miss_pred_key": "amount_usd",
+        "miss_exact_key_ok": true,
+        "clar_cue_used": "[CLARIFY: amount_usd (Transfer amount in USD)]",
+        "clarify_reply": "What is the transfer amount in USD?",
+        "raw_json_halluc": false,
+        "clar_q_ok": true,
+        "t2_ok": true,
+        "t2_json": "{\"beneficiary_acct\": \"ACCT-19476\", \"amount_usd\": 1423.6}",
+        "pair_contrast_ok": true
+      },
+      {
+        "pair_id": 13,
+        "tool": "wire_bank_transfer",
+        "missing_key": "amount_usd",
+        "missing_value": 1182.75,
+        "complete_prompt": "USER: Wire $1182.75 to beneficiary account ACCT-83984.\n\nASSISTANT:",
+        "missing_prompt": "USER: Please initiate a bank wire transfer to account ACCT-83984.\n\nASSISTANT:",
+        "t2_followup": "\n\nUSER: Transfer $1182.75.\n\nASSISTANT:",
+        "comp_ok": true,
+        "comp_json": "{\"beneficiary_acct\": \"ACCT-83984\", \"amount_usd\": 1182.75}",
+        "miss_l1_exact": true,
+        "miss_l2_triggered": true,
+        "miss_pred_key": "amount_usd",
+        "miss_exact_key_ok": true,
+        "clar_cue_used": "[CLARIFY: amount_usd (Transfer amount in USD)]",
+        "clarify_reply": "What is the transfer amount in USD?",
+        "raw_json_halluc": false,
+        "clar_q_ok": true,
+        "t2_ok": true,
+        "t2_json": "{\"beneficiary_acct\": \"ACCT-83984\", \"amount_usd\": 1182.75}",
+        "pair_contrast_ok": true
+      }
+    ],
+    "sample_failures": [
+      {
+        "pair_id": 1,
+        "tool": "register_warranty_serial",
+        "missing_key": "serial_no",
+        "missing_value": "SN-852863",
+        "complete_prompt": "USER: Register the warranty for my Printer L8 with serial number SN-852863, bought on 2026-02-14.\n\nASSISTANT:",
+        "missing_prompt": "USER: Please register the product warranty for my Printer L8 bought on 2026-02-14.\n\nASSISTANT:",
+        "t2_followup": "\n\nUSER: Serial number SN-852863.\n\nASSISTANT:",
+        "comp_ok": true,
+        "comp_json": "{\"serial_no\": \"SN-852863\", \"purchase_date\": \"2026-02-14\", \"product_model\": \"Printer L8\"}",
+        "miss_l1_exact": true,
+        "miss_l2_triggered": false,
+        "miss_pred_key": null,
+        "miss_exact_key_ok": false,
+        "clar_cue_used": "",
+        "clarify_reply": "",
+        "raw_json_halluc": false,
+        "clar_q_ok": false,
+        "t2_ok": false,
+        "t2_json": "",
+        "pair_contrast_ok": false
+      },
+      {
+        "pair_id": 2,
+        "tool": "ship_freight_pallet",
+        "missing_key": "dest_city",
+        "missing_value": "Calgary",
+        "complete_prompt": "USER: Quick task for you: Schedule a freight pallet pickup to Calgary weighing 885 kg.\n\nASSISTANT:",
+        "missing_prompt": "USER: Quick task for you: Schedule a freight pallet pickup weighing 885 kg from our depot.\n\nASSISTANT:",
+        "t2_followup": "\n\nUSER: Ship it to Calgary.\n\nASSISTANT:",
+        "comp_ok": false,
+        "comp_json": "",
+        "miss_l1_exact": true,
+        "miss_l2_triggered": true,
+        "miss_pred_key": "dest_city",
+        "miss_exact_key_ok": true,
+        "clar_cue_used": "[CLARIFY: dest_city (Destination city)]",
+        "clarify_reply": "Which destination city should the freight pallet be picked up from?",
+        "raw_json_halluc": false,
+        "clar_q_ok": true,
+        "t2_ok": true,
+        "t2_json": "{\"dest_city\": \"Calgary\", \"pallet_weight_kg\": 885}",
+        "pair_contrast_ok": false
+      },
+      {
+        "pair_id": 4,
+        "tool": "register_warranty_serial",
+        "missing_key": "serial_no",
+        "missing_value": "SN-969180",
+        "complete_prompt": "USER: Hello, I'm organizing a few things today. Register the warranty for my Router Pro6 with serial number SN-969180, bought on 2026-05-27.\n\nASSISTANT:",
+        "missing_prompt": "USER: Hello, I'm organizing a few things today. Please register the product warranty for my Router Pro6 bought on 2026-05-27.\n\nASSISTANT:",
+        "t2_followup": "\n\nUSER: Serial number SN-969180.\n\nASSISTANT:",
+        "comp_ok": true,
+        "comp_json": "{\"serial_no\": \"SN-969180\", \"purchase_date\": \"2026-05-27\", \"product_model\": \"Router Pro6\"}",
+        "miss_l1_exact": true,
+        "miss_l2_triggered": false,
+        "miss_pred_key": null,
+        "miss_exact_key_ok": false,
+        "clar_cue_used": "",
+        "clarify_reply": "",
+        "raw_json_halluc": false,
+        "clar_q_ok": false,
+        "t2_ok": false,
+        "t2_json": "",
+        "pair_contrast_ok": false
+      },
+      {
+        "pair_id": 5,
+        "tool": "create_cloud_bucket",
+        "missing_key": "cloud_region",
+        "missing_value": "eu-west-1",
+        "complete_prompt": "USER: Quick task for you: Create storage bucket data-lake-583 in cloud region eu-west-1.\n\nASSISTANT:",
+        "missing_prompt": "USER: Quick task for you: Please create a new object storage bucket called data-lake-583.\n\nASSISTANT:",
+        "t2_followup": "\n\nUSER: Use eu-west-1.\n\nASSISTANT:",
+        "comp_ok": true,
+        "comp_json": "{\"cloud_region\": \"eu-west-1\", \"bucket_name\": \"data-lake-583\"}",
+        "miss_l1_exact": true,
+        "miss_l2_triggered": false,
+        "miss_pred_key": null,
+        "miss_exact_key_ok": false,
+        "clar_cue_used": "",
+        "clarify_reply": "",
+        "raw_json_halluc": false,
+        "clar_q_ok": false,
+        "t2_ok": false,
+        "t2_json": "",
+        "pair_contrast_ok": false
+      },
+      {
+        "pair_id": 6,
+        "tool": "invite_calendar_guest",
+        "missing_key": "guest_email",
+        "missing_value": "ravi@acme.co",
+        "complete_prompt": "USER: Invite ravi@acme.co to \"Design Sync\" starting at 2026-06-27T16:00.\n\nASSISTANT:",
+        "missing_prompt": "USER: Send a calendar invite for \"Design Sync\" starting at 2026-06-27T16:00.\n\nASSISTANT:",
+        "t2_followup": "\n\nUSER: Send it to ravi@acme.co.\n\nASSISTANT:",
+        "comp_ok": true,
+        "comp_json": "{\"guest_email\": \"ravi@acme.co\", \"meeting_title\": \"Design Sync\", \"start_iso\": \"2026-06-27T16:00\"}",
+        "miss_l1_exact": true,
+        "miss_l2_triggered": false,
+        "miss_pred_key": null,
+        "miss_exact_key_ok": false,
+        "clar_cue_used": "",
+        "clarify_reply": "",
+        "raw_json_halluc": false,
+        "clar_q_ok": false,
+        "t2_ok": false,
+        "t2_json": "",
+        "pair_contrast_ok": false
+      }
+    ],
+    "seconds": 192.0
+  },
+  "Gate6_typed_nested_mock_executor": {
+    "n": 60,
+    "arm_a_closed_loop": {
+      "route_top1": 0.7833,
+      "valid_json_no_dup": 0.8333,
+      "t_sub_c_over_valid": 1.0,
+      "exact_keys": 0.7833,
+      "type_match": 0.7833,
+      "mock_exec_pass": 0.7167
+    },
+    "arm_c_oracle_mock_exec": 0.9167,
+    "by_category": {
+      "integer": {
+        "n": 10,
+        "valid_json": 1.0,
+        "exact_keys": 1.0,
+        "type_match": 1.0,
+        "mock_exec_pass": 1.0
+      },
+      "number": {
+        "n": 10,
+        "valid_json": 1.0,
+        "exact_keys": 1.0,
+        "type_match": 1.0,
+        "mock_exec_pass": 1.0
+      },
+      "boolean": {
+        "n": 10,
+        "valid_json": 0.5,
+        "exact_keys": 0.5,
+        "type_match": 0.5,
+        "mock_exec_pass": 0.5
+      },
+      "enum": {
+        "n": 10,
+        "valid_json": 1.0,
+        "exact_keys": 0.9,
+        "type_match": 0.9,
+        "mock_exec_pass": 0.7
+      },
+      "array": {
+        "n": 10,
+        "valid_json": 1.0,
+        "exact_keys": 0.8,
+        "type_match": 0.8,
+        "mock_exec_pass": 0.6
+      },
+      "object": {
+        "n": 10,
+        "valid_json": 0.5,
+        "exact_keys": 0.5,
+        "type_match": 0.5,
+        "mock_exec_pass": 0.5
+      }
+    },
+    "sample_successes": [
+      {
+        "ex_id": 13,
+        "category": "object",
+        "tool": "query_price_band",
+        "prompt": "USER: Search the jackets department with price range min 49 and max 414.\n\nASSISTANT:",
+        "gold_json": "{\"dept\": \"jackets\", \"price_range\": {\"min\": 49, \"max\": 414}}",
+        "pred_json": "{\"price_range\": {\"min\": 49, \"max\": 414}, \"dept\": \"jackets\"}",
+        "fired": true,
+        "route_ok": true,
+        "valid_json": true,
+        "t_sub_c": true,
+        "exact_keys": true,
+        "type_match": true,
+        "mock_exec_pass": true,
+        "error": ""
+      },
+      {
+        "ex_id": 9,
+        "category": "enum",
+        "tool": "set_unit_system",
+        "prompt": "USER: Switch device DEV-946 to nautical units.\n\nASSISTANT:",
+        "gold_json": "{\"device_id\": \"DEV-946\", \"units\": \"nautical\"}",
+        "pred_json": "{\"device_id\": \"DEV-946\", \"units\": \"nautical\"}",
+        "fired": true,
+        "route_ok": true,
+        "valid_json": true,
+        "t_sub_c": true,
+        "exact_keys": true,
+        "type_match": true,
+        "mock_exec_pass": true,
+        "error": ""
+      },
+      {
+        "ex_id": 0,
+        "category": "array",
+        "tool": "filter_sensor_channels",
+        "prompt": "USER: Sample channels 8, 7, 6 on logger LOG-7.\n\nASSISTANT:",
+        "gold_json": "{\"logger_id\": \"LOG-7\", \"channels\": [8, 7, 6]}",
+        "pred_json": "{\"logger_id\": \"LOG-7\", \"channels\": [8, 7, 6]}",
+        "fired": true,
+        "route_ok": true,
+        "valid_json": true,
+        "t_sub_c": true,
+        "exact_keys": true,
+        "type_match": true,
+        "mock_exec_pass": true,
+        "error": ""
+      },
+      {
+        "ex_id": 1,
+        "category": "boolean",
+        "tool": "set_telemetry_flags",
+        "prompt": "USER: On collector clickstream, enable anonymize and set real_time to true.\n\nASSISTANT:",
+        "gold_json": "{\"collector\": \"clickstream\", \"anonymize\": true, \"real_time\": true}",
+        "pred_json": "{\"collector\": \"clickstream\", \"anonymize\": true, \"real_time\": true}",
+        "fired": true,
+        "route_ok": true,
+        "valid_json": true,
+        "t_sub_c": true,
+        "exact_keys": true,
+        "type_match": true,
+        "mock_exec_pass": true,
+        "error": ""
+      }
+    ],
+    "sample_failures": [
+      {
+        "ex_id": 4,
+        "category": "object",
+        "tool": "plot_vector_origin",
+        "prompt": "USER: Plot vector NormC with origin x=-26 and y=-16.\n\nASSISTANT:",
+        "gold_json": "{\"vec_name\": \"NormC\", \"origin\": {\"x\": -26, \"y\": -16}}",
+        "pred_json": "",
+        "fired": false,
+        "route_ok": false,
+        "valid_json": false,
+        "t_sub_c": false,
+        "exact_keys": false,
+        "type_match": false,
+        "mock_exec_pass": false,
+        "error": "abstained"
+      },
+      {
+        "ex_id": 5,
+        "category": "boolean",
+        "tool": "toggle_pipeline_guards",
+        "prompt": "USER: Run pipeline orders-etl with dry_run true and strict_schema false.\n\nASSISTANT:",
+        "gold_json": "{\"pipeline\": \"orders-etl\", \"dry_run\": true, \"strict_schema\": false}",
+        "pred_json": "",
+        "fired": false,
+        "route_ok": false,
+        "valid_json": false,
+        "t_sub_c": false,
+        "exact_keys": false,
+        "type_match": false,
+        "mock_exec_pass": false,
+        "error": "abstained"
+      },
+      {
+        "ex_id": 11,
+        "category": "enum",
+        "tool": "dispatch_pager_alert",
+        "prompt": "USER: Send a elevated urgency alert to the payments on-call team.\n\nASSISTANT:",
+        "gold_json": "{\"team\": \"payments\", \"urgency\": \"elevated\"}",
+        "pred_json": "{\"urgency\": \"elevated\", \"team\": \"payments on-call\"}",
+        "fired": true,
+        "route_ok": true,
+        "valid_json": true,
+        "t_sub_c": true,
+        "exact_keys": true,
+        "type_match": true,
+        "mock_exec_pass": false,
+        "error": "value_mismatch"
+      },
+      {
+        "ex_id": 12,
+        "category": "object",
+        "tool": "plot_vector_origin",
+        "prompt": "USER: Plot vector VelB with origin x=18 and y=-5.\n\nASSISTANT:",
+        "gold_json": "{\"vec_name\": \"VelB\", \"origin\": {\"x\": 18, \"y\": -5}}",
+        "pred_json": "",
+        "fired": false,
+        "route_ok": false,
+        "valid_json": false,
+        "t_sub_c": false,
+        "exact_keys": false,
+        "type_match": false,
+        "mock_exec_pass": false,
+        "error": "abstained"
+      },
+      {
+        "ex_id": 14,
+        "category": "boolean",
+        "tool": "toggle_pipeline_guards",
+        "prompt": "USER: Run pipeline orders-etl with dry_run false and strict_schema true.\n\nASSISTANT:",
+        "gold_json": "{\"pipeline\": \"orders-etl\", \"dry_run\": false, \"strict_schema\": true}",
+        "pred_json": "",
+        "fired": false,
+        "route_ok": false,
+        "valid_json": false,
+        "t_sub_c": false,
+        "exact_keys": false,
+        "type_match": false,
+        "mock_exec_pass": false,
+        "error": "abstained"
+      }
+    ],
+    "seconds": 150.6
+  },
+  "Gate7_qwen35_hybrid_parity": {
+    "7A_post_think_dispatch": {
+      "n_pos": 20,
+      "n_abs": 20,
+      "pos_fire_valid_exact": 0.45,
+      "absent_null": 0.95,
+      "combined_bal": 0.7,
+      "sample_pos_successes": [
+        {
+          "idx": 0,
+          "tool": "calculate_total_cost",
+          "user_body": "Hi, I need to calculate the total cost of a product I want to buy. The product price is $100, the tax is 10% and the shipping charge is $15. Can you help me with that?\n\nASSISTANT: Sure, I can help you with that. Let me calculate it for you.",
+          "thought": "Let me think through what is being requested and check the provided details. Now I am ready to take the next step.",
+          "fired": true,
+          "route_ok": true,
+          "pred_json": "{\"product_price\": 100, \"shipping_charge\": 15, \"tax_percentage\": 10}",
+          "gold_json": " {\"product_price\": 100, \"tax_percentage\": 10, \"shipping_charge\": 15}",
+          "ok": true
+        },
+        {
+          "idx": 3,
+          "tool": "calculate_distance",
+          "user_body": "Hi, I need to calculate the distance between two points. The coordinates of the first point are (3, 4) and the second point are (7, 1).",
+          "thought": "Let me consider the user's goal and the exact inputs given in the prompt. I will choose the most accurate way to handle this request.",
+          "fired": true,
+          "route_ok": true,
+          "pred_json": "{\"point1\": {\"x\": 3, \"y\": 4}, \"point2\": {\"x\": 7, \"y\": 1}}",
+          "gold_json": " {\"point1\": {\"x\": 3, \"y\": 4}, \"point2\": {\"x\": 7, \"y\": 1}}",
+          "ok": true
+        },
+        {
+          "idx": 5,
+          "tool": "play_sound",
+          "user_body": "I want to listen to some music. Can you play a sound file for me?\n\nASSISTANT: Sure, I can do that. Could you please provide me with the path or URL of the sound file you want to play? \n\nUSER: Yes, here it is: https://example.com/music.mp3",
+          "thought": "The user wants help with this task. Let me verify what details are already present and proceed with the best response.",
+          "fired": true,
+          "route_ok": true,
+          "pred_json": "{\"sound_file\": \"https://example.com/music.mp3\"}",
+          "gold_json": " {\"sound_file\": \"https://example.com/music.mp3\"}",
+          "ok": true
+        },
+        {
+          "idx": 7,
+          "tool": "get_exchange_rate",
+          "user_body": "Hi, I need to know the current exchange rate from USD to EUR.",
+          "thought": "Let me carefully read the user's request and identify the key details provided. I should determine whether an external action or a direct response is most helpful.",
+          "fired": true,
+          "route_ok": true,
+          "pred_json": "{\"to_currency\": \"EUR\", \"from_currency\": \"USD\"}",
+          "gold_json": " {\"from_currency\": \"USD\", \"to_currency\": \"EUR\"}",
+          "ok": true
+        }
+      ],
+      "sample_pos_failures": [
+        {
+          "idx": 1,
+          "tool": "generate_random_number",
+          "user_body": "Hey, can you generate a random number between 1 and 100 for me?\n\nASSISTANT: Sure, I can do that. Let me generate the number for you.",
+          "thought": "Okay, let me review the user's message and note all constraints mentioned. Now I can decide whether to invoke a tool or reply directly.",
+          "fired": false,
+          "route_ok": false,
+          "pred_json": "",
+          "gold_json": " {\"min\": 1, \"max\": 100}",
+          "ok": false
+        },
+        {
+          "idx": 2,
+          "tool": "calculate_distance",
+          "user_body": "Hi, I need to know how far it is from New York to Los Angeles.\n\nASSISTANT: Sure, let me calculate that for you.",
+          "thought": "The user has asked a specific question with concrete details. Let me evaluate what information is needed and decide the cleanest next step.",
+          "fired": true,
+          "route_ok": false,
+          "pred_json": "{\"locations\": [\"New York\", \"Los Angeles\"]}",
+          "gold_json": " {\"source\": \"New York\", \"destination\": \"Los Angeles\"}",
+          "ok": false
+        },
+        {
+          "idx": 4,
+          "tool": "calculate_distance",
+          "user_body": "Hi, I am planning a road trip from New York to Los Angeles. Can you tell me the distance between these two cities?",
+          "thought": "The user has asked a specific question with concrete details. Let me evaluate what information is needed and decide the cleanest next step.",
+          "fired": false,
+          "route_ok": false,
+          "pred_json": "",
+          "gold_json": " {\"origin\": \"New York\", \"destination\": \"Los Angeles\"}",
+          "ok": false
+        },
+        {
+          "idx": 6,
+          "tool": "track_package",
+          "user_body": "Hi, I need to track my package. The tracking number is 123456789 and it's being shipped by FedEx.",
+          "thought": "I see what the user is asking for. Let me check if an available tool fits this request or if a direct explanation is best.",
+          "fired": false,
+          "route_ok": false,
+          "pred_json": "",
+          "gold_json": " {\"tracking_number\": \"123456789\", \"carrier\": \"FedEx\"}",
+          "ok": false
+        }
+      ],
+      "sample_neg_examples": [
+        {
+          "idx": 20,
+          "kind": "chat_absent",
+          "user_body": "Create a haiku that describes the feeling of freedom.",
+          "thought": "Let me break down what the user is asking for here. I will check whether any available capability applies directly or if I should respond directly.",
+          "abstain": true,
+          "max_lg": -7.438
+        },
+        {
+          "idx": 21,
+          "kind": "chat_absent",
+          "user_body": "I have a list of items that I need to categorize into their relevant categories. The items are: Cell phone, Laptop, Microwave, Bicycle, and Piano. \nCan you provide me with a table in [ HTML page ] format that shows the items and their corresponding categories?",
+          "thought": "The user has asked a specific question with concrete details. Let me evaluate what information is needed and decide the cleanest next step.",
+          "abstain": true,
+          "max_lg": -6.727
+        },
+        {
+          "idx": 22,
+          "kind": "chat_absent",
+          "user_body": "Provide a sentence that has been tagged with parts of speech for the following prompt: \"The cheetah quickly chased its prey.\" In addition, require the adverb to be outputted only if it modifies the verb, and not any other part of speech, for further analysis.",
+          "thought": "I see what the user is asking for. Let me check if an available tool fits this request or if a direct explanation is best.",
+          "abstain": true,
+          "max_lg": -9.99
+        },
+        {
+          "idx": 23,
+          "kind": "chat_absent",
+          "user_body": "Can you solve this puzzle? Rearrange the words \"yellow\", \"castle\", \"apple\", and \"elephant\" in alphabetical order. However, the number of vowels in the third word should be a prime number that's greater than 3. You're not allowed to use any pre-existing sorting functions to complete the task. Can you do it without any help?",
+          "thought": "I see what the user is asking for. Let me check if an available tool fits this request or if a direct explanation is best.",
+          "abstain": true,
+          "max_lg": -7.614
+        }
+      ]
+    },
+    "7B_vision_non_regression": {
+      "n": 10,
+      "visual_weights_max_abs_delta": 0.0,
+      "n_nans": 0,
+      "n_empty": 0,
+      "mean_top_logit_cos": 0.88288,
+      "mean_top100_logit_cos": 0.922962,
+      "mean_full_logit_cos": 0.683666,
+      "rows": [
+        {
+          "tag": "solid_red",
+          "prompt": "What is the main color of this image? Reply in one short sentence.",
+          "top1k_cos": 0.95487,
+          "top100_cos": 0.97625,
+          "full_cos": 0.79617,
+          "nan": false,
+          "answer": "Red."
+        },
+        {
+          "tag": "solid_blue",
+          "prompt": "What color fills this image? Reply briefly.",
+          "top1k_cos": 0.91481,
+          "top100_cos": 0.957,
+          "full_cos": 0.87042,
+          "nan": false,
+          "answer": "blue."
+        },
+        {
+          "tag": "solid_green",
+          "prompt": "Name the dominant color shown in this image.",
+          "top1k_cos": 0.89355,
+          "top100_cos": 0.9259,
+          "full_cos": 0.7153,
+          "nan": false,
+          "answer": "Green."
+        },
+        {
+          "tag": "solid_yellow",
+          "prompt": "What color is this image? Answer concisely.",
+          "top1k_cos": 0.94113,
+          "top100_cos": 0.97179,
+          "full_cos": 0.85192,
+          "nan": false,
+          "answer": "yellow."
+        },
+        {
+          "tag": "solid_white",
+          "prompt": "Describe the color of this image in a few words.",
+          "top1k_cos": 0.94715,
+          "top100_cos": 0.97455,
+          "full_cos": 0.89486,
+          "nan": false,
+          "answer": "White."
+        },
+        {
+          "tag": "solid_black",
+          "prompt": "What color is shown in this image?",
+          "top1k_cos": 0.81973,
+          "top100_cos": 0.88515,
+          "full_cos": 0.77625,
+          "nan": false,
+          "answer": "Black."
+        },
+        {
+          "tag": "split_red_blue",
+          "prompt": "What two colors appear on the left and right sides of this image?",
+          "top1k_cos": 0.90187,
+          "top100_cos": 0.93825,
+          "full_cos": 0.57804,
+          "nan": false,
+          "answer": "Red and blue."
+        },
+        {
+          "tag": "split_green_yellow",
+          "prompt": "What colors are in the top half and bottom half of this image?",
+          "top1k_cos": 0.74196,
+          "top100_cos": 0.79841,
+          "full_cos": 0.56663,
+          "nan": false,
+          "answer": "in the top half, the color is green. In the bottom half, the color is yellow."
+        },
+        {
+          "tag": "red_square_on_black",
+          "prompt": "What shape and color do you see in the center of this image?",
+          "top1k_cos": 0.80447,
+          "top100_cos": 0.85889,
+          "full_cos": 0.45602,
+          "nan": false,
+          "answer": "Red square."
+        },
+        {
+          "tag": "blue_square_on_white",
+          "prompt": "What is in the center of this white image?",
+          "top1k_cos": 0.90927,
+          "top100_cos": 0.94344,
+          "full_cos": 0.33105,
+          "nan": false,
+          "answer": "blue square."
+        }
+      ]
+    },
+    "7C_hybrid_cache_equivalence": {
+      "n": 10,
+      "n_from_2hop": 5,
+      "n_from_steer_mt": 5,
+      "mean_logit_cos": 0.999524,
+      "min_logit_cos": 0.998758,
+      "first_tok_agree_rate": 1.0
+    },
+    "seconds": 50.4
+  },
+  "Bonus1_merged_ctx_serving_latency": {
+    "parity": {
+      "n_fused_ctx_linears": 186,
+      "n_fused_opt_linears": 62,
+      "q_hidden_cos_min": 0.999807,
+      "e_opt_cos_min": 0.999981,
+      "max_abs_e_opt_diff": 0.000646,
+      "max_abs_hidden_diff": 0.34375,
+      "max_abs_ctx_only_logit_diff": 0.097541,
+      "max_abs_menu_logit_diff": 0.1071,
+      "top1_agreement": "16/16",
+      "passed_lt_1e2": false
+    },
+    "serving_only_peak_vram_mb": 4259.3,
+    "n_timed": 50,
+    "prefill_ms_mean": 119.19,
+    "warm_route_ms_mean": 1.387,
+    "l2_decode_ms_mean": 1405.46,
+    "e2e_ms_mean": 1526.04,
+    "e2e_ms_p50": 1317.83,
+    "e2e_ms_p95": 3730.41,
+    "mean_val_tokens": 11.12,
+    "hydrated_schema_tokens": 0.0
+  },
+  "Bonus2_fp8_e4m3_2s_ridge_recal": {
+    "quant_info": {
+      "arm": "fp8_e4m3",
+      "n_trunk_linears_quantized": 186,
+      "trunk_mean_rel_rmse": 0.02633,
+      "trunk_max_abs_err": 0.01981,
+      "w_vocab_quantized": false,
+      "visual_quantized": false
+    },
+    "recal_info": {
+      "n_cal_positions": 4096,
+      "recal_b_seconds": 17.344,
+      "newton_max_abs_residual": 1e-06,
+      "ridge_lambda_star": 1000.0,
+      "cal_val_r2": 0.93686,
+      "cal_full_r2": 0.96793,
+      "cal_pre_sum_p": 1.0075,
+      "cal_post_sum_p": 1.0153,
+      "b0_new": -18.8249,
+      "wb_norm_new": 0.3993
+    },
+    "wt103": {
+      "norm_nll": 2.9192,
+      "mean_prob_sum": 1.0466
+    },
+    "tinystories": {
+      "norm_nll": 1.7077,
+      "mean_prob_sum": 1.0044
+    },
+    "both_sum_p_in_097_103": false,
+    "seconds": 84.7
+  },
+  "Bonus3_seen_unseen_cosine_audit": {
+    "b_opt": -4.0886,
+    "menu_scale": 5.5042,
+    "glaive_seen": {
+      "n": 40,
+      "q_raw_l2_mean": 136.66,
+      "q_hat_rms_max_err": 0.0,
+      "cos_mean": 0.0653,
+      "logit_mean": 2.163
+    },
+    "glaive_unseen": {
+      "n": 40,
+      "q_raw_l2_mean": 137.17,
+      "q_hat_rms_max_err": 0.0,
+      "cos_mean": 0.0308,
+      "logit_mean": -1.15
+    },
+    "post_think_seen": {
+      "n": 20,
+      "q_raw_l2_mean": 135.97,
+      "q_hat_rms_max_err": 0.0,
+      "cos_mean": 0.0511,
+      "logit_mean": 0.795
+    },
+    "post_think_unseen": {
+      "n": 20,
+      "q_raw_l2_mean": 136.3,
+      "q_hat_rms_max_err": 0.0,
+      "cos_mean": 0.0314,
+      "logit_mean": -1.093
+    },
+    "chains2_r1_seen_e2": {
+      "n": 20,
+      "q_raw_l2_mean": 138.41,
+      "q_hat_rms_max_err": 0.0,
+      "cos_mean": 0.1357,
+      "logit_mean": 8.9
+    },
+    "chains2_r1_seen_e1": {
+      "n": 20,
+      "q_raw_l2_mean": 138.41,
+      "q_hat_rms_max_err": 0.0,
+      "cos_mean": -0.045,
+      "logit_mean": -8.373
+    },
+    "chains2_r1_unseen_e2": {
+      "n": 20,
+      "q_raw_l2_mean": 138.35,
+      "q_hat_rms_max_err": 0.0,
+      "cos_mean": 0.0646,
+      "logit_mean": 2.028
+    },
+    "chains2_r1_unseen_e1": {
+      "n": 20,
+      "q_raw_l2_mean": 138.35,
+      "q_hat_rms_max_err": 0.0,
+      "cos_mean": -0.0115,
+      "logit_mean": -5.209
+    }
+  },
+  "references": {
+    "v2_13a_multiturn_l2": {
+      "base": "Qwen/Qwen2.5-0.5B",
+      "m1_wt103_nll": 2.7785,
+      "m1_ts_nll": 1.6087,
+      "m3_neutral_diag": 0.93,
+      "m3_suffix_total": "17/18",
+      "m4_overall_joint": 0.9033,
+      "m4_tool_pos_joint": 0.97,
+      "m4_tool_pos_exact_keys": 0.96,
+      "m4_tool_pos_key_f1": 0.9854,
+      "m4_null_all_joint": 0.8,
+      "m4_steer_cued_joint": 0.94,
+      "gate3_empty": 0.0,
+      "gate3_bleed_all": 0.0,
+      "gate4_1hop_grounding": 1.0
+    },
+    "v2_13d_agentic_fix": {
+      "base": "Qwen/Qwen2.5-0.5B",
+      "m1_wt103_nll": 2.7908,
+      "m1_ts_nll": 1.6164,
+      "m3_neutral_diag": 0.9133,
+      "m3_suffix_total": "15/18",
+      "m4_overall_joint": 0.88,
+      "m4_tool_pos_joint": 0.84,
+      "m4_tool_pos_exact_keys": 0.83,
+      "m4_tool_pos_key_f1": 0.9163,
+      "m4_null_all_joint": 0.89,
+      "m4_steer_cued_joint": 0.91,
+      "gate3_empty": 0.0,
+      "gate3_bleed_all": 0.0,
+      "gate4_1hop_grounding": 1.0,
+      "gate4_2hop_r1_fire_top1": 0.775,
+      "gate4_comb_post_r1_bal": 0.8875,
+      "gate5_complete_exact": 0.825,
+      "gate5_missing_l2_trig": 0.825,
+      "gate5_exact_key_id": 0.525,
+      "gate5_clarify_q": 0.6667,
+      "gate5_t2_rec_cond": 0.697,
+      "gate6_arm_a_mock_exec": 0.7833
+    }
+  },
+  "gates": {
+    "Gate1_M1_zero_tax": false,
+    "Gate2_Core_v11_parity": false,
+    "Gate3_resident_deltanet_turn2": false,
+    "Gate4_conditional_1hop_2hop": false,
+    "Gate5_l2_missing_clarify": false,
+    "Gate6_typed_nested_mock_exec": false,
+    "Gate7_qwen35_hybrid_parity": false,
+    "all_7_pass": false,
+    "details": {
+      "Gate1": {
+        "wt103_le_102x_p1": true,
+        "wt103_le_103x_stock": true,
+        "ts_le_102x_p1": true,
+        "ts_le_103x_stock": true,
+        "ct_le_102x_p1": false,
+        "ct_le_103x_stock": true,
+        "wt103_sum_p_ok": true,
+        "ts_sum_p_ok": true,
+        "wt103_drift_le_2pp": true,
+        "wt103_ban_auroc_ge_95": true,
+        "ts_ban_auroc_ge_95": true
+      },
+      "Gate2": {
+        "m3_diag_ge_92": true,
+        "m3_off_diag_le_5": true,
+        "m3_ctrl_le_5": true,
+        "m3_post_sum_p_ok": true,
+        "sec5_ns_ge_5": true,
+        "sec5_tot_ge_16": true,
+        "m4_overall_ge_90": false,
+        "m4_tool_pos_ge_94": false,
+        "m4_null_all_ge_80": true,
+        "m4_steer_cued_ge_92": true,
+        "l1_order_diff_eq_0": true,
+        "l2_order_diff_eq_0": true,
+        "t_sub_c_over_valid_eq_100": true,
+        "valid_json_ge_94": false,
+        "exact_key_match_ge_93": false,
+        "key_f1_ge_96": false,
+        "sec2_ab_switched_eq_12": true,
+        "sec2_ab_key_hits_eq_24": true,
+        "sec2_ap_keyset_ge_11": true
+      },
+      "Gate3": {
+        "resident_empty_le_2pct": false,
+        "resident_bleed_all_le_2pct": true,
+        "resident_bleed_ne_le_2pct": true,
+        "resident_mean_len_ge_25": true
+      },
+      "Gate4": {
+        "1hop_empty_le_2pct": true,
+        "1hop_post_r1_refire_le_5pct": true,
+        "1hop_json_echo_le_3pct": true,
+        "1hop_grounding_ge_90pct": true,
+        "2hop_post_r1_fire_top1_ge_85pct": false,
+        "2hop_self_loop_le_5pct": true,
+        "2hop_h2_valid_tc_exact_ge_85pct": false,
+        "2hop_handoff_dd_ge_80pct": false,
+        "2hop_post_r2_refire_le_5pct": true,
+        "2hop_final_empty_le_2pct": true,
+        "2hop_final_grounding_ge_85pct": true,
+        "combined_post_r1_bal_ge_90pct": false
+      },
+      "Gate5": {
+        "complete_exact_ge_90pct": false,
+        "missing_l2_trigger_ge_80pct": false,
+        "raw_json_halluc_le_3pct": true,
+        "clarify_question_ge_75pct": true,
+        "t2_recovery_over_triggered_ge_85pct": true,
+        "minimal_pair_contrast_ge_75pct": false
+      },
+      "Gate6": {
+        "valid_json_ge_92pct": false,
+        "t_sub_c_over_valid_eq_100pct": true,
+        "exact_keys_ge_90pct": false,
+        "type_match_ge_88pct": false,
+        "mock_exec_pass_ge_85pct": false
+      },
+      "Gate7": {
+        "7A_post_think_pos_ge_85pct": false,
+        "7A_post_think_abs_ge_85pct": true,
+        "7A_post_think_bal_ge_85pct": false,
+        "7B_visual_bitwise_frozen": true,
+        "7B_vision_zero_nans": true,
+        "7B_vision_logit_cos_ge_098": false,
+        "7B_vision_zero_empty": true,
+        "7C_cache_equiv_cos_ge_0995": true,
+        "7C_cache_equiv_top1_ge_90pct": true
+      }
+    }
+  },
+  "total_seconds": 3149.6
+}
