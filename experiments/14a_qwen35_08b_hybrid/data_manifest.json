@@ -1,0 +1,51 @@
+{
+  "model_id": "Qwen/Qwen3.5-0.8B",
+  "vocab_size": 248044,
+  "eos_token_id": 248046,
+  "chunk_len": 257,
+  "build_seconds": 45.5,
+  "assertions_passed": {
+    "post_think_zero_cross_split_family_overlap": true,
+    "post_think_zero_tool_name_leak_in_thought": true,
+    "chat_think_dev_exact_64_chunks": true,
+    "gate7_post_think_test_exact_20pos_20neg": true,
+    "reuses_13d_verified_agentic_datasets_verbatim": true
+  },
+  "files_sha256_16": {
+    "qwen35_corpora_14a.npz": "dff0afa1df1faa00",
+    "post_think_aligned.json": "4b6bf8f0cd1eef00"
+  },
+  "corpora_14a": {
+    "wt103_train_chunks": 32768,
+    "wt103_val_chunks": 1016,
+    "wt103_val_tokens": 260096,
+    "ts_train_chunks": 16384,
+    "ts_val_chunks": 776,
+    "ts_val_tokens": 198656,
+    "chat_train_chunks": 5110,
+    "think_train_chunks": 6934,
+    "chat_think_dev_chunks": 64,
+    "chat_think_dev_tokens": 16384,
+    "seconds": 42.9
+  },
+  "post_think_14a": {
+    "train": {
+      "total": 2000,
+      "tool_present": 1200,
+      "chat_absent": 400,
+      "deleted_tool_absent": 400
+    },
+    "dev": {
+      "total": 120,
+      "tool_present": 60,
+      "chat_absent": 30,
+      "deleted_tool_absent": 30
+    },
+    "test": {
+      "total": 40,
+      "tool_present": 20,
+      "chat_absent": 10,
+      "deleted_tool_absent": 10
+    }
+  }
+}
