@@ -40,6 +40,7 @@ from hybrid_omm_model import (  # noqa: E402
     encode_rgb_for_qwen35,
     encode_tool_response_block_ids,
     format_clarify_cue_14a,
+    format_param_opt_14a,
     rms_norm_q,
     score_l2_completeness_14a,
 )
@@ -775,31 +776,33 @@ def run_m4_and_sec2_14b(
         "seconds": round(time.time() - t0, 1),
     }
 
-    # Sec 2: Paraphrase vs Key-Swap (n=12, 0.0 prompt schema)
+    # Sec 2: Paraphrase vs Key-Swap (n=12, 0.0 prompt schema — exact 14a verbatim block)
     ab_switched = ab_key_hits = ap_exact = 0
-    for idx_p, (prompt, name_a, opt_a, keys_a, name_b, opt_b, keys_b) in enumerate(KEY_SWAP_PAIRS):
-        opt_ap = KEY_SWAP_PARAPHRASES[idx_p]
-        p_ids = tok.encode(wrap_qwen35_user(prompt), add_special_tokens=False)[-224:]
-        e_t = model.encode_option_texts_ids([tok.encode(o, add_special_tokens=False)[:OPT_MAX_TOK_L1] for o in (opt_a, opt_b, opt_ap)], pad_id, device)
-        r_t = model.reinject_vec(e_t)
+    sec2_rows = []
+    for name, desc, query, kA, kB, _ in KEY_SWAP_PAIRS:
+        desc_p = KEY_SWAP_PARAPHRASES[name]
+        p_ids = tok.encode(wrap_qwen35_user(query), add_special_tokens=False)[-224:]
+        opt_A = f"TOOL: {name} | {desc} | params: {kA} | REQ: {kA}"
+        opt_Ap = f"TOOL: {name} | {desc_p} | params: {kA} | REQ: {kA}"
+        opt_B = f"TOOL: {name} | {desc} | params: {kB} | REQ: {kB}"
+        r_t3 = model.reinject_vec(model.encode_option_texts_ids(
+            [tok.encode(o, add_special_tokens=False)[:OPT_MAX_TOK_L1] for o in (opt_A, opt_Ap, opt_B)], pad_id, device
+        ).float())
+        e_pA = model.encode_option_texts_ids([tok.encode(format_param_opt_14a(name, kA, None), add_special_tokens=False)[:OPT_MAX_TOK_L2]], pad_id, device).float()
+        e_pB = model.encode_option_texts_ids([tok.encode(format_param_opt_14a(name, kB, None), add_special_tokens=False)[:OPT_MAX_TOK_L2]], pad_id, device).float()
 
-        def run_swap(t_name, r_v, skeys):
-            p_opts = [f"PARAM: {t_name} | {k}" for k in skeys]
-            e_p = model.encode_option_texts_ids([tok.encode(o, add_special_tokens=False)[:OPT_MAX_TOK_L2] for o in p_opts], pad_id, device)
-            dec = decode_level2_kv_14a(model, p_ids, r_v, e_p, e_done, list(skeys), tok, eos_id, device, open_brace_ids, comma_sep_ids, close_brace_ids=close_brace_ids, delta_done=delta_done, max_new_tokens=max_new_tokens)
-            return parse_strict_json_object(dec["json_str"])
+        dA = decode_level2_kv_14a(model, p_ids, r_t3[0], e_pA, e_done, [kA], tok, eos_id, device, open_brace_ids, comma_sep_ids, close_brace_ids=close_brace_ids, delta_done=delta_done, max_new_tokens=max_new_tokens)
+        dAp = decode_level2_kv_14a(model, p_ids, r_t3[1], e_pA, e_done, [kA], tok, eos_id, device, open_brace_ids, comma_sep_ids, close_brace_ids=close_brace_ids, delta_done=delta_done, max_new_tokens=max_new_tokens)
+        dB = decode_level2_kv_14a(model, p_ids, r_t3[2], e_pB, e_done, [kB], tok, eos_id, device, open_brace_ids, comma_sep_ids, close_brace_ids=close_brace_ids, delta_done=delta_done, max_new_tokens=max_new_tokens)
+        oA, oAp, oB = parse_strict_json_object(dA["json_str"]), parse_strict_json_object(dAp["json_str"]), parse_strict_json_object(dB["json_str"])
+        kAs, kAps, kBs = (set(oA.keys()) if oA else set()), (set(oAp.keys()) if oAp else set()), (set(oB.keys()) if oB else set())
+        sw_A, sw_B = ({kA} == kAs), ({kB} == kBs)
+        ab_key_hits += int(sw_A) + int(sw_B)
+        ab_switched += int(sw_A and sw_B)
+        ap_exact += int(oA is not None and oAp is not None and kAs == kAps and kAs == {kA})
+        sec2_rows.append({"name": name, "A": dA["json_str"], "Ap": dAp["json_str"], "B": dB["json_str"], "sw_ok": bool(sw_A and sw_B)})
 
-        oa = run_swap(name_a, r_t[0], keys_a)
-        ob = run_swap(name_b, r_t[1], keys_b)
-        oap = run_swap(name_a, r_t[2], keys_a)
-        ka, kb, kap = (set(oa.keys()) if oa else set()), (set(ob.keys()) if ob else set()), (set(oap.keys()) if oap else set())
-        sa, sb = set(keys_a), set(keys_b)
-        ok_a, ok_b = (ka == sa), (kb == sb)
-        ab_key_hits += int(ok_a) + int(ok_b)
-        ab_switched += int(ok_a and ok_b and (ka != kb))
-        ap_exact += int(ok_a and (kap == sa))
-
-    sec2_res = {"n_pairs": len(KEY_SWAP_PAIRS), "ab_switched_count": ab_switched, "ab_key_hits_count": ab_key_hits, "a_vs_aprime_exact_keyset_count": ap_exact}
+    sec2_res = {"n_pairs": len(KEY_SWAP_PAIRS), "ab_switched_count": ab_switched, "ab_key_hits_count": ab_key_hits, "a_vs_aprime_exact_keyset_count": ap_exact, "rows": sec2_rows}
     la, lc = ladder["a_actual_closed_loop"], ladder["c_oracle_option"]
     print(
         f"  M4 (n=300): overall={m4_res['overall_joint_success']*100:.2f}% | tool={m4_res['breakdown']['tool_pos']['joint_success']*100:.1f}% | "
